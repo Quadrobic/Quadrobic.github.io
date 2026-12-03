@@ -69,6 +69,27 @@ The temporary frame is released after navigation and is never written to disk.
 This uses [WebView's visual-state callback](https://developer.android.com/reference/android/webkit/WebView#postVisualStateCallback(long,android.webkit.WebView.VisualStateCallback)),
 since completion of a page load does not itself guarantee a completed paint.
 
+## Black Sun game
+
+`game.html` and its local scripts/styles are bundled on the next explicit build.
+There is one game; the retired oscillator game, engine and menu entry are removed.
+The eclipse entry appears only after the canonical treatise's Return; an existing
+canonical Return flag also unlocks it. The story's answer does not unlock it.
+The game supports RU/EN, touch/keyboard planning, explicit thread/support limits,
+a decision timer, optional rhythm (off by default), five lessons, daily seeds,
+shared circles and local outcome accounts. Canvas feedback and opening/closure
+scenes run before the final result; reduced motion uses a brief static scene.
+The Jiva name, experience, rank and daily claim use the app's existing private
+WebView DOM storage (`iqj-jiva-profile-v1`) on its stable HTTPS origin. They survive
+normal APK updates without a native JS bridge or storage permission. The public
+website uses a first-party cookie instead; there is no cross-device account sync.
+See `../GAME.md` for model contracts, rewards and validation.
+
+Sound and vibration start only when enabled in the game. The manifest declares
+[`android.permission.VIBRATE`](https://developer.android.com/reference/android/Manifest.permission#VIBRATE),
+a normal permission, for WebViews that expose vibration. Unsupported browsers
+keep the light cue. No extra storage or sensor permission is requested.
+
 ## In-app release checks
 
 While the reader is open and Android reports an Internet connection, a native

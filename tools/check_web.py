@@ -58,7 +58,7 @@ def check():
             raise ValueError(f'Runtime/Android dependency mismatch: {name}')
     paths = [ROOT / n for n in ('index.html', 'index.en.html', 'index.th.html',
              'bird.html', 'bird.en.html', 'formalization.html', 'formalization.en.html',
-             'model-map.html', 'model-map.en.html', '404.html', 'yard.html', 'yard.en.html')]
+             'model-map.html', 'model-map.en.html', '404.html', 'yard.html', 'yard.en.html', 'game.html')]
     paths += sorted((ROOT / 'formalization/code').glob('*.html'))
     pages = {p: Page(p) for p in paths}
     for path, page in pages.items():

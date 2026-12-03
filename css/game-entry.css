@@ -1,0 +1,17 @@
+/* Kept apart from the game's stylesheet: the reader loads only this small mark. */
+#black-sun-entry {
+  position:fixed; right:20px; bottom:20px; z-index:44;
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  border:1px solid #aa8d7566; background:#100d12d9;
+  box-shadow:0 0 18px #a5797130; text-decoration:none;
+}
+#black-sun-entry span {
+  width:23px; height:23px; border-radius:50%; background:#050407;
+  box-shadow:3px -1px 0 1px #d6bda2,0 0 11px #b8997650;
+  transform:rotate(-28deg);
+}
+#black-sun-entry:hover { border-color:#d6bda2; box-shadow:0 0 24px #b8997645; }
+#black-sun-entry:focus-visible { outline:2px solid #e8c88a; outline-offset:5px; }
+@media(max-width:720px) { #black-sun-entry { right:18px; bottom:76px; } }
+.star-at-threshold #black-sun-entry { filter:grayscale(1); }
+@media print { #black-sun-entry { display:none; } }

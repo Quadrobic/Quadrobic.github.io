@@ -31,7 +31,7 @@ from reading_art import ASSETS as READING_ART_ASSETS
 
 RUNTIME_URLS = offline_resources()
 
-PUBLIC_FILES = ('index.html', 'index.en.html', 'index.th.html', 'bird.html', 'bird.en.html', 'yard.html', 'yard.en.html',
+PUBLIC_FILES = ('index.html', 'index.en.html', 'index.th.html', 'bird.html', 'bird.en.html', 'yard.html', 'yard.en.html', 'game.html',
                 'formalization.html', 'formalization.en.html', 'model-map.html', 'model-map.en.html') + READING_ART_ASSETS
 INPUT_FILES = ('README.md', 'README.en.md', 'README.th.md', 'bird.md', 'bird.en.md',
                'yard.md', 'yard.en.md', 'build_yard.py', 'yard_template.html',

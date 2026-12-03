@@ -1,0 +1,185 @@
+# Black Sun: one game, decisions and consequences (version 6)
+
+A single offline RU/EN integer puzzle. No bundler, runtime library or generated
+game HTML. Maintain sources directly.
+
+| Source | Responsibility |
+| --- | --- |
+| `game.html` | Board, explicit capacities, decision clock, settings, result |
+| `js/black-sun-threads.js` | Immutable rules, pressure generation, limits, deadline resolution and teaching hints |
+| `js/black-sun-profile.js` | Local identity, 64 cosmetic ranks, rewards and platform storage |
+| `js/black-sun.js` | Decision clock, optional rhythm, input, localization, canvas consequences, storage |
+| `css/black-sun.css` | Portrait/landscape layout, counters, readability and reduced-motion presentation |
+| `tests/black-sun-threads.test.cjs` | Arithmetic, resource, timing, deadline, teaching and balance regressions |
+| `tests/black-sun-browser.cjs` | Optional local Chrome/CDP checks |
+| `js/game-entry.js`, `css/game-entry.css` | Canonical treatise Return invitation |
+
+The old oscillator experiment, its page, menu link, styles, engine and tests have
+been removed. Do not add a second playable ruleset or preserve a parallel engine.
+
+## Vocabulary and scope
+
+A participant is a **Jiva**; its expression has **Shakti**. **Kashaya** names the
+constricting grip. A thread supplies mutual support. The global **edge** reserve
+pays for maintaining threads. Svabhava is not given a numerical measure. The
+numbers are ordinal game contracts, not measurements of spiritual attainment or
+Agda theorems. Two linked groups add both Shakti and Kashaya; if Shakti plus direct
+support is insufficient, every member of the deficient group falls together.
+
+Normal opening remains shared: if one Jiva remains, the passage opens to everyone.
+The puzzle target (initially six of eight) is separate from that common outcome.
+A missed puzzle target with survivors therefore still produces an explosion,
+not a selective passage. A failed teaching example uses a closure illustration
+of its deficient plan; it is not a new metaphysical rule.
+
+## Decision-first interaction
+
+Rhythm is **off by default**. Selected support contributes +1 Shakti automatically
+and refunds 1 edge at resolution. At most two distinct Jivas can receive it.
+Selecting a third is rejected with an explanation; it never silently deselects
+someone else. At most three threads can be maintained, further limited by living
+participants and available edge. Both capacities and current use appear on the
+board. Each thread costs 1 edge per contraction; reserve starts at 7 and caps at 9.
+
+Normal circles and lesson 5 begin in a ready state: players can inspect the board
+before pressing Begin. That starts a **24-second** decision window, or **40 seconds**
+in lesson 5. First four lessons have no decision deadline. On expiry, the current
+threads and support are applied automatically. Apply plan resolves earlier without
+an accuracy test. Menu/Pause stops the clock and disables editing until resumed.
+A separate No decision timer setting permits unlimited planning.
+
+If reserve is insufficient at expiry, the **whole unfunded network breaks** before
+the contraction. No edge is borrowed and the engine does not choose a favoured
+thread to save. The UI warns before expiry. The pure `expire` transition records
+how many threads broke; an affordable deadline equals the same manual `pulse`.
+
+Optional rhythm is enabled explicitly in settings. After planning, the selected
+Jivas receive support only from one timed tap: +2 within ±.14s, +1 within ±.32s,
+otherwise none. Lesson 1 is forgiving (±.28s / ±.55s). It cannot be repaired by tap
+spam. There is no hold or fixed small hit area. Connection lessons 2-4 always use
+plain arithmetic without this extra timing task. Sound and vibration remain opt-in.
+
+The engine advances fixed 1/120-second ticks with a .1-second frame-gap cap. The
+clock does not spend decision time during per-hit effects or final animations.
+Hidden pages freeze; unfinished final animations continue on visibility return,
+without repeating rewards. Hints never reset an active decision deadline.
+
+## Consequences before results
+
+Per-hit canvas feedback shows a pressure wave, light from direct support, and
+which Jivas held or fell. A short impact scene precedes the next decision window.
+At the final result, a distinct **collapse** draws forms inward and darkens the
+center; an **explosion** compresses, then opens into rays, particles and an expanding
+shock front. The result card remains hidden until the scene ends. An opening does
+not visually force already merged Jivas to return: the common passage and each
+personal path remain distinct.
+
+Rendering uses one native 2D canvas, capped at device pixel ratio 2, with no added
+assets or libraries. It is hidden outside scenes. OS reduced-motion preference
+uses a brief static dark/light scene instead of motion. Scene duration does not
+change the numerical outcome or reserve cost.
+
+## Teaching, tasks and persistence
+
+The first lesson presents two Jivas and one support slot, initially empty. One
+Jiva holds itself (Shakti 3, Kashaya 1); the other needs help (Shakti 1, Kashaya 2).
+The player must choose the latter. Choosing the already safe Jiva fails; leaving
+the choice empty cannot execute. The lesson is a radio choice, so tapping the
+other Jiva changes the selection directly. Threads are disabled in this lesson.
+Its optional demonstration does not grant progress or experience. A failed first
+lesson shows the deficient Jiva falling while the other remains, not a false
+claim that every participant collapsed.
+
+The remaining lessons introduce threads, group arithmetic, cutting a harmful
+connection, then changing Kashaya under a decision clock. Hints explain
+one next edit. `teachingPlan` is restricted to instances with at most five Jivas;
+normal circles have no automatic solver. Math-lesson completion requires safe
+groups rather than merely participants not yet merged after their first fall.
+
+Negative regressions check fixed-thread/fixed-support strategies; positive
+witnesses cover adaptive solutions for seeded eight-, nine- and ten-Jiva circles.
+These are samples, not a proof that every strategy is interesting. Preserve both
+when tuning rules, rather than merely increasing difficulty.
+
+Daily uses the local calendar and eight Jivas, independent of progress. Another
+circle varies the seed and grows to nine/ten after three/six wins. Failures do not
+increase difficulty. Codes are version-6 validated UTF-8 base64url JSON; older
+codes are rejected because deadline failure and default support changed.
+
+`iqj-sun-decisions-v5` stores options, lesson progress and accounts, not an ongoing
+session. It can migrate lesson/progress data from `iqj-sun-tap-v4`, but never maps
+the former reaction setting into an enabled rhythm option. The latter is false
+unless explicitly saved as true. Old namespaces are not erased.
+
+Only canonical treatise Return unlocks the eclipse invitation. Story Return does
+not; direct game URLs work. The treatise loads no game engine. Android packages
+only `game.html` and its current local assets on the next explicit build. Never
+build an APK during an ordinary site rebuild. An asset preview may use
+`./android/update.sh --prepare-only --offline --output-dir /tmp/...`.
+
+## Local identity and slow experience
+
+A profile has a random local identifier, an optional name (24 Unicode code points),
+experience, completed circles, a daily completion date and recent award receipts.
+No account, network call, ranking service or gameplay stat bonus is introduced.
+
+There are **64 ranks**: eight image families with eight Roman-numbered steps.
+Siddha and Emperor are not rank rewards. To advance from zero-based rank `i`, the
+next step costs `100 + 20*i + 2*i*i` experience. The first promotion costs 100;
+the last rank begins at 208110. Rank names record game experience, not spiritual
+certification, and do not change Jiva strength or puzzle generation.
+
+A standard completed six-hit circle gives 5 experience, even after a loss. Holding
+the target adds 2; retaining everyone adds 1. Short shared tasks give proportionally
+less (at least 1). A first successful teaching lesson gives 1 once, never on failed
+attempts or repeat practice. Every new attempt has a random receipt ID; repeated
+finish callbacks cannot award it again. Only the last 16 receipt IDs are retained,
+so the record stays well below the cookie size limit.
+
+The **daily circle gives ten times the standard reward: 50 / 70 / 80**. Completing
+it claims that task's local-calendar date even on a loss. The menu disables it,
+the result offers another normal circle and no same-day daily retry is available.
+An unfinished task may be restarted before completion. Shared codes loaded through
+the sandbox remain normal tasks, even with a `daily:` seed. Earlier dates cannot
+be reclaimed by moving the clock backwards. This is local-device policy, not a
+server-verified anti-cheat or cross-device identity system.
+
+Award and name updates reread the latest record within a transaction. Web Locks
+serialize same-origin tabs when available; the per-page queue also serializes
+local operations. Daily reward and its claimed date are one write. A later tab
+that finishes the same day receives no second reward. Refreshing after a claimed
+daily opens a normal circle rather than leaving an uninitialised field.
+
+On the public site the profile is one first-party cookie, `iqj_jiva_profile`, with
+Path=/, SameSite=Lax, Secure on HTTPS and a rolling one-year lifetime. On the exact
+Android app origin it uses `iqj-jiva-profile-v1` in the existing private WebView
+DOM storage. `ReaderActivity` already enables this storage at a stable packaged
+HTTPS origin, so no JavaScript bridge, external-file access or permission is added.
+Both survive a normal reload; Android app updates preserve that origin and package.
+Removing browser/site data or app data removes this local profile. There is no
+cloud synchronization. When persistence is blocked the game remains playable and
+the profile dialog reports that only session memory is available.
+
+The storage/rule adapter and pure reward functions live in
+`js/black-sun-profile.js`; source references:
+[Android DOM storage](https://developer.android.com/reference/android/webkit/WebSettings#setDomStorageEnabled(boolean)),
+[cookie API](https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie),
+[Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
+
+## Validation
+
+```
+node tests/black-sun-threads.test.cjs
+node tests/black-sun-profile.test.cjs
+node --check js/black-sun.js
+python3 tools/check_web.py
+# Optional: Node global WebSocket and local Chrome (CHROME_BIN override)
+node tests/black-sun-browser.cjs
+```
+
+Check removal of the retired page; Jiva/Shakti/Kashaya wording in RU/EN; rhythm off
+on a clean profile and v4 migration; capacities and third-support rejection;
+24/40-second policy; actual expiry, early commit, pause and untimed planning;
+no lost decision time during feedback; optional rhythm; hidden result cards until
+opening/closure completes; reduced motion; phone portrait/landscape field bounds;
+full normal-circle resource accounting and offline packaging.
