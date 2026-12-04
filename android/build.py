@@ -318,7 +318,7 @@ def build_apk(args, tools):
              '--target-sdk-version', str(API), compiled])
         classes = work / 'classes'; classes.mkdir()
         sources = sorted((HERE / 'src').rglob('*.java'))
-        run([tools['javac'], '--release', '8', '-encoding', 'UTF-8', '-classpath', tools['android.jar'],
+        run([tools['javac'], '--release', '17', '-Xlint:deprecation', '-Werror', '-encoding', 'UTF-8', '-classpath', tools['android.jar'],
              '-d', classes, *sources])
         dex = work / 'dex'; dex.mkdir()
         run([tools['d8'], '--release', '--min-api', str(MIN_API), '--lib', tools['android.jar'],
@@ -351,10 +351,11 @@ def build_apk(args, tools):
         else:
             signing_env['IQJ_STORE_PASSWORD'] = password_file.read_text().strip()
         signed = work / 'signed.apk'
-        run([tools['apksigner'], 'sign', '--ks', key, '--ks-key-alias', 'iqj',
+        # The SDK shell wrapper adds the first '-' to each -J argument.
+        run([tools['apksigner'], '-J-enable-native-access=ALL-UNNAMED', 'sign', '--ks', key, '--ks-key-alias', 'iqj',
              '--ks-pass', 'env:IQJ_STORE_PASSWORD', '--key-pass', 'env:IQJ_STORE_PASSWORD',
              '--out', signed, aligned], env=signing_env)
-        run([tools['apksigner'], 'verify', '--verbose', signed])
+        run([tools['apksigner'], '-J-enable-native-access=ALL-UNNAMED', 'verify', '--verbose', signed])
         run([tools['zipalign'], '-c', '4', signed])
         verify_package(signed, snapshot)
         shutil.copy2(signed, apk)

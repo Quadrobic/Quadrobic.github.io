@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
+import android.view.KeyEvent;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -43,11 +44,8 @@ public final class ReaderActivity extends Activity {
         restoreReading = state != null;
         preferences = getSharedPreferences("reader", MODE_PRIVATE);
         updates = new UpdateChecker(this, preferences, () -> reader.getUrl());
-        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
-        else getWindow().getDecorView().setSystemUiVisibility(
-            android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        // Target 35 is edge-to-edge automatically on Android 15 and newer.
+        if (Build.VERSION.SDK_INT < 35) configureLegacyEdgeToEdge();
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(Color.rgb(16, 13, 10));
         reader = new WebView(this);
@@ -62,8 +60,7 @@ public final class ReaderActivity extends Activity {
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
             } else {
-                view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                applyLegacyInsets(view, insets);
             }
             return insets;
         });
@@ -95,6 +92,22 @@ public final class ReaderActivity extends Activity {
             String last = preferences.getString("lastUrl", HOME);
             reader.loadUrl(localPath(Uri.parse(last)) != null && isPage(last) ? last : HOME);
         }
+    }
+
+    // These APIs remain necessary only on OS versions without their replacements.
+    @SuppressWarnings("deprecation")
+    private void configureLegacyEdgeToEdge() {
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        else getWindow().getDecorView().setSystemUiVisibility(
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applyLegacyInsets(android.view.View view, WindowInsets insets) {
+        view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+            insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
     }
 
     private static boolean isPage(String url) {
@@ -263,7 +276,23 @@ public final class ReaderActivity extends Activity {
                 }
             });
     }
-    @Override public void onBackPressed() { back(); }
+    // API 33+ uses the registered predictive-back callback. Older systems dispatch
+    // the key pair here; act on release so a canceled gesture does not navigate.
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (Build.VERSION.SDK_INT < 33 && keyCode == KeyEvent.KEYCODE_BACK) {
+            if (event.getRepeatCount() == 0) event.startTracking();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (Build.VERSION.SDK_INT < 33 && keyCode == KeyEvent.KEYCODE_BACK) {
+            if (event.isTracking() && !event.isCanceled()) back();
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
+    }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         reader.saveState(state);

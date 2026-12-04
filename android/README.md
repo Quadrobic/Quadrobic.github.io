@@ -18,6 +18,12 @@ outdated verification snapshot stops the Android build.
 Required: Python 3, JDK 17 or newer with `java`, `javac`, and `keytool`, an Android SDK
 platform at API 35 or newer, and SDK Build Tools 35.0.0 or newer. Android Studio,
 Gradle, Maven, an emulator, and the NDK are not required to build an APK.
+Java sources compile with `--release 17`; D8 targets API 26. Deprecated API
+checks are errors. Only the guarded pre-Android-15 edge-to-edge and pre-Android-11
+inset compatibility helpers suppress deprecation locally. Android 13+ uses the
+platform predictive-back dispatcher; older versions handle the tracked Back key.
+The signing tool receives explicit native-access permission for its Conscrypt provider.
+
 Minimum device version: Android 8.0 (API 26), with a current Android System WebView.
 The app targets API 35 and has no native ABI-specific libraries.
 
