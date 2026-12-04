@@ -19,11 +19,11 @@
   const day = (date=new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
   const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value ? value : '';
   function create(identity=id()) {
-    return {v:1,id:identity,name:'',xp:0,rounds:0,wins:0,daily:'',lessons:0,receipts:[]};
+    return {v:1,id:identity,name:'',xp:0,rounds:0,wins:0,daily:'',streak:0,lessons:0,receipts:[]};
   }
   function normalize(value) {
     if (!value || value.v !== 1 || !/^[a-f0-9]{16}$/.test(value.id)) return null;
-    return {v:1,id:value.id,name:cleanName(value.name),xp:integer(value.xp,MAX_XP),rounds:integer(value.rounds,10000000),wins:integer(value.wins,10000000),daily:validDay(value.daily),lessons:integer(value.lessons,31),receipts:Array.isArray(value.receipts)?value.receipts.filter(s=>typeof s==='string'&&/^[a-f0-9]{16}$/.test(s)).slice(-16):[]};
+    return {v:1,id:value.id,name:cleanName(value.name),xp:integer(value.xp,MAX_XP),rounds:integer(value.rounds,10000000),wins:integer(value.wins,10000000),daily:validDay(value.daily),streak:validDay(value.daily)?(integer(value.streak,100000)||1):0,lessons:integer(value.lessons,31),receipts:Array.isArray(value.receipts)?value.receipts.filter(s=>typeof s==='string'&&/^[a-f0-9]{16}$/.test(s)).slice(-16):[]};
   }
   function threshold(rank) {
     let xp=0;
@@ -36,6 +36,8 @@
     const floor=threshold(index),next=index<RANKS-1?threshold(index+1):null;
     return {index,number:index+1,title:FAMILIES[lang==='en'?'en':'ru'][Math.floor(index/8)]+' '+STEPS[index%8],floor,next,progress:next===null?1:(xp-floor)/(next-floor)};
   }
+  const dayGap = (a,b) => (Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000;
+  const dailyStreak = (profile,today=day()) => profile.daily&&validDay(today)&&dayGap(profile.daily,today)>=0&&dayGap(profile.daily,today)<=1 ? profile.streak||1 : 0;
   const dailyAvailable = (profile,today=day()) => !!validDay(today) && (!profile.daily || today>profile.daily);
   function reward(profile,result) {
     const p=normalize(profile);
@@ -54,6 +56,7 @@
       if(result.daily){
         if(!validDay(result.day)||result.beats!==6||result.count!==8)throw Error('Invalid daily circle');
         if(!dailyAvailable(p,result.day))return {profile:out,xp:0,reason:'daily-used',rankUp:false};
+        out.streak=p.daily&&dayGap(p.daily,result.day)===1?p.streak+1:1;
         out.daily=result.day;xp=base*10;reason='daily';
       }else xp=Math.max(1,Math.floor(base*Math.min(1,result.beats/6)));
       out.rounds++;if(result.success)out.wins++;
@@ -97,6 +100,6 @@
       award:result=>transaction(p=>reward(p,result)),
       rename:name=>transaction(p=>({profile:{...p,name:cleanName(name)}}))};
   }
-  const api={COOKIE,NATIVE_KEY,FAMILIES,STEPS,RANKS,id,day,create,normalize,cleanName,threshold,rank,dailyAvailable,reward,browserStore};
+  const api={COOKIE,NATIVE_KEY,FAMILIES,STEPS,RANKS,id,day,create,normalize,cleanName,threshold,rank,dailyAvailable,dailyStreak,reward,browserStore};
   if(typeof module!=='undefined')module.exports=api;else root.JivaProfile=api;
 })(globalThis);

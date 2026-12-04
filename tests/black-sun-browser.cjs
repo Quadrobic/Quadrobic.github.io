@@ -39,7 +39,7 @@ class CDP{
   async function complete(){
     if(await js('document.querySelector("#play").textContent==="Begin"'))await js('document.querySelector("#play").click()');
     for(let i=0;i<14;i++){
-      await c.until('!document.querySelector("#ending").hidden||!document.querySelector("#play").hidden&&document.querySelector("#play").textContent==="Apply plan"');
+      await c.until('!document.querySelector("#ending").hidden||!document.querySelector("#play").hidden&&document.querySelector("#play").textContent==="Pulse"');
       if(await js('!document.querySelector("#ending").hidden')){await ending();return;}
       await js('document.querySelector("#play").click()');
     }
@@ -53,7 +53,7 @@ class CDP{
   await c.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await nav('/game.html?lang=en');await c.until('document.querySelectorAll(".bead").length===2');
   assert.equal(await js('document.querySelector("#play").disabled'),true);
-  assert.equal(await js('document.querySelector("#support-limit").textContent'),'Boost 0/1');
+  assert.equal(await js('document.querySelector("#support-limit").getAttribute("aria-label")'),'Boost 0/1');
   assert.equal(await js('document.querySelector("#rhythm-option").checked'),false);
   for(const [width,height]of[[1360,1000],[390,844],[320,568],[844,390]])await layout(width,height);
   await layout(390,844);
@@ -83,26 +83,62 @@ class CDP{
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
   for(const [width,height]of[[1360,1000],[390,844],[320,568],[844,390]])await layout(width,height);
   await layout(1920,1000);
-  assert.ok(await js('(()=>{const h=document.querySelector("#hud").getBoundingClientRect(),a=document.querySelector("#arena").getBoundingClientRect();return h.left>=a.right;})()'));
+  assert.ok(await js('(()=>{const h=document.querySelector("#hud").getBoundingClientRect(),a=document.querySelector("#arena").getBoundingClientRect();return h.bottom<=a.top;})()'));
   const desktopShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-game-desktop.png',Buffer.from(desktopShot.data,'base64'));
   await layout(390,844);
-  assert.equal(await js('document.querySelectorAll(".stat:not([hidden])").length'),5);
-  assert.ok(await js('new Set([...document.querySelectorAll(".stat:not([hidden])")].map(e=>e.clientHeight)).size===1'));
+  assert.equal(await js('document.querySelectorAll("#edge-pips i").length'),9);
+  assert.equal(await js('document.querySelectorAll("#world-sky circle").length'),48);
+  assert.ok(await js('document.querySelector("#profile-xp i").style.transform.startsWith("scaleX")'));
+  assert.ok(await js('[...document.querySelectorAll(".bead")].every(b=>b.getBoundingClientRect().width>=44)'));
+  assert.equal(await js('document.querySelector("#survival-value").textContent'),'8 / 6');
+  assert.equal(await js('document.querySelector("#edge-value").textContent'),'7 → 8');
   assert.equal(await js('document.querySelector("#play").textContent'),'Begin');
   assert.equal(await js('document.querySelector("#center-label").textContent'),'');
   assert.ok(await js('getComputedStyle(document.querySelector(".bead .meaning")).display==="none"'));
   assert.ok(await js('getComputedStyle(document.querySelector("#decision-clock")).fontSize.replace("px","")>=17'));
-  assert.ok(await js('Array.from(document.querySelectorAll(".demand")).every(e=>/^\\d+$/.test(e.textContent))'));
+  assert.ok(await js('Array.from(document.querySelectorAll(".demand")).every(e=>/^[▲▼•] [+-]?\\d+$/.test(e.textContent))'));
+  assert.equal(await js('document.querySelectorAll(".bead .falls i").length'),16);
   const gameShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-game-layout.png',Buffer.from(gameShot.data,'base64'));
-  assert.ok(await js('(()=>{const t=document.querySelector("#decision-clock").getBoundingClientRect(),a=document.querySelector("#arena").getBoundingClientRect();return t.top>=a.bottom&&t.width>innerWidth*.8&&/^\\d+$/.test(document.querySelector("#decision-time").textContent);})()'));
-  await js('document.querySelector("#play").click()');await drag(0,4);
+  assert.equal(await js('document.querySelector("#decision-clock").hidden'),true);
+  await js('document.querySelector("#play").focus()');
+  assert.equal(await js('document.activeElement.id'),'play');
+  await c.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await c.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  assert.equal(await js('document.querySelector("#decision-clock").hidden'),false,JSON.stringify(await js('({play:document.querySelector("#play").textContent,errors:window.errors})')));
+  assert.equal(await js('document.querySelector("#pulse-ring").getAttribute("r")'),'292');
+  await drag(0,4);
+  assert.ok(await js('document.querySelectorAll("#sums .sum").length>0'));
   assert.ok(await js('(()=>{const b=document.querySelector("#play"),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;})()'));
   // Force reserve exhaustion after this hit, as can happen across real contractions.
   await js('window.originalPulse=SunThreads.pulse;SunThreads.pulse=(...args)=>{const s=originalPulse(...args);s.edge=0;return s;}');
   await tap(await rect('#play'));await c.until('document.querySelector("#play").textContent==="Remove threads"');
   await js('SunThreads.pulse=originalPulse');await tap(await rect('#play'));
-  assert.equal(await js('document.querySelector("#link-limit").textContent'),'Threads 0/0');
+  assert.equal(await js('document.querySelector("#link-limit").getAttribute("aria-label")'),'Threads 0/0');
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
+  // A short test window exercises urgency without waiting through a real round.
+  await js('window.originalSeconds=SunThreads.decisionSeconds;SunThreads.decisionSeconds=()=>5');
+  const shortConfig={version:6,seed:'forecast-check',lesson:0,count:8,beats:6};
+  await load(shortConfig);await js('document.querySelector("#play").click()');
+  assert.ok(await js('document.querySelector("#arena").classList.contains("urgent")'));
+  assert.ok(await js('document.querySelector("#decision-time").textContent.startsWith("! ")'));
+  assert.equal(await js('getComputedStyle(document.querySelector("#pulse-ring")).animationName'),'none');
+  await js('document.querySelector("#pause").click()');
+  const arc=await js('document.querySelector("#pulse-ring").style.strokeDasharray');await sleep(200);
+  assert.equal(await js('document.querySelector("#pulse-ring").style.strokeDasharray'),arc);
+  assert.equal(await js('document.querySelector("#cue-title").textContent'),'');
+  await js('document.querySelector("#play").click()');await sleep(400);
+  assert.ok(await js(`parseFloat(document.querySelector('#pulse-ring').style.strokeDasharray)<${parseFloat(arc)}`));
+  await c.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  assert.equal(await js('getComputedStyle(document.querySelector("#pulse-ring")).animationName'),'deadline-breathe');
+  const ringShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-game-ring.png',Buffer.from(ringShot.data,'base64'));
+  await c.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await js('document.querySelector("#play").click()');await c.until('document.querySelector("#play").textContent==="Pulse"&&!document.querySelector("#play").hidden');
+  assert.ok(await js('document.querySelectorAll(".falls i:not(.filled)").length>0'));
+  const predicted=await js(`(()=>{const m=SunThreads,s=m.expire(m.create(${JSON.stringify(shortConfig)}),{0:1});return m.survivors(m.expire(s,{0:1}));})()`);
+  assert.equal(await js('document.querySelector("#survival-next").textContent'),'→ '+predicted);
+  await js('SunThreads.decisionSeconds=originalSeconds');
+  await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
+  console.log('PASS: forecast agrees with engine, visible fall health, draining/paused arc, urgency symbol and reduced motion.');
   const before=(await data()).xp;await complete();const normal=await data();
   assert.ok(normal.xp-before>=5&&normal.xp-before<=8);assert.equal(normal.rounds,1);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);
@@ -123,7 +159,7 @@ class CDP{
   await js(`JivaProfile.day=()=>${JSON.stringify(tomorrow)};SunThreads.dateSeed=()=>${JSON.stringify(tomorrow)}`);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);
   await js('document.querySelector("#daily").click()');await complete();const nextDay=await data();
-  assert.equal(nextDay.daily,tomorrow);assert.ok(nextDay.xp>=100);assert.ok(await js('document.querySelector("#profile-rank").textContent!=="Spark I"'));
+  assert.equal(nextDay.daily,tomorrow);assert.equal(nextDay.streak,2);assert.equal(await js('document.querySelector("#daily-run").textContent'),'☉ 2');assert.ok(nextDay.xp>=100);assert.ok(await js('document.querySelector("#profile-rank").textContent!=="Spark I"'));
   await js('document.querySelector("#next").click();document.querySelector("#play").click();document.querySelector("#profile-open").click()');
   assert.equal(await js('document.querySelector("#decision-time").textContent'),'Paused');assert.equal(await js('document.querySelector("#cue-title").textContent'),'');const xp=(await data()).xp;await sleep(500);assert.equal((await data()).xp,xp);
   assert.ok(await js('document.querySelector("#rank-detail").textContent.includes("Experience")'));
@@ -133,6 +169,50 @@ class CDP{
   assert.equal(await js('document.querySelector("#profile-title").textContent'),'Твоя Джива');
   assert.equal(await js('document.querySelectorAll("#rank-list li").length'),64);
   const shot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-jiva-profile.png',Buffer.from(shot.data,'base64'));
+  await js('document.querySelector("#profile-close").click()');
+  const awardConfig={version:6,seed:'balance:0',lesson:0,count:8,beats:6};
+  await load(awardConfig);await js('document.querySelector("#play").click()');
+  await js(`window.awardState=SunThreads.create(${JSON.stringify(awardConfig)})`);
+  for(let beat=0;beat<6;beat++){
+    await c.until('!document.querySelector("#play").hidden||!document.querySelector("#ending").hidden');
+    assert.equal(await js('document.querySelector("#ending").hidden'),true);
+    // Test-only constructive witness, matching the engine's balance regression.
+    const plan=await js(`(()=>{const m=SunThreads,s=awardState,pull=m.loads(s),excluded=new Set(s.nodes.filter(n=>n.strength===1).slice(-2).map(n=>n.id));const donors=s.nodes.filter(n=>!excluded.has(n.id)&&pull[n.id]<n.strength),deficits=s.nodes.filter(n=>!excluded.has(n.id)&&pull[n.id]>n.strength);const boosted=deficits.length>2?deficits.pop():s.nodes.find(n=>!excluded.has(n.id));return{links:deficits.map((n,j)=>[n.id,donors[j].id]),support:boosted.id};})()`);assert.ok(plan);
+    await js('[...document.querySelectorAll("#threads g")].forEach(el=>el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})))');
+    for(const [a,b]of plan.links)for(const id of [a,b])await js(`document.querySelector('.bead[data-id="${id}"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true}))`);
+    await js('[...document.querySelectorAll(".bead.selected")].forEach(el=>el.click())');
+    if(plan.support!==null)await js(`document.querySelector('.bead[data-id="${plan.support}"]').click()`);
+    await js(`(()=>{const m=SunThreads;awardState.links=[];for(const [a,b]of ${JSON.stringify(plan.links)})awardState=m.toggle(awardState,a,b).state;awardState=m.pulse(awardState,${JSON.stringify(plan.support===null?{}:{[plan.support]:1})});})()`);
+    await js('document.querySelector("#play").click()');
+  }
+  await ending();
+  assert.equal(await js('document.querySelectorAll("#result-stars .result-star").length'),3);
+  assert.ok(await js('JSON.parse(localStorage.getItem("iqj-sun-decisions-v5")).badges.includes("goal")'));
+  if(await js('!document.querySelector("#lore-open").hidden'))await js('document.querySelector("#lore-open").click()');else await menu();
+  assert.ok(await js('document.querySelectorAll("#collection .lore-entry").length>0'));
+  await js('document.querySelector("#menu-close").click()');
+  console.log('PASS: cosmetic result distinctions, persisted lore journal and visible two-day completion streak.');
+  // Optional rhythm has visual feedback only; the hit target stays stationary.
+  await menu();await js('document.querySelector("#training").click()');
+  await menu();await js('document.querySelector("#rhythm-option").click();document.querySelector("#menu-close").click()');
+  await tap(await rect('.bead[data-id="1"]'));await js('document.querySelector("#play").click()');
+  await c.until('document.querySelector("#play").classList.contains("ready")');await tap(await rect('#play'));
+  assert.ok(await js('document.querySelector("#arena").classList.contains("perfect")'));
+  assert.ok(await js('document.querySelector("#arena").classList.contains("chain")'));
+  await ending();
+  await menu();await js('document.querySelector("#rhythm-option").click();document.querySelector("#menu-close").click()');
+  await js('window.oldWorldSeconds=SunThreads.decisionSeconds;SunThreads.decisionSeconds=()=>5');
+  await load({version:6,seed:'world-clearance',lesson:0,count:8,beats:6});
+  await js('document.querySelector("#play").click()');
+  const supportBefore=await rect('.bead[data-id="0"]');await tap(await rect('.bead[data-id="2"]'));
+  assert.deepEqual(await rect('.bead[data-id="0"]'),supportBefore);
+  assert.ok(await js('(()=>{const a=document.querySelector("#arena").getBoundingClientRect(),cx=a.x+a.width/2,cy=a.y+a.height/2,r=292*a.width/600-3;return [...document.querySelectorAll(".bead .bonus:not(:empty)")].every(el=>{const b=el.getBoundingClientRect();return [[b.left,b.top],[b.right,b.top],[b.left,b.bottom],[b.right,b.bottom]].every(([x,y])=>Math.hypot(x-cx,y-cy)<r);});})()'));
+  await c.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  const beforeOrb=await rect('.bead[data-id="2"]');await sleep(180);assert.deepEqual(await rect('.bead[data-id="2"]'),beforeOrb);
+  const worldShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-world-final.png',Buffer.from(worldShot.data,'base64'));
+  await js('SunWorld.rank(63)');assert.equal(await js('document.querySelector("#arena").dataset.sunStyle'),'7');
+  await js('SunThreads.decisionSeconds=oldWorldSeconds;document.querySelector("#pause").click()');
+  console.log('PASS: Perfect/chain feedback, stationary touch targets, rank cosmetic and complete support-badge clearance.');
   assert.deepEqual(c.errors,[]);
   console.log('PASS: next-day eligibility, slow rank advancement, profile pauses decisions, localized ranks and persistent daily claims.');
  } finally {c?.ws.close();try{process.kill(-chrome.pid,'SIGTERM');}catch{}server.close();}

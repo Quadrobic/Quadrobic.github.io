@@ -6,29 +6,37 @@
 <meta name="description" content="Чёрное солнце. Головоломка нитей, силы и ритма.">
 <title>Чёрное солнце · Black Sun</title>
 <link rel="icon" href="logo/favicon.svg">
-<link rel="stylesheet" href="css/black-sun.css?v=9">
+<link rel="stylesheet" href="css/black-sun.css?v=11">
+<link rel="stylesheet" href="css/black-sun-world.css?v=1">
 <script defer src="js/black-sun-threads.js?v=6"></script>
-<script defer src="js/black-sun-profile.js?v=1"></script>
-<script defer src="js/black-sun.js?v=9"></script>
+<script defer src="js/black-sun-profile.js?v=2"></script>
+<script defer src="js/black-sun-world.js?v=1"></script>
+<script defer src="js/black-sun.js?v=11"></script>
 </head>
 <body>
-<header><a id="back" href="index.html">← К трактату</a><button id="profile-open" type="button"><span id="profile-name">Назвать Дживу</span><small id="profile-rank">Искра I</small></button><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Меню</button></header>
+<header><a id="back" href="index.html">← К трактату</a><button id="profile-open" type="button"><span id="profile-name">Назвать Дживу</span><span class="profile-meta"><small id="profile-rank">Искра I</small><small id="daily-run" hidden></small></span><span id="profile-xp" aria-hidden="true"><i></i></span></button><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Меню</button></header>
 <main>
   <div class="lesson-heading"><span id="round-name"></span><button id="hint" type="button" hidden>Подсказать шаг</button></div>
   <h1 id="goal">Помоги Дживе сохранить своё движение.</h1>
   <p id="coach"></p>
-  <div id="hud" class="hud"><span id="edge" class="stat"></span><span id="thread-cost" class="stat"></span><div id="limits"><span id="link-limit" class="stat"></span><span id="support-limit" class="stat"></span></div><span id="remaining" class="stat"></span></div>
-  <div id="board-slot"><section id="arena" class="arena" aria-label="Игровое поле">
-    <svg id="web" viewBox="0 0 600 600" aria-label="Нити"><circle class="rim" cx="300" cy="300" r="235" aria-hidden="true"/><circle id="pulse-ring" cx="300" cy="300" r="235" aria-hidden="true"/><g id="threads"></g><line id="drag-line" hidden aria-hidden="true"/><circle id="sun" cx="300" cy="300" r="85" aria-hidden="true"/><line id="help-beam" x1="300" y1="300" x2="300" y2="65" hidden aria-hidden="true"/></svg>
+  <div id="hud" class="hud">
+    <div id="remaining" role="group"><div class="survival-heading"><span id="survival-label"></span><strong id="survival-value"></strong><span id="survival-next"></span></div><div id="survival-track"><i></i><b></b></div></div>
+    <div id="edge" role="group"><div class="resource-heading"><span id="edge-label"></span><strong id="edge-value"></strong></div><div id="edge-pips" class="pips" aria-hidden="true"></div></div>
+    <div id="limits"><div id="link-limit" role="group"><span class="tool-label"></span><span class="pips" aria-hidden="true"></span></div><div id="support-limit" role="group"><span class="tool-label"></span><span class="pips" aria-hidden="true"></span></div></div>
+  </div>
+  <div id="board-slot"><section id="arena" class="arena" aria-describedby="coach" aria-label="Игровое поле">
+    <svg id="web" viewBox="0 0 600 600" aria-label="Нити"><circle class="rim" cx="300" cy="300" r="235" aria-hidden="true"/><circle id="pulse-ring" cx="300" cy="300" r="235" aria-hidden="true"/><g id="threads"></g><path id="drag-line" hidden aria-hidden="true"/><circle id="sun" cx="300" cy="300" r="85" aria-hidden="true"/><line id="help-beam" x1="300" y1="300" x2="300" y2="65" hidden aria-hidden="true"/></svg>
+    <span id="thread-flare" aria-hidden="true"></span><span id="pulse-verdict" role="status"></span>
     <canvas id="scene" aria-hidden="true" hidden></canvas><div id="beads"></div><div id="sums" aria-hidden="true"></div>
+    <div id="decision-clock" role="timer" aria-live="off" hidden><span id="decision-time"></span></div>
     <span id="center-label" aria-hidden="true">Центр</span>
     <div id="ghost-hand" hidden aria-hidden="true"><svg viewBox="0 0 44 60"><path d="M17 55 7 36Q5 28 11 30L17 37V8Q17 0 23 5V27Q28 20 31 27Q38 22 39 32L37 48 32 57Z"/></svg></div>
     <button id="play" class="pulse-pad" type="button">Показать пример</button>
     <button id="pause" type="button" hidden>Пауза</button>
 
   </section></div>
-  <div id="stage-footer"><div id="decision-clock" role="timer" aria-live="off" hidden><span id="decision-time"></span><i id="decision-fill"></i></div><div id="cue" role="status"><strong id="cue-title"></strong><span id="feedback"></span></div></div>
-    <section id="ending" class="ending" hidden tabindex="-1"><div class="ending-copy"><p id="ending-kind"></p><h2 id="ending-title"></h2><p id="ending-text"></p><p id="reward" class="reward" role="status"></p></div><div class="actions"><button id="next" class="primary" type="button">Ещё попытка</button><button id="retry" type="button" hidden>Повторить урок</button></div></section>
+  <div id="stage-footer"><div id="cue" role="status"><strong id="cue-title"></strong><span id="feedback"></span></div></div>
+    <section id="ending" class="ending" hidden tabindex="-1"><div class="ending-copy"><p id="ending-kind"></p><h2 id="ending-title"></h2><p id="ending-text"></p><div id="result-stars" hidden></div><button id="lore-open" type="button" hidden></button><p id="reward" class="reward" role="status"></p></div><div class="actions"><button id="next" class="primary" type="button">Ещё попытка</button><button id="retry" type="button" hidden>Повторить урок</button></div></section>
 </main>
 <dialog id="profile-dialog" aria-labelledby="profile-title">
 <div class="menu-head"><h2 id="profile-title">Твоя Джива</h2><button id="profile-close" type="button" aria-label="Закрыть">×</button></div>

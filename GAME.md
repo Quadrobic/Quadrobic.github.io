@@ -9,6 +9,7 @@ game HTML. Maintain sources directly.
 | `js/black-sun-threads.js` | Immutable rules, pressure generation, limits, deadline resolution and teaching hints |
 | `js/black-sun-profile.js` | Local identity, 64 cosmetic ranks, rewards and platform storage |
 | `js/black-sun.js` | Decision clock, optional rhythm, input, localization, canvas consequences, storage |
+| `js/black-sun-world.js`, `css/black-sun-world.css` | Bounded procedural decoration, solar/orb/strand presentation, cosmetic distinctions |
 | `css/black-sun.css` | Portrait/landscape layout, counters, readability and reduced-motion presentation |
 | `tests/black-sun-threads.test.cjs` | Arithmetic, resource, timing, deadline, teaching and balance regressions |
 | `tests/black-sun-browser.cjs` | Optional local Chrome/CDP checks |
@@ -66,16 +67,72 @@ clock does not spend decision time during per-hit effects or final animations.
 Hidden pages freeze; unfinished final animations continue on visibility return,
 without repeating rewards. Hints never reset an active decision deadline.
 
-The resource HUD uses one label/value component for edge, upkeep, thread slots,
-support slots and survivors. It is a side rail on wide screens and a compact
-five-cell strip on phones. Tutorials retain only the indicators needed by their
-lesson. Controls and instructional text share the system UI typeface and spacing
-scale; no gameplay rules depend on the layout.
+The HUD is one horizontal strip above the ring, arranged into two compact rows
+on phones. Its hierarchy is survival (current / required, progress and projected
+survivors), edge (nine pips and the next-pulse balance), and thread/support slots.
+Spent pips are hatched; refunded pips have a ghost outline. Tool pips also have
+numeric accessible labels. Upkeep has no separate box. Tutorial stages retain
+only their relevant indicators. The small profile bar mirrors rank experience.
 
-The numeric countdown is a full-width bar below the field. Pause appears only on
-the bar when it is visible, without a duplicate status below it. Result cards are
-viewport overlays: their copy can scroll, but action buttons remain outside that
-scroll area and are visible immediately. Circular labels scale with field size.
+Forecasts call the same pure `expire` transition as deadline resolution, including
+network failure, thread upkeep, support refunds, fall thresholds and merged Jivas.
+They never mutate the actual history, earn experience or consume time. Default
+support is exact; with optional rhythm the forecast assumes +1 until a tap is
+known, and the interface identifies this assumption. Each linked group displays
+its projected strength/demand inequality and a check/cross. Unsafe groups have a
+faint dashed warning outline. Ordinary nodes show a signed surplus/deficit with
+triangle/dot symbols; tutorials retain raw demand. Remaining fall pips and +1
+support badges explain health and selection without relying on border color.
+
+There is **no countdown before Begin**. After Begin the center action is Pulse,
+which commits early. A draining arc around the field replaces the bottom bar;
+an upper-left notch accommodates the numeric time, clear of supported Jivas. The final five seconds add an
+exclamation mark and a soft pulse, with alerts only if sound/haptics are enabled.
+Reduced motion disables glow/pulse animation while retaining the warning symbol.
+Pause freezes the arc and appears once beside it. Buttons and nodes are at least
+44 CSS pixels, including on short mobile screens. Pointer and explicit keyboard
+activation both commit one step, never two.
+
+Result cards are viewport overlays: their copy can scroll, but action buttons
+remain outside that scroll area and are visible immediately. Circular labels
+scale with field size.
+
+## Living-world presentation
+
+Normal play does not repeat the HUD target in a heading and permanent paragraph;
+that prose remains available to assistive reading, and teaching copy stays visible.
+The feedback row reserves space so support messages do not shift input targets.
+The separate world stylesheet owns decorative atmosphere. Fixed SVG stars, tick
+marks and beat lights, CSS core light and sparse flowing strand dashes add depth
+without a second simulation clock or remote assets. The normal node orbit is 220
+view units; the deadline is at 292, outside selected-orb halos. At narrow sizes
+orbs retain a 44-pixel target rather than scaling below touch size.
+
+The solar disc has a draining corona and a gradually changing rank palette. Orb
+size/light reflect strength; a partial shell reflects supplied strength/demand.
+The first fall cracks and dims the core. Mergers stream particles into the sun in
+the committed impact scene. Curved strands have shared constellation tints,
+bounded sag, broad geometric touch targets, magnetic endpoints and connect/cut/
+invalid feedback. None of these visual movements moves an input target. Heavy
+impacts shake only the noninteractive scene canvas. Reduced motion retains static
+depth, cracks, shells and readable state, without decorative rotation or particle
+motion. Sound is opt-in: held notes use a pentatonic palette and losses a low tone.
+Optional rhythm adds a Perfect glyph and a cosmetic chain ring; no XP multiplier.
+
+Completed circles of at least six contractions can earn three cosmetic
+distinctions: everyone retained, target retained, and paid threads always giving
+support. The last requires actual paid threads, safe linked groups and no broken
+unfunded network; unrelated unsafe singletons do not invalidate useful support.
+`SunWorld.distinctions` is pure and tested. First attainment unlocks a short RU/EN
+account in the existing journal. Stars never add XP or change powers. Tutorials
+and short sandbox tasks do not unlock these accounts.
+
+Profiles retain one optional `streak` field alongside the last daily completion.
+Consecutive completed local dates increment it, including a completed loss; repeat
+claims do not. A gap begins a new run at one. Existing dated profiles migrate to
+one known completion, without inventing older history. The quiet profile counter
+has no reward multiplier or missed-day warning; prior XP and unlocked accounts
+are retained. Rank palettes, 64-step advancement and daily XP payouts are unchanged.
 
 ## Consequences before results
 
@@ -184,6 +241,7 @@ The storage/rule adapter and pure reward functions live in
 ```
 node tests/black-sun-threads.test.cjs
 node tests/black-sun-profile.test.cjs
+node tests/black-sun-world.test.cjs
 node --check js/black-sun.js
 python3 tools/check_web.py
 # Optional: Node global WebSocket and local Chrome (CHROME_BIN override)

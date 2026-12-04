@@ -69,3 +69,14 @@ test('blocked persistence is reported and the session remains playable',async()=
  const env=environment();Object.defineProperty(env.document,'cookie',{get(){return '';},set(){throw Error('blocked');}});
  const s=P.browserStore(env);assert.equal(s.persistent(),false);await s.award(result());assert.equal(s.read().xp,5);
 });
+
+test('daily streak migrates old profiles, counts each date once and restarts after a skipped day',()=>{
+ const old={...base(),daily:'2026-12-03'};delete old.streak;
+ const migrated=P.normalize(old);assert.equal(migrated.streak,1);
+ const next=P.reward(migrated,result('2222222222222222',{daily:true,day:'2026-12-04'}));
+ assert.equal(next.profile.streak,2);assert.equal(next.xp,50);
+ assert.equal(P.dailyStreak(next.profile,'2026-12-04'),2);assert.equal(P.dailyStreak(next.profile,'2026-12-05'),2);
+ assert.equal(P.dailyStreak(next.profile,'2026-12-06'),0);assert.equal(P.dailyStreak(next.profile,'2026-12-03'),0);
+ const twice=P.reward(next.profile,result('3333333333333333',{daily:true,day:'2026-12-04'}));assert.equal(twice.profile.streak,2);assert.equal(twice.xp,0);
+ const gap=P.reward(twice.profile,result('4444444444444444',{daily:true,day:'2026-12-06'}));assert.equal(gap.profile.streak,1);assert.equal(gap.xp,50);
+});
