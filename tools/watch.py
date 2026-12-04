@@ -36,6 +36,7 @@ WATCHED = [
     ROOT / "js" / "black-sun-threads.js",
     ROOT / "js" / "black-sun-challenge.js",
     ROOT / "js" / "black-sun-profile.js",
+    ROOT / "js" / "black-sun-audio.js",
     ROOT / "js" / "black-sun-world.js",
     ROOT / "js" / "black-sun.js",
     ROOT / "js" / "game-entry.js",
@@ -57,7 +58,7 @@ def mtimes() -> dict:
     formal_sources = [p for p in (ROOT / "agda").rglob("*")
                       if p.is_file() and "_build" not in p.parts and "__pycache__" not in p.parts
                       and (p.suffix in {".agda", ".py", ".md", ".html", ".agda-lib", ".json"} or p.name == ".gitignore")]
-    return {p: p.stat().st_mtime for p in [*WATCHED, *formal_sources] if p.exists()}
+    return {p: p.stat().st_mtime for p in [*WATCHED, *formal_sources, *(ROOT / "rank").glob("*.webp")] if p.exists()}
 
 
 def rebuild():

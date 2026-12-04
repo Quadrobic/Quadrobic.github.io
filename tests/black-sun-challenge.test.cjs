@@ -60,3 +60,13 @@ test('legacy profiles migrate conservatively and caps remain bounded',()=>{
  let p=initial();p.skill={level:32,mastered:31,wins:2,losses:0,played:99};p=finish(p,true);
  assert.equal(p.skill.level,32);assert.equal(p.skill.mastered,32);assert.equal(P.CHALLENGE_LEVELS,C.LEVELS);
 });
+
+test('skill emblems are available for every tier without changing the XP ladder',()=>{
+ const fs=require('node:fs'),path=require('node:path'),seen=new Set();
+ assert.match(C.emblem({level:1,mastered:0}),/Uncalibrated/);
+ for(let level=1;level<=C.LEVELS;level++){
+  const icon=C.emblem({level,mastered:1});seen.add(icon);assert.ok(fs.existsSync(path.join(__dirname,'..',icon)));
+ }
+ assert.equal(seen.size,10);assert.match(C.emblem({level:32,mastered:31}),/Top1\.webp$/);
+ assert.equal(P.rank(0,'ru').title,'Искра I');
+});

@@ -4,6 +4,12 @@
   'use strict';
   const M=typeof module!=='undefined'?require('./black-sun-threads.js'):root.SunThreads;
   const LEVELS=32;
+  const EMBLEMS=['Herald','Guardian','Crusader','Archon','Legend','Ancient','Divine','Immortal','Top100','Top1'];
+  function emblem(skill){
+    const level=Math.min(LEVELS,Math.max(1,Math.floor(skill?.level)||1));
+    const tier=skill?.mastered>0?EMBLEMS[Math.min(EMBLEMS.length-1,Math.floor((level-1)*EMBLEMS.length/LEVELS))]:'Uncalibrated';
+    return 'rank/Emoticon_Ranked_'+tier+'.webp';
+  }
   function score(c){
     const p=c.challenge||{range:3,seconds:24,links:3,supports:2,goal:M.goal(c)};
     return Math.round(100*(c.count/8)**1.15*(p.range/3)**.6*(24/p.seconds)**.85*(2/p.supports)**.55*(3/p.links)**.3*((p.goal/c.count)/.75)**1.5*(c.beats/6)**.45);
@@ -46,6 +52,6 @@
     for(const {c}of candidates.slice(0,24))if(audit(c))return M.validate(c);
     throw Error('No certified challenge configuration');
   }
-  const api={LEVELS,score,target,audit,generate};
+  const api={LEVELS,EMBLEMS,emblem,score,target,audit,generate};
   if(typeof module!=='undefined')module.exports=api;else root.SunChallenge=api;
 })(globalThis);

@@ -36,7 +36,7 @@ PUBLIC_FILES = ('index.html', 'index.en.html', 'index.th.html', 'bird.html', 'bi
 INPUT_FILES = ('README.md', 'README.en.md', 'README.th.md', 'bird.md', 'bird.en.md',
                'yard.md', 'yard.en.md', 'build_yard.py', 'yard_template.html',
                'build.py', 'build_bird.py', 'template.html', 'bird_template.html')
-PUBLIC_DIRS = ('css', 'js', 'audio', 'logo', 'formalization')
+PUBLIC_DIRS = ('css', 'js', 'audio', 'logo', 'rank', 'formalization')
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
        "style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; "
        "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'")

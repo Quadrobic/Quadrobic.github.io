@@ -16,7 +16,7 @@
       "training": "Обучение сначала",
       "new": "Другой круг",
       "settings": "Настройки",
-      "sound": "Звук удара",
+      "sound": "Звук и музыка",
       "haptics": "Вибрация",
       "codeTitle": "Код круга и песочница",
       "count": "Джив",
@@ -157,11 +157,9 @@
       "noDeadline": "Без отсчёта",
       "begin": "Начать",
       "perfect": "Точно",
-      "challengeShort": "Сл. {n}",
-      "challengeDetail": "Сложность {level} / 32 · подтверждённый предел {best}. Победы: {wins}/3, поражения: {losses}/2. Три победы подряд повышают сложность, два поражения снижают. XP и подтверждённый предел не теряются.",
       "challengeSummary": "1–{range} · {time} с · шагов: {beats}",
-      "challengeChanged": "Следующий круг: сложность {n}",
-      "challengePractice": "Практика: сложность не меняется",
+      "challengePractice": "Практический круг",
+      "emblem": "Эмблема ранга",
       "practiceShort": "Практика",
       "dailyRun": "Серия кругов дня: {n}",
       "distinctions": "Отличия круга",
@@ -228,7 +226,7 @@
       "training": "Restart lessons",
       "new": "Another circle",
       "settings": "Settings",
-      "sound": "Hit sound",
+      "sound": "Sound & music",
       "haptics": "Vibration",
       "codeTitle": "Circle code and sandbox",
       "count": "Jivas",
@@ -369,11 +367,9 @@
       "noDeadline": "No countdown",
       "begin": "Begin",
       "perfect": "Perfect",
-      "challengeShort": "Lv. {n}",
-      "challengeDetail": "Challenge {level} / 32 · highest confirmed {best}. Wins: {wins}/3, losses: {losses}/2. Three consecutive wins raise difficulty; two losses lower it. XP and confirmed mastery are retained.",
       "challengeSummary": "1–{range} · {time}s · {beats} pulses",
-      "challengeChanged": "Next circle: challenge {n}",
-      "challengePractice": "Practice: challenge rating unchanged",
+      "challengePractice": "Practice circle",
+      "emblem": "Rank emblem",
       "practiceShort": "Practice",
       "dailyRun": "Daily-circle streak: {n}",
       "distinctions": "Circle distinctions",
@@ -443,8 +439,9 @@
   saved.endings = Array.isArray(saved.endings) ? saved.endings.filter(k => ['all','opened','few','one','sealed'].includes(k)) : [];
   saved.badges=Array.isArray(saved.badges)?saved.badges.filter(k=>['whole','goal','threads'].includes(k)):[];
   let newLore=[],perfectChain=0;
-  const options = { rhythm:saved.rhythm === true, untimed:saved.untimed === true, sound:saved.sound === true, haptics:saved.haptics === true };
   const profileStore=P.browserStore();
+  const options = { rhythm:saved.rhythm === true, untimed:saved.untimed === true,...SunAudio.defaults(saved,profileStore.kind==='android') };
+  const music=SunAudio.background($('game-music'));let musicUnlocked=false,musicFocused=true;
   let player=profileStore.read(),lastReward=null,roundID='',pendingAwards=new Map();
   let ratedRound=false,awardSettlement=Promise.resolve();
   let decisionLeft=0, scene=null, sceneElapsed=0, lastExpired=false;
@@ -461,6 +458,10 @@
   const orbit = () => cfg.lesson>0&&cfg.lesson<5 ? 235 : 220;
   const shown = () => finished && viewing ? ($('ghost').checked ? ghosts : snapshots)[Number($('rewind').value)] || state : state;
   function store() { try { localStorage.setItem(KEY,JSON.stringify({...saved,...options})); } catch {} }
+  store();
+  function syncMusic(retry=false){
+    music.sync(musicFocused&&musicUnlocked&&options.sound&&cfg&&!cfg.lesson&&phase!=='ready'&&phase!=='paused'&&!document.hidden&&!$('menu').open&&!$('profile-dialog').open,retry);
+  }
   function say(key,args={}) { notice = key; noticeArgs = args; }
   function point(n) {
     const needy=M.loads(state).findIndex((load,i)=>load>state.nodes[i].strength);
@@ -500,8 +501,10 @@
   function renderProfile(expanded=false) {
     const r=P.rank(player.xp,lang);W.rank(r.index);
     text($('profile-name'),player.name||t('namePrompt'));
-    text($('profile-rank'),r.title);text($('profile-level'),t('challengeShort',{n:player.skill.level}));
-    $('profile-level').title=t('challengeDetail',{level:player.skill.level,best:player.skill.mastered||'—',wins:player.skill.wins,losses:player.skill.losses});
+    text($('profile-rank'),r.title);
+    const emblem=C.emblem(player.skill);
+    for(const id of ['profile-emblem','rank-emblem'])if($(id).getAttribute('src')!==emblem)$(id).setAttribute('src',emblem);
+    $('profile-emblem').alt=t('emblem');
     const run=P.dailyStreak(player,P.day());$('daily-run').hidden=!run;text($('daily-run'),'☉ '+run);
     $('daily-run').title=t('dailyRun',{n:run});$('daily-run').setAttribute('aria-label',t('dailyRun',{n:run}));
     $('profile-open').style.setProperty('--jiva-hue',String(parseInt(player.id.slice(0,6),16)%360));
@@ -510,8 +513,7 @@
     $('daily').disabled=dailyLocked();text($('daily'),t(dailyLocked()?'dailyUsed':'dailyOffer'));
     if(!expanded&&!$('profile-dialog').open)return;
     text($('profile-title'),t('profileTitle'));text($('profile-identity'),t('identity',{id:player.id.slice(0,6).toUpperCase()}));
-    text($('challenge-detail'),t('challengeDetail',{level:player.skill.level,best:player.skill.mastered||'—',wins:player.skill.wins,losses:player.skill.losses}));
-    text($('rank-title'),t('rankNumber',{n:r.number})+' · '+r.title);
+    text($('rank-name'),t('rankNumber',{n:r.number})+' · '+r.title);
     $('rank-progress').value=r.progress;$('rank-progress').setAttribute('aria-label',t('rankNumber',{n:r.number}));
     text($('rank-detail'),r.next===null?t('rankMax',{xp:player.xp}):t('rankDetail',{xp:player.xp,rank:P.rank(r.next,lang).title,left:r.next-player.xp}));
     text($('name-label'),t('nameLabel'));text($('name-save'),t('nameSave'));
@@ -550,15 +552,14 @@
     else if(lastReward.reason==='storage-failed')parts.push(t('storageFailed'));
     else if(cfg.lesson)parts.push(t('practiceReward'));
     if(lastReward.reason==='daily')parts.push(t('dailyAward'));
-    if(lastReward.difficultyChange)parts.push(t('challengeChanged',{n:player.skill.level}));
-    else if(!cfg.lesson&&!ratedRound&&mode!=='daily')parts.push(t('challengePractice'));
+    if(!cfg.lesson&&!ratedRound&&mode!=='daily')parts.push(t('challengePractice'));
     text($('reward'),parts.join(' · '));
   }
   function openProfile() {
-    pause();player=profileStore.read();renderProfile(true);$('profile-status').textContent='';$('profile-dialog').showModal();
+    pause();player=profileStore.read();renderProfile(true);$('profile-status').textContent='';$('profile-dialog').showModal();syncMusic();
   }
   $('profile-open').onclick=openProfile;
-  $('profile-close').onclick=()=>$('profile-dialog').close();
+  $('profile-close').onclick=()=>{$('profile-dialog').close();syncMusic(true);};
   $('profile-form').onsubmit=async e=>{
     e.preventDefault();
     const result=await profileStore.rename($('jiva-name').value);player=result.profile;renderProfile(true);
@@ -566,6 +567,7 @@
   };
   function fresh(input,kind='daily',rated=false) {
     cancelAnimationFrame(frame); cfg = M.validate(input); state = M.create(cfg); ghost = M.create(cfg); mode = kind;
+    musicUnlocked=false;music.sync(false);
     ratedRound=rated&&!options.untimed;
     roundID=P.id();lastReward=null;newLore=[];perfectChain=0;
     phase = M.decisionSeconds(cfg)>0 ? 'ready' : 'plan'; finished = viewing = false;
@@ -762,8 +764,8 @@
     paintHud(s,forecast);W.progress(s.beat,cfg.beats);$('web').querySelector('.rim').setAttribute('r',orbit());
     paintDeadline();
     const p=cfg.challenge;
-    text($('challenge-summary'),p?t('challengeShort',{n:p.level})+' · '+t('challengeSummary',{range:p.range,time:p.seconds,beats:cfg.beats}):'');
-    $('challenge-summary').title=p?'D '+C.score(cfg)+' · '+t('supportsLeft',{n:p.supports})+' · '+t('linksLeft',{n:p.links}):'';
+    text($('challenge-summary'),p?t('challengeSummary',{range:p.range,time:p.seconds,beats:cfg.beats}):'');
+    $('challenge-summary').title=p?t('supportsLeft',{n:p.supports})+' · '+t('linksLeft',{n:p.links}):'';
     $('menu-toggle').disabled=phase==='outcome';$('profile-open').disabled=phase==='outcome';
 
     for(const n of s.nodes){
@@ -816,7 +818,7 @@
     if(scene)cue=t(scene.kind==='impact'?'impact':scene.kind==='collapse'?'collapseScene':'explosionScene');
     text($('cue-title'),cue);text($('feedback'),phase==='rhythm'&&attempted&&tapScore?cfg.lesson===1?t('tapHelp'):t('good',{n:tapScore}):'');
     $('cue').classList.toggle('release',ready);$('ending').hidden=!finished||viewing||phase==='outcome';
-    if(finished)renderEnding();paintPulse();paintHint(performance.now()/1000);if(scene)paintScene();
+    syncMusic();if(finished)renderEnding();paintPulse();paintHint(performance.now()/1000);if(scene)paintScene();
   }
   let deadlineAlert='';
   function paintDeadline() {
@@ -886,6 +888,7 @@
   function start() {
     if(options.sound){try{audio ||= new(window.AudioContext||window.webkitAudioContext)();void audio.resume().catch(()=>{});}catch{}}
     if(phase==='outcome'||phase==='impact')return;
+    if(!cfg.lesson){musicUnlocked=true;syncMusic(true);}
     if(finished){viewing=false;render();return;}
     if(phase==='rhythm'){rhythmTap();return;}
     if(phase==='paused'){phase=resumePhase;last=0;schedule();render();return;}
@@ -1096,8 +1099,8 @@
     text($('next'),mode==='free'||mode==='practice'?t('new'):mode==='daily'?t('new'):!ok?t('retry'):cfg.lesson&&cfg.lesson<5?t('nextLesson',{n:cfg.lesson+1}):cfg.lesson?t(dailyLocked()?'new':'dailyNext'):t('new'));
     $('retry').hidden=mode==='daily'||cfg.lesson>0&&!ok;text($('retry'),mode==='free'||mode==='practice'?t('repeatCircle'):ok?cfg.lesson?t('repeatLesson'):t('repeatCircle'):t('new'));renderReward();
   }
-  function openMenu(){pause();player=profileStore.read();renderProfile(false);$('menu').showModal();$('menu-toggle').setAttribute('aria-expanded','true');}
-  function closeMenu(){$('menu').close();$('menu-toggle').setAttribute('aria-expanded','false');}
+  function openMenu(){pause();player=profileStore.read();renderProfile(false);$('menu').showModal();syncMusic();$('menu-toggle').setAttribute('aria-expanded','true');}
+  function closeMenu(){$('menu').close();syncMusic(true);$('menu-toggle').setAttribute('aria-expanded','false');}
   $('menu-toggle').onclick=openMenu;$('menu-close').onclick=closeMenu;$('menu').addEventListener('close',()=>{$('menu-toggle').setAttribute('aria-expanded','false');});
   $('play').onclick=e=>{if(e.detail===0)start();};$('pause').onclick=pause;$('hint').onclick=giveHint;
   $('daily').onclick=()=>{closeMenu();daily();};$('training').onclick=()=>{saved.demoSeen=false;store();closeMenu();tutorial(1);};
@@ -1106,7 +1109,7 @@
   $('next').onclick=()=>mode==='free'||mode==='practice'?newCircle():mode==='daily'?newCircle():!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<5?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
   $('retry').onclick=()=>mode==='free'||mode==='practice'?fresh(cfg,'practice'):mode==='daily'?newCircle():success()?fresh(cfg,mode):newCircle();
   $('rhythm-option').onchange=()=>{options.rhythm=$('rhythm-option').checked;store();render();};
-  for(const id of ['untimed','sound','haptics'])$(id).onchange=()=>{options[id]=$(id).checked;store();if(id==='untimed'){if(options.untimed)ratedRound=false;decisionLeft=decisionLimit();schedule();}render();};
+  for(const id of ['untimed','sound','haptics'])$(id).onchange=()=>{options[id]=$(id).checked;store();if(id==='sound'){syncMusic(true);if(!options.sound)void audio?.suspend().catch(()=>{});}if(id==='haptics'&&!options.haptics){try{navigator.vibrate?.(0);}catch{}}if(id==='untimed'){if(options.untimed)ratedRound=false;decisionLeft=decisionLimit();schedule();}render();};
   $('language').onclick=()=>{lang=lang==='ru'?'en':'ru';const u=new URL(location.href);u.searchParams.set('lang',lang);try{history.replaceState(null,'',u);}catch{}localize();};
   $('share').onclick=async()=>{$('code').value=M.encode(cfg);try{await navigator.clipboard.writeText($('code').value);$('code-status').textContent=t('copied');}catch{$('code').focus();$('code').select();$('code-status').textContent=t('manual');}};
   $('load').onclick=()=>{try{const input=M.decode($('code').value);closeMenu();fresh(input,'custom');}catch{$('code-status').textContent=t('invalid');}};
@@ -1117,8 +1120,10 @@
     if(e.key===' '&&phase==='rhythm'){e.preventDefault();if(!e.repeat)rhythmTap();}
     const m=/^Digit(\d)$/.exec(e.code);if(m&&phase==='plan'){e.preventDefault();const id=m[1]==='0'?9:Number(m[1])-1;if(state.nodes[id])choose(id);}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();last=0;accumulator=0;cancelAnimationFrame(frame);}else{player=profileStore.read();renderProfile(false);schedule();}});
-  window.addEventListener('blur',pause);window.addEventListener('pagehide',()=>{pause();cancelAnimationFrame(frame);void audio?.close().catch(()=>{});});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){music.sync(false);pause();last=0;accumulator=0;cancelAnimationFrame(frame);}else{player=profileStore.read();renderProfile(false);schedule();syncMusic();}});
+  window.addEventListener('blur',()=>{musicFocused=false;music.sync(false);pause();});
+  window.addEventListener('focus',()=>{musicFocused=true;syncMusic();});
+  window.addEventListener('iqj:save',()=>{store();musicUnlocked=false;music.sync(false);void audio?.suspend().catch(()=>{});pause();});window.addEventListener('pagehide',()=>{music.sync(false);pause();cancelAnimationFrame(frame);void audio?.close().catch(()=>{});});
   new ResizeObserver(()=>{const slot=$('board-slot'),size=Math.max(0,Math.min(slot.clientWidth,slot.clientHeight,660));$('arena').style.width=size+'px';$('arena').style.height=size+'px';$('arena').classList.toggle('compact',size<430);}).observe($('board-slot'));
   W.init();
   try{if(location.hash.startsWith('#circle='))fresh(M.decode(location.hash.slice(8)),'custom');else if(saved.lesson<5)tutorial(saved.lesson+1);else if(dailyLocked())newCircle();else daily();}catch{if(dailyLocked())newCircle();else daily();say('invalid');render();}

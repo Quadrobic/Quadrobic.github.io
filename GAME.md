@@ -8,6 +8,7 @@ game HTML. Maintain sources directly.
 | `game.html` | Board, explicit capacities, decision clock, settings, result |
 | `js/black-sun-threads.js` | Immutable rules, pressure generation, limits, deadline resolution and teaching hints |
 | `js/black-sun-challenge.js` | Difficulty score, parameter sampler and payable-witness audit |
+| `js/black-sun-audio.js` | Android defaults, saved preference precedence and background music lifecycle |
 | `js/black-sun-profile.js` | Local identity, 64 cosmetic ranks, rewards and platform storage |
 | `js/black-sun.js` | Decision clock, optional rhythm, input, localization, canvas consequences, storage |
 | `js/black-sun-world.js`, `css/black-sun-world.css` | Bounded procedural decoration, solar/orb/strand presentation, cosmetic distinctions |
@@ -105,6 +106,13 @@ Experience rank remains the existing 64-step, permanent XP ladder. A separate
 challenge level (1–32) tracks current difficulty, with the highest confirmed
 level retained as mastery. All old profiles start at level 1 without losing XP,
 identity, daily history or cosmetics; historical wins do not invent a skill rating.
+Player-facing skill presentation uses the supplied `rank/` emblems, including
+Uncalibrated before first confirmation. The remaining ten badges span the skill
+tiers; XP titles remain unchanged. Numeric difficulty, streak thresholds and
+confirmation mechanics are not displayed in the profile or result copy. The
+physical scenario limits remain visible before play. The formula and progression
+rules below are maintenance documentation, not player-facing instructions.
+
 Level 1 preserves the former eight-Jiva, 1–3, 24-second, six-pulse balance exactly.
 
 Only newly generated timed free-play circles affect this rating. Three consecutive
@@ -199,6 +207,24 @@ claims do not. A gap begins a new run at one. Existing dated profiles migrate to
 one known completion, without inventing older history. The quiet profile counter
 has no reward multiplier or missed-day warning; prior XP and unlocked accounts
 are retained. Rank palettes, 64-step advancement and daily XP payouts are unchanged.
+
+## Sound and background music
+
+Fresh/unset Android-app preferences enable sound and vibration; web preferences
+remain opt-in. An explicit stored boolean always takes precedence, including older
+saved off settings. Effective defaults and later setting changes use the existing
+`iqj-sun-decisions-v5` preferences, separate from profile/rating storage. Rhythm,
+untimed mode and the other options keep their existing persistence.
+
+The Sound & music switch controls both pulse effects and the quiet, looping
+`audio/lunar.mp3` track. It uses `preload=none` and starts only after a deliberate
+normal-game gesture. Every tutorial is music-free, even when entered from a
+playing circle. Menus/profile, pause, hidden/blurred pages, native `iqj:save` and
+navigation stop background playback. Resume requires the normal game gesture;
+blocked playback is handled without a retry loop. The Android activity already
+pauses HTML audio on lifecycle transitions; no new native permission/bridge is
+needed. The track is copied with the audio directory on the next explicit APK
+build, not during an ordinary web update.
 
 ## Consequences before results
 
@@ -309,6 +335,7 @@ node tests/black-sun-threads.test.cjs
 node tests/black-sun-profile.test.cjs
 node tests/black-sun-challenge.test.cjs
 node tests/black-sun-world.test.cjs
+node tests/black-sun-audio.test.cjs
 node --check js/black-sun.js
 python3 tools/check_web.py
 # Optional: Node global WebSocket and local Chrome (CHROME_BIN override)

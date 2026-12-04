@@ -59,6 +59,8 @@ class CDP{
   await layout(390,844);
   await js('document.querySelector("#profile-open").click()');
   assert.equal(await js('document.querySelectorAll("#rank-list li").length'),64);
+  assert.equal(await js('document.querySelector("#challenge-detail")'),null);
+  assert.ok(await js('document.querySelector("#profile-emblem").getAttribute("src").startsWith("rank/")'));
   await js('document.querySelector("#jiva-name").value="Misha";document.querySelector("#profile-form").requestSubmit()');
   await c.until('document.querySelector("#profile-status").textContent==="Name saved"');
   assert.equal((await data()).name,'Misha');assert.ok(await js('document.cookie.includes("iqj_jiva_profile=")'));
@@ -239,6 +241,32 @@ class CDP{
   await load(advanced);for(const [w,h]of[[1360,1000],[390,844],[320,568],[844,390]])await layout(w,h);
   assert.equal(await js('document.querySelectorAll(".bead").length'),12);
   await layout(390,844);const adaptiveShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-adaptive.png',Buffer.from(adaptiveShot.data,'base64'));
+  // Real local MP3 playback, tutorial exclusion and settings persistence.
+  await menu();await js('document.querySelector("#training").click()');
+  assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  await menu();await js('document.querySelector("#sound").click();document.querySelector("#haptics").click();document.querySelector("#menu-close").click()');
+  assert.equal(await js('JSON.parse(localStorage.getItem("iqj-sun-decisions-v5")).sound'),true);
+  assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  await load({version:6,seed:'music',lesson:0,count:8,beats:6});
+  assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  await tap(await rect('#play'));await c.until('!document.querySelector("#game-music").paused&&document.querySelector("#game-music").readyState>=2');
+  assert.equal(await js('document.querySelector("#game-music").loop'),true);
+  assert.equal(await js('document.querySelector("#game-music").volume'),.25);
+  await menu();assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  await js('document.querySelector("#sound").click();document.querySelector("#menu-close").click()');
+  await tap(await rect('#play'));assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  await js('(()=>{const p=JSON.parse(localStorage.getItem("iqj-sun-decisions-v5"));p.lesson=0;localStorage.setItem("iqj-sun-decisions-v5",JSON.stringify(p));})()');
+  await nav('/game.html?lang=en');await c.until('document.querySelectorAll(".bead").length===2');
+  assert.equal(await js('document.querySelector("#sound").checked'),false);
+  assert.equal(await js('document.querySelector("#haptics").checked'),true);
+  await menu();await js('document.querySelector("#sound").click();document.querySelector("#menu-close").click()');
+  assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  await load({version:6,seed:'music-resume',lesson:0,count:8,beats:6});await tap(await rect('#play'));
+  await c.until('!document.querySelector("#game-music").paused');
+  await js('window.dispatchEvent(new Event("iqj:save"))');assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  await tap(await rect('#play'));await c.until('!document.querySelector("#game-music").paused');
+  await menu();await js('document.querySelector("#training").click()');assert.equal(await js('document.querySelector("#game-music").paused'),true);
+  console.log('PASS: local lunar MP3 playback, no tutorial/ready music, pause/native lifecycle, and saved mute/vibration after reload.');
   assert.deepEqual(c.errors,[]);
   console.log('PASS: next-day eligibility, slow rank advancement, profile pauses decisions, localized ranks and persistent daily claims.');
  } finally {c?.ws.close();try{process.kill(-chrome.pid,'SIGTERM');}catch{}server.close();}
