@@ -777,7 +777,7 @@
       b.style.setProperty('--orb-delay',(-n.id*.7)+'s');
       b.style.setProperty('--bonus-x',(-Math.cos(n.angle)*18-Math.sin(n.angle)*30)+'px');
       b.style.setProperty('--bonus-y',(-Math.sin(n.angle)*18+Math.cos(n.angle)*30)+'px');
-      b.style.left=p.x/6+'%';b.style.top=p.y/6+'%';b.style.setProperty('--ring',(2+n.strength)+'px');b.style.setProperty('--toward-x',(Math.cos(n.angle)*(n.falls?57:-57))+'px');b.style.setProperty('--toward-y',(Math.sin(n.angle)*(n.falls?57:-57))+'px');b.style.setProperty('--arrow',(n.angle+Math.PI/2)+'rad');
+      b.style.left=p.x/6+'%';b.style.top=p.y/6+'%';b.style.setProperty('--ring',(2+n.strength)+'px');b.style.setProperty('--toward-x','calc('+((n.falls?1:-1)*Math.cos(n.angle)).toFixed(6)+' * var(--delta-distance,57px))');b.style.setProperty('--toward-y','calc('+((n.falls?1:-1)*Math.sin(n.angle)).toFixed(6)+' * var(--delta-distance,57px))');b.style.setProperty('--arrow',(n.angle+Math.PI/2)+'rad');
       const marked=hint&&(hint.pair?.includes(n.id)||hint.node===n.id);
       b.disabled=n.merged;
       b.className='bead'+(n.merged?' merged':'')+(!g?.safe&&!n.merged?would?.safe?' supported':' danger':'')+(!mathLesson()&&selected.has(n.id)?' selected':'')+(anchor===n.id?' anchor':'')+(marked?' hint':'');

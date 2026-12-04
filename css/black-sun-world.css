@@ -113,3 +113,8 @@ main:not(.tutorial) #stage-footer { min-height:40px; justify-content:center; }
 #rank-title { display:flex; align-items:center; gap:12px; }
 #rank-emblem { flex:0 0 40px; width:40px; height:40px; object-fit:contain; }
 @media(max-width:360px) { #profile-open { padding-left:44px; padding-right:10px; } }
+
+/* Surplus labels stay near their orb instead of slipping under the solar control.
+   Container units resize with the field; tutorials retain their original spacing. */
+.playing-circle { --delta-distance:min(57px,12cqw); }
+.playing-circle .pull { padding:1px 2px; border-radius:5px; background:#0b0b14c9; text-shadow:0 1px 2px #000; pointer-events:none; }

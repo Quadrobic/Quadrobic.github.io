@@ -179,7 +179,11 @@ The separate world stylesheet owns decorative atmosphere. Fixed SVG stars, tick
 marks and beat lights, CSS core light and sparse flowing strand dashes add depth
 without a second simulation clock or remote assets. The normal node orbit is 220
 view units; the deadline is at 292, outside selected-orb halos. At narrow sizes
-orbs retain a 44-pixel target rather than scaling below touch size.
+orbs retain a 44-pixel target rather than scaling below touch size. Normal delta
+labels use `min(57px, 12cqw)` radial spacing and a quiet backing so they stay clear
+of the sun on smaller fields. Raw tutorial demand spacing remains unchanged.
+Browser regressions measure text clearance from the sun and primary strength
+digits before/after falls, across 8/12-Jiva and portrait/landscape layouts.
 
 The solar disc has a draining corona and a gradually changing rank palette. Orb
 size/light reflect strength; a partial shell reflects supplied strength/demand.
