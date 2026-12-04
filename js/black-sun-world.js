@@ -4,6 +4,33 @@
   const $=id=>document.getElementById(id), reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const make=(tag,attrs={})=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);return el;};
   function init() {
+    const defs=make('defs');
+    function gradient(id,stops) {
+      const el=make('radialGradient',{id});
+      for(const [offset,color,opacity=1] of stops)el.append(make('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
+      defs.append(el);
+    }
+    gradient('world-depth', [['0%','#49373d'],['32%','#292333'],['68%','#141723'],['91%','#0a0d16'],['100%','#080a12',0]]);
+    gradient('world-solar-light', [['0%','#f4c48a',.2],['40%','#bb8369',.1],['100%','#b385a0',0]]);
+    const field=make('g',{id:'world-field','aria-hidden':'true'});
+    field.append(make('circle',{cx:300,cy:300,r:279,fill:'url(#world-depth)'}),
+      make('circle',{cx:300,cy:300,r:190,fill:'url(#world-solar-light)'}));
+    const dust=make('g',{id:'world-dust','aria-hidden':'true'});
+    for(let layer=0;layer<2;layer++){
+      const group=make('g',{'class':'dust-orbit dust-orbit-'+layer});
+      for(let i=0;i<14;i++){
+        const angle=(i*137.51+layer*47)*Math.PI/180,r=115+(i*37+layer*53)%145;
+        group.append(make('circle',{cx:300+Math.cos(angle)*r,cy:300+Math.sin(angle)*r,
+          r:i%5===0?1.1:.65,opacity:.13+(i%4)*.05}));
+      }
+      dust.append(group);
+    }
+    const corona=make('g',{id:'world-corona','aria-hidden':'true'});
+    for(const [radius,start,length] of [[108,20,108],[118,168,74],[130,275,36]]){
+      const point=a=>[300+Math.cos(a*Math.PI/180)*radius,300+Math.sin(a*Math.PI/180)*radius];
+      const a=point(start),b=point(start+length);
+      corona.append(make('path',{d:`M${a} A${radius},${radius} 0 0 1 ${b}`}));
+    }
     const sky=make('g',{id:'world-sky','aria-hidden':'true'}),band=make('g',{id:'world-band','aria-hidden':'true'});
     for(let i=0;i<48;i++)sky.append(make('circle',{cx:(i*137.51)%600,cy:(i*i*43.17)%600,r:i%7===0?1.2:.6,opacity:.15+i%4*.07}));
     for(let i=0;i<72;i++){
@@ -11,8 +38,13 @@
       band.append(make('line',{x1:300+Math.cos(a)*r,y1:300+Math.sin(a)*r,x2:300+Math.cos(a)*288,y2:300+Math.sin(a)*288}));
     }
     band.append(make('circle',{cx:300,cy:300,r:279,fill:'none',opacity:'.3'}));
+    band.append(make('circle',{cx:300,cy:300,r:271,fill:'none','class':'band-inlay'}));
+    for(let i=0;i<12;i++){
+      const angle=i*Math.PI/6;
+      band.append(make('circle',{cx:300+Math.cos(angle)*276,cy:300+Math.sin(angle)*276,r:1.4,fill:'currentColor',stroke:'none'}));
+    }
     const beats=make('g',{id:'world-beats','aria-hidden':'true'});
-    $('web').prepend(sky,band,beats);
+    $('web').prepend(defs,field,sky,dust,corona,band,beats);
   }
   function rank(index) {
     $('arena').style.setProperty('--sun-hue',String(35+index*2.4));

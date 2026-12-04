@@ -96,6 +96,9 @@ class CDP{
   await layout(390,844);
   assert.equal(await js('document.querySelector("#edge")'),null);
   assert.equal(await js('document.querySelectorAll("#world-sky circle").length'),48);
+  assert.equal(await js('document.querySelectorAll("#world-dust circle").length'),28);
+  assert.equal(await js('document.querySelectorAll("#world-field circle").length'),2);
+  assert.equal(await js('getComputedStyle(document.querySelector(".dust-orbit")).animationName'),'none');
   assert.ok(await js('document.querySelector("#profile-xp i").style.transform.startsWith("scaleX")'));
   assert.ok(await js('[...document.querySelectorAll(".bead")].every(b=>b.getBoundingClientRect().width>=44)'));
   assert.equal(await js('document.querySelector("#survival-value").textContent'),'8');
@@ -142,6 +145,7 @@ class CDP{
   assert.ok(await js('document.querySelector("#decision-time").textContent.startsWith("! ")'));
   assert.equal(await js('getComputedStyle(document.querySelector("#pulse-ring")).animationName'),'none');
   await js('document.querySelector("#pause").click()');
+  assert.equal(await js('getComputedStyle(document.querySelector(".dust-orbit")).animationPlayState'),'paused');
   const arc=await js('document.querySelector("#pulse-ring").style.strokeDasharray');await sleep(200);
   assert.equal(await js('document.querySelector("#pulse-ring").style.strokeDasharray'),arc);
   assert.equal(await js('document.querySelector("#cue-title").textContent'),'');
@@ -149,6 +153,7 @@ class CDP{
   assert.ok(await js(`parseFloat(document.querySelector('#pulse-ring').style.strokeDasharray)<${parseFloat(arc)}`));
   await c.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   assert.equal(await js('getComputedStyle(document.querySelector("#pulse-ring")).animationName'),'deadline-breathe');
+  assert.equal(await js('getComputedStyle(document.querySelector(".dust-orbit")).animationName'),'world-turn');
   const ringShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-game-ring.png',Buffer.from(ringShot.data,'base64'));
   await c.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await js('document.querySelector("#play").click()');await c.until('document.querySelector("#play").textContent==="Pulse"&&!document.querySelector("#play").hidden');

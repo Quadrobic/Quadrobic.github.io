@@ -179,3 +179,26 @@ main:not(.tutorial) #cue strong,main:not(.tutorial) #feedback { font:12px/1.3 va
 .bead.returned .orb-core { animation:return-light .65s ease-out; }
 @keyframes return-light { from { filter:brightness(3); box-shadow:0 0 36px 12px #e7d6ac; } to { filter:brightness(1); } }
 @media(prefers-reduced-motion:reduce) { .bead.returned .orb-core { animation:none; } }
+
+/* Depth is painted once with SVG gradients; only small decorative groups rotate.
+   No extra frame loop, layout changes, hit targets or external textures. */
+#world-field,#world-dust,#world-corona { pointer-events:none; }
+#world-sky { opacity:.7; }
+#world-dust { fill:#ead7b9; }
+.dust-orbit,#world-corona { transform-origin:300px 300px; }
+.dust-orbit-0 { animation:world-turn 160s linear infinite; }
+.dust-orbit-1 { fill:#b9c8db; animation:world-turn 280s linear infinite reverse; }
+#world-corona { fill:none; stroke:#e5be91; stroke-width:.7; opacity:.23; animation:world-turn 110s linear infinite; }
+#world-band { opacity:.48; color:#d4bca4; animation-duration:240s; }
+#world-band .band-inlay { stroke:#d4bca4; stroke-width:.65; stroke-dasharray:36 19 2 19; opacity:.38; }
+.arena::before { box-shadow:0 24px 65px #000b,0 0 45px #a17cbd0b; }
+.bead { --orb-aura:#99d9c5; }
+.bead.danger { --orb-aura:#e6a0aa; }
+.bead.supported,.bead.selected { --orb-aura:#e8c58e; }
+.bead::after { content:''; position:absolute; inset:-19px; z-index:-1; pointer-events:none; border-radius:50%; transform:translateY(13px) scale(1.18,.65); background:radial-gradient(ellipse,color-mix(in srgb,var(--orb-aura) 19%,transparent),transparent 68%); }
+.bead.merged::after { opacity:0; }
+.bead[data-falls="1"]::after { opacity:.45; }
+.arena[data-phase="paused"] .dust-orbit,.arena[data-phase="paused"] #world-corona,.arena[data-phase="paused"] #world-band { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce) {
+  .dust-orbit,#world-corona { animation:none; }
+}

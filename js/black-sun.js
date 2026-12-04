@@ -791,6 +791,7 @@
     if(!state)return;
     document.querySelector('main').classList.toggle('tutorial',!!cfg.lesson);
     $('arena').classList.toggle('playing-circle',!cfg.lesson);
+    if($('arena').dataset.phase!==phase)$('arena').dataset.phase=phase;
     const s=shown(),base=M.preview(s),boost=plannedBoost(),loads=M.loads(s);
     const forecast=finished?s:M.expire(s,boost),potential=finished?base:forecast.record.at(-1).groups;
     text($('goal'),cfg.lesson?t('goal'+cfg.lesson):t('survivalGoal'));
