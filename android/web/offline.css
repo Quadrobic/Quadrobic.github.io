@@ -32,3 +32,15 @@
   #controls-row > .offline-yard-entry .offline-yard-label { display: none; }
 }
 .star-at-threshold .offline-yard-entry { filter: grayscale(1); }
+
+/* Manual checks live in the reader sheet or the game's existing menu. */
+.offline-update-entry {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 8px 14px; margin: 4px 0;
+  border: 1px solid currentColor; border-radius: 20px;
+  color: inherit; font: inherit; text-decoration: none;
+}
+.offline-update-entry:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (min-width: 721px) {
+  #controls-row > .offline-update-entry { display: none; }
+}

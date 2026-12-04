@@ -144,3 +144,59 @@ test('the first lesson is a real choice: only the weaker Jiva needs the single s
  assert.equal(M.taught(M.pulse(s,{1:1})),true);assert.equal(M.toggle(s,0,1).event,'cost');
  const hint=M.teachingPlan(s);assert.deepEqual(hint.links,[]);assert.equal(hint.support,1);
 });
+
+function returnFixture() {
+ let s=M.create(M.config('return:297'));
+ s=M.pulse(M.pulse(s));
+ assert.equal(M.survivors(s),5);
+ return M.requestReturn(s,0);
+}
+function donate(s) {
+ const pull=M.loads(s),donors=s.nodes.filter(n=>!n.merged&&n.strength>pull[n.id]);
+ assert.equal(donors.length,2);
+ const plan=M.clone(s);plan.links=[[donors[0].id,donors[1].id]];
+ return M.pulse(plan,Object.fromEntries(donors.map(n=>[n.id,1])));
+}
+test('a real failed opening can regain the target with two costly consecutive donations',()=>{
+ const original=returnFixture(),saved=M.clone(original);
+ let s=donate(original);
+ assert.equal(s.returning.progress,1);assert.equal(s.nodes[0].merged,true);
+ s=donate(s);
+ assert.equal(M.survivors(s),6);assert.equal(M.won(s),true);
+ assert.equal(s.nodes[0].merged,false);assert.equal(s.nodes[0].falls,1);
+ assert.equal(s.record.at(-1).rescued,0);assert.equal(s.returned,1);
+ assert.equal(s.returning,null);assert.deepEqual(original,saved);
+ assert.ok(M.rescueCost(s,3)>M.rescueCost(original,3));
+ s.nodes[0].strength=0;s=M.pulse(s);
+ assert.equal(s.nodes[0].merged,true,'returned Jiva is not immune to another fall');
+});
+test('failed donation resets progress; support alone or a disconnected surplus cannot revive',()=>{
+ let s=donate(returnFixture());
+ s=M.pulse(s);assert.equal(s.returning.progress,0);assert.equal(s.nodes[0].merged,true);
+ const base=returnFixture(),pull=M.loads(base),donors=base.nodes.filter(n=>!n.merged&&n.strength>pull[n.id]);
+ const boost=Object.fromEntries(donors.map(n=>[n.id,1]));
+ assert.equal(M.pulse(base,boost).returning.progress,0);
+ const plan=M.clone(base);plan.links=[[donors[0].id,donors[1].id]];
+ assert.equal(M.pulse(plan,{[donors[0].id]:1}).returning.progress,0);
+ assert.equal(M.requestReturn(base,null).returning,null);
+ assert.equal(M.requestReturn(donate(base),0).returning.progress,1,'reselecting preserves the current attempt');
+});
+test('returns need a lost target, external donors, time and normal play',()=>{
+ const base=returnFixture();
+ for(const id of [-1,99,1])assert.deepEqual(M.requestReturn({...base,returning:null},id).returning,null);
+ const late=M.clone(base);late.beat=late.cfg.beats-1;late.returning=null;
+ assert.equal(M.requestReturn(late,0).returning,null);
+ const alone=M.clone(base);alone.returning=null;alone.nodes.slice(2).forEach(n=>n.merged=true);
+ assert.equal(M.requestReturn(alone,0).returning,null);
+ const lesson=M.create(M.config('lesson:4',4));lesson.nodes[0].merged=true;
+ assert.equal(M.requestReturn(lesson,0).returning,undefined);
+});
+
+test('only a provably exhausted return window ends a lost circle early',()=>{
+ const s=returnFixture();assert.equal(M.canStillReachGoal(s),true);
+ const late=M.clone(s);late.beat=5;assert.equal(M.canStillReachGoal(late),false);
+ late.returning.progress=1;assert.equal(M.canStillReachGoal(late),true);
+ late.nodes[1].merged=true;assert.equal(M.canStillReachGoal(late),false);
+ const alone=M.clone(s);alone.nodes.forEach(n=>n.merged=n.id!==1);
+ assert.equal(M.canStillReachGoal(alone),false);
+});

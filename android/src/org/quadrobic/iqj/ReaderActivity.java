@@ -170,7 +170,7 @@ public final class ReaderActivity extends Activity {
             String current = view.getUrl() == null ? null : localPath(Uri.parse(view.getUrl()));
             if (request.isForMainFrame() && request.hasGesture()
                     && UpdateChecker.CHECK_LINK.equals(uri.toString())
-                    && current != null && current.matches("site/app/about\\.(ru|en|th)\\.html")) {
+                    && current != null && current.startsWith("site/")) {
                 updates.checkNow();
                 return true;
             }

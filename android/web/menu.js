@@ -5,6 +5,17 @@
   const title = english ? "The Person Who Cannot Be Seen" : "Человек, которого не видно";
   const destination = new URL(english ? "../yard.en.html" : "../yard.html", document.currentScript.src).href;
   document.addEventListener("DOMContentLoaded", () => {
+    // Use a normal user-initiated navigation, intercepted only by the native reader.
+    // Install before story-specific returns so every page with a menu gets it.
+    const updateMenu = document.getElementById("controls-row") || document.getElementById("menu");
+    if (updateMenu) {
+      const update = document.createElement("a");
+      update.className = "offline-update-entry";
+      update.href = "https://github.com/Quadrobic/Quadrobic.github.io/releases/latest";
+      update.textContent = document.documentElement.lang === "th" ? "ตรวจสอบอัปเดต"
+        : english ? "Check for updates" : "Проверить обновления";
+      updateMenu.append(update);
+    }
     if (/\/yard(?:\.en)?\.html$/.test(location.pathname)) return;
     const continuation = document.getElementById("yard-link");
     const navigation = document.getElementById("side-nav");

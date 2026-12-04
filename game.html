@@ -6,14 +6,14 @@
 <meta name="description" content="Чёрное солнце. Головоломка нитей, силы и ритма.">
 <title>Чёрное солнце · Black Sun</title>
 <link rel="icon" href="logo/favicon.svg">
-<link rel="stylesheet" href="css/black-sun.css?v=11">
-<link rel="stylesheet" href="css/black-sun-world.css?v=5">
-<script defer src="js/black-sun-threads.js?v=7"></script>
+<link rel="stylesheet" href="css/black-sun.css?v=12">
+<link rel="stylesheet" href="css/black-sun-world.css?v=6">
+<script defer src="js/black-sun-threads.js?v=8"></script>
 <script defer src="js/black-sun-challenge.js?v=2"></script>
 <script defer src="js/black-sun-profile.js?v=3"></script>
 <script defer src="js/black-sun-audio.js?v=1"></script>
 <script defer src="js/black-sun-world.js?v=2"></script>
-<script defer src="js/black-sun.js?v=16"></script>
+<script defer src="js/black-sun.js?v=17"></script>
 </head>
 <body>
 <audio id="game-music" src="audio/lunar.mp3" loop preload="none" aria-hidden="true"></audio>
@@ -24,7 +24,7 @@
   <p id="coach"></p>
   <div id="hud" class="hud">
     <div id="remaining" role="group"><div class="survival-heading"><span id="survival-label"></span><strong id="survival-value"></strong><span id="survival-next"><span id="loss-label"></span><strong id="loss-value"></strong></span></div></div>
-    <div id="edge" role="group"><div class="resource-heading"><span id="edge-label"></span><strong id="edge-value"></strong></div><div id="edge-pips" class="pips" aria-hidden="true"></div></div>
+    <button id="rescue-open" type="button" hidden></button>
     <div id="turn-status"><strong id="turn-value"></strong><span id="turn-left"></span></div>
   </div>
   <div id="board-slot"><section id="arena" class="arena" aria-describedby="coach" aria-label="Игровое поле">
@@ -47,6 +47,11 @@
   </div>
     <section id="ending" class="ending" hidden tabindex="-1"><div class="ending-copy"><p id="ending-kind"></p><h2 id="ending-title"></h2><p id="ending-text"></p><div id="result-stars" hidden></div><button id="lore-open" type="button" hidden></button><p id="reward" class="reward" role="status"></p></div><div class="actions"><button id="next" class="primary" type="button">Ещё попытка</button><button id="retry" type="button" hidden>Повторить урок</button></div></section>
 </main>
+<dialog id="rescue-dialog" aria-labelledby="rescue-title">
+  <h2 id="rescue-title"></h2><p id="rescue-help"></p>
+  <div id="rescue-targets"></div><p id="rescue-status" role="status"></p>
+  <button id="rescue-cancel" type="button"></button><button id="rescue-close" type="button"></button>
+</dialog>
 <dialog id="profile-dialog" aria-labelledby="profile-title">
 <div class="menu-head"><h2 id="profile-title">Твоя Джива</h2><button id="profile-close" type="button" aria-label="Закрыть">×</button></div>
 <p id="profile-identity"></p><p id="rank-title"><img id="rank-emblem" src="rank/Emoticon_Ranked_Uncalibrated.webp" width="40" height="40" alt=""><span id="rank-name"></span></p><progress id="rank-progress" max="1" value="0" aria-label="Опыт до следующего ранга"></progress><p id="rank-detail"></p>

@@ -71,10 +71,9 @@ Hidden pages freeze; unfinished final animations continue on visibility return,
 without repeating rewards. Hints never reset an active decision deadline.
 
 The compact HUD above the ring shows the current outside count and how many
-Jivas can still be lost (or how far the target has been missed). The resource
-called `edge` in the engine is labelled Breath in the interface: nine pips show
-its reserve and next-pulse balance. Spent pips are hatched; refunded pips have a
-ghost outline. A turn row states the current turn and how many follow it.
+Jivas can still be lost (or how far the target has been missed). The reserve has no separate visible parameter. It still limits affordable thread
+capacity to preserve the ordinary balance; players see remaining threads directly.
+A turn row states the current turn and how many follow it.
 Below the field, large thread/support counts show remaining available capacity,
 with pips and accessible labels for available, maximum and used slots. Feedback
 has reserved space so messages do not shift touch targets. Short landscape
@@ -358,3 +357,29 @@ on a clean profile and v4 migration; capacities and third-support rejection;
 no lost decision time during feedback; optional rhythm; hidden result cards until
 opening/closure completes; reduced motion; phone portrait/landscape field bounds;
 full normal-circle resource accounting and offline packaging.
+
+## Difficult returns from the center
+
+Normal circles continue below the puzzle target while a return is still
+possible. An optimistic bound ends a lost circle once even two-turn returns
+cannot recover the missing count before the deadline, or fewer than two donors
+remain. An active first donation counts toward the bound; it is not an exact
+solver and never rejects a position merely because its plan is hard. The HUD then exposes a return action with a paused, keyboard-accessible
+target dialog. Tutorials never offer it. Arming requires a merged target, two
+living Jivas and at least two remaining turns. Canceling or changing target clears
+progress; reselecting the same target preserves it.
+
+Two consecutive pulses must each have a connected donor component of at least
+two living Jivas, containing every supported Jiva and using every available
+support slot. Its surplus must reach `2 * supportLimit + floor(target.strength / 3)
++ priorReturns`. The donating component can change between pulses. Failure resets
+progress to zero. Ordinary failures elsewhere still resolve: a rescue cannot
+shield the rest of the circle. A successful target returns with one fall already
+recorded; one more deficient pulse absorbs it again. Further returns cost more,
+no turns are added, and the return adds no separate XP or rating reward.
+
+`requestReturn`, `rescueCost` and pulse resolution are pure. Forecasts include
+returns, while the counterfactual ghost never arms one. A legal baseline example
+(`return:297`, two unsupported opening pulses) starts below goal with five outside
+and can reach six again after two full donations. This establishes a real chance,
+not a guarantee that every lost position remains solvable.

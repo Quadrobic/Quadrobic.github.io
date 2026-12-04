@@ -92,14 +92,16 @@ keep the light cue. No extra storage or sensor permission is requested.
 
 ## In-app release checks
 
-While the reader is open and Android reports an Internet connection, a native
+While the reader is open and Android reports an Internet-capable network, a native
 worker checks this repository's latest stable GitHub release. It checks at most
 once an hour after a successful request, retries failures after 15 minutes,
 and also notices a connection becoming available while the app is open. A timer
 revisits the schedule every 15 minutes while the Activity is resumed; it stops
 when the reader is paused. A newly installed build ignores the previous build's
 cooldown, and a discovered update is retained across process restarts. Offline
-use and network/API errors remain silent. There is no background service.
+use and network/API errors remain silent. The bounded HTTPS request tests actual
+GitHub reachability; Android's separate network-validation probe is not required.
+HTTP response caching is disabled for metadata checks. There is no background service.
 
 Only an uploaded `quadrobic-YYYY.MM.DD.counter.apk` on the exact repository's
 HTTPS release path is offered. Its counter must exceed the installed version's
@@ -110,7 +112,8 @@ APK in the browser; the reader neither downloads it automatically nor launches
 the installer. The user installs it over the existing app, with Android checking
 the package signature. Keep using the same signing state when publishing releases.
 
-The About page also offers **Check for updates**. In the installed reader, this
+The compact reader menu and the game menu offer **Check for updates**; the
+About page retains the same action on larger screens. In the installed reader, this
 user-initiated check bypasses both the cooldown and the daily prompt suppression,
 and reports no connection, a check failure, or an up-to-date installation. In a
 browser preview, the same link opens GitHub's latest release page. Only an actual
@@ -188,6 +191,7 @@ assets. Runtime sources and external bibliography links are treated differently.
 
 ```sh
 python3 -m unittest discover -s android/tests -v
+node android/tests/menu.test.cjs
 ./android/update.sh --prepare-only --offline --output-dir /tmp/iqj-reader-preview
 python3 -m http.server 8080 --directory /tmp/iqj-reader-preview/site
 ```

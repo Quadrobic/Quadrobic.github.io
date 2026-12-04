@@ -136,6 +136,37 @@
       return { ids, strength, demand, safe:strength >= demand };
     });
   }
+  // A return needs two consecutive surplus donations, not a free reset.
+  // Ordinary group resolution still applies to every donor during the attempt.
+  function rescueCost(s, target) {
+    return 2 * supportLimit(s) + Math.floor(s.nodes[target].strength / 3) + (s.returned || 0);
+  }
+  function requestReturn(s, target) {
+    const next = clone(s);
+    if (target === null) { next.returning = null; return next; }
+    if (s.cfg.lesson || !Number.isInteger(target) || !s.nodes[target]?.merged
+        || survivors(s) < 2 || s.cfg.beats - s.beat < 2) return next;
+    if (s.returning?.target !== target) next.returning = { target, progress:0 };
+    return next;
+  }
+  function advanceReturn(s, next, boost, groups) {
+    if (!s.returning || s.cfg.lesson) return;
+    const { target, progress } = s.returning;
+    if (!s.nodes[target]?.merged) { next.returning = null; return; }
+    const supported = Object.keys(boost).map(Number);
+    const cost = rescueCost(s, target);
+    const donor = groups.find(g => g.ids.length >= 2 && supported.length === supportLimit(s)
+      && supported.every(id => g.ids.includes(id)) && g.strength - g.demand >= cost);
+    next.returning.progress = donor ? progress + 1 : 0;
+    next.record.at(-1).rescue = { target, cost, donated:!!donor, progress:next.returning.progress };
+    if (next.returning.progress >= 2) {
+      next.nodes[target].merged = false;
+      next.nodes[target].falls = RULES.falls - 1;
+      next.returned = (s.returned || 0) + 1;
+      next.returning = null;
+      next.record.at(-1).rescued = target;
+    }
+  }
   function pulse(s, input = {}) {
     if (s.edge < s.links.length) throw Error('Insufficient edge');
     const next = clone(s), boost = bonuses(s, input), groups = preview(s, boost);
@@ -144,7 +175,8 @@
       const n = next.nodes[id]; n.falls++; n.merged = n.falls >= (s.cfg.lesson === 1 ? 1 : RULES.falls);
     }
     next.links = next.links.filter(([a, b]) => !next.nodes[a].merged && !next.nodes[b].merged);
-    next.record.push({ groups, boost, paid:s.links.length }); next.beat++;
+    next.record.push({ groups, boost, paid:s.links.length });
+    advanceReturn(s, next, boost, groups); next.beat++;
     return next;
   }
   // A deadline never borrows reserve or chooses a favoured thread for the player.
@@ -161,6 +193,14 @@
   const supportLimit = s => Math.min(s.cfg.version===7?s.cfg.challenge.supports:s.cfg.lesson===1?1:RULES.supportCap,s.nodes.filter(n=>!n.merged).length);
   const survivors = s => s.nodes.filter(n => !n.merged).length;
   const won = s => survivors(s) >= goal(s.cfg);
+  // An optimistic bound, not a solver: never cut off a potentially recoverable circle.
+  function canStillReachGoal(s) {
+    const missing=goal(s.cfg)-survivors(s);
+    if (missing<=0) return true;
+    if (s.cfg.lesson || survivors(s)<2) return false;
+    const progress=s.returning?.progress || 0;
+    return s.cfg.beats-s.beat+progress >= 2*missing;
+  }
   function outcome(s) { const n = survivors(s); return !n ? 'sealed' : n === s.nodes.length ? 'all' : n === 1 ? 'one' : won(s) ? 'opened' : 'few'; }
   function taught(s) {
     const understoodSums = s.cfg.lesson !== 2 && s.cfg.lesson !== 3 || !!s.record.length && s.record.at(-1).groups.every(g => g.safe);
@@ -200,6 +240,6 @@
     const part = code.trim().split('#circle=').pop();
     return validate(JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))));
   }
-  const api = { RULES, clamp, clone, random, seededOrder, baseline, dateSeed, config, validate, create, loads, intervals, goal, connected, components, toggle, tapGrade, bonuses, preview, pulse, expire, decisionSeconds, linkLimit, supportLimit, survivors, won, outcome, taught, teachingPlan, encode, decode };
+  const api = { RULES, clamp, clone, random, seededOrder, baseline, dateSeed, config, validate, create, loads, intervals, goal, connected, components, toggle, tapGrade, bonuses, preview, rescueCost, requestReturn, pulse, expire, decisionSeconds, linkLimit, supportLimit, survivors, won, canStillReachGoal, outcome, taught, teachingPlan, encode, decode };
   if (typeof module !== 'undefined') module.exports = api; else root.SunThreads = api;
 })(globalThis);

@@ -63,7 +63,7 @@ final class UpdateChecker {
 
     private final ConnectivityManager.NetworkCallback network = new ConnectivityManager.NetworkCallback() {
         @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
-            if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+            if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
                 activity.runOnUiThread(() -> {
                     offer(false);
                     check(false);
@@ -93,10 +93,12 @@ final class UpdateChecker {
         if (dialog != null) { dialog.dismiss(); dialog = null; }
     }
 
+    // Some networks reach GitHub before Android can validate its own probe.
+    // Let the bounded HTTPS request establish reachability instead.
     private boolean online() {
         if (connectivity == null) return false;
         NetworkCapabilities caps = connectivity.getNetworkCapabilities(connectivity.getActiveNetwork());
-        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     private void tick() {
@@ -175,6 +177,8 @@ final class UpdateChecker {
 
     private static JSONObject fetch() throws Exception {
         HttpsURLConnection connection = (HttpsURLConnection) new URL(ENDPOINT).openConnection();
+        connection.setUseCaches(false);
+        connection.setRequestProperty("Cache-Control", "no-cache");
         connection.setConnectTimeout(5000);
         connection.setReadTimeout(8000);
         connection.setInstanceFollowRedirects(false);
