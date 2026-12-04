@@ -602,7 +602,7 @@
     roundID=P.id();lastReward=null;newLore=[];perfectChain=0;
     phase = M.decisionSeconds(cfg)>0 ? 'ready' : 'plan'; finished = viewing = false;
     decisionLeft=decisionLimit();scene=null;sceneElapsed=0;lastExpired=false;$('scene').hidden=true; pointers.clear(); rhythmPointers.clear(); anchor = null; hint = null; focusGroup = null; notice = '';
-    selected = new Set(cfg.lesson===1?[]:[cfg.lesson===4?2:0]);
+    selected = new Set(!cfg.lesson||cfg.lesson===1?[]:[cfg.lesson===4?2:0]);
     if (cfg.lesson === 5) {
       const plan = M.teachingPlan(state); if (plan?.support !== null && plan?.support !== undefined) selected = new Set([plan.support]);
     }

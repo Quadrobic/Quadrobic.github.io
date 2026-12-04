@@ -102,7 +102,8 @@ class CDP{
   assert.equal(await js('document.querySelector("#loss-value").textContent'),'2');
   assert.equal(await js('document.querySelector("#turn-value").textContent'),'Turn 1 of 6');
   assert.equal(await js('document.querySelector("#link-limit .tool-available").textContent'),'3');
-  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'1');
+  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'2');
+  assert.equal(await js('document.querySelectorAll(".bead.selected").length'),0);
   assert.ok(await js('getComputedStyle(document.querySelector(".lesson-heading")).display==="none"'));
   assert.ok(await js('(()=>{const a=document.querySelector("#arena").getBoundingClientRect(),t=document.querySelector("#limits").getBoundingClientRect();return t.top>=a.bottom;})()'));
 
@@ -120,6 +121,10 @@ class CDP{
   await c.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   assert.equal(await js('document.querySelector("#decision-clock").hidden'),false,JSON.stringify(await js('({play:document.querySelector("#play").textContent,errors:window.errors})')));
   assert.equal(await js('document.querySelector("#pulse-ring").getAttribute("r")'),'292');
+  await tap(await rect('.bead[data-id="1"]'));await tap(await rect('.bead[data-id="4"]'));
+  assert.equal(await js('document.querySelectorAll(".bead.selected").length'),2);
+  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'0');
+  await tap(await rect('.bead[data-id="1"]'));await tap(await rect('.bead[data-id="4"]'));
   await drag(0,4);
   assert.equal(await js('document.querySelectorAll("#sums .sum").length'),0);
   assert.ok(await js('(()=>{const b=document.querySelector("#play"),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;})()'));

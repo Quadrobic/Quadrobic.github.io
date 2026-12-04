@@ -37,6 +37,8 @@ of its deficient plan; it is not a new metaphysical rule.
 
 ## Decision-first interaction
 
+Normal circles start with no selected support: the player allocates both baseline
+slots during the first decision. Teaching examples retain their prepared choices.
 Rhythm is **off by default**. Selected support contributes +1 Shakti automatically
 and refunds 1 edge at resolution. Baseline circles have two support slots and
 three thread slots; adaptive limits are supplied by the current configuration.
