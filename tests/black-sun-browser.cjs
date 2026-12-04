@@ -59,7 +59,7 @@ class CDP{
   await c.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await nav('/game.html?lang=en');await c.until('document.querySelectorAll(".bead").length===2');
   assert.equal(await js('document.querySelector("#play").disabled'),true);
-  assert.equal(await js('document.querySelector("#support-limit").getAttribute("aria-label")'),'Boost 0/1');
+  assert.equal(await js('document.querySelector("#support-limit").getAttribute("aria-label")'),'Boost: 1 available of 1, 0 used');
   assert.equal(await js('document.querySelector("#rhythm-option").checked'),false);
   for(const [width,height]of[[1360,1000],[390,844],[320,568],[844,390]])await layout(width,height);
   await layout(390,844);
@@ -84,7 +84,7 @@ class CDP{
   assert.equal((await data()).xp,1);assert.ok(await js('document.querySelector("#reward").textContent.includes("+1 experience")'));
   await js('document.querySelector("#retry").click()');await tap(await rect('.bead[data-id="1"]'));await js('document.querySelector("#play").click()');await ending();assert.equal((await data()).xp,1);
   console.log('PASS: meaningful first choice, wrong/right consequences, radio selection, one-time tutorial experience, profile naming and cookie storage.');
-  await js('document.querySelector("#next").click()');await drag(0,1);await js('document.querySelector("#play").click()');await ending();assert.equal((await data()).xp,2);
+  await js('document.querySelector("#next").click()');await drag(0,1);assert.ok(await js('document.querySelectorAll("#sums .sum").length>0'));await js('document.querySelector("#play").click()');await ending();assert.equal((await data()).xp,2);
   const identity=(await data()).id;
   await nav('/game.html?lang=en');await c.until('document.querySelector("#profile-name").textContent==="Misha"');
   assert.equal((await data()).id,identity);assert.equal((await data()).xp,2);
@@ -98,8 +98,16 @@ class CDP{
   assert.equal(await js('document.querySelectorAll("#world-sky circle").length'),48);
   assert.ok(await js('document.querySelector("#profile-xp i").style.transform.startsWith("scaleX")'));
   assert.ok(await js('[...document.querySelectorAll(".bead")].every(b=>b.getBoundingClientRect().width>=44)'));
-  assert.equal(await js('document.querySelector("#survival-value").textContent'),'8 / 6');
+  assert.equal(await js('document.querySelector("#survival-value").textContent'),'8');
   assert.equal(await js('document.querySelector("#edge-value").textContent'),'7 → 8');
+  assert.equal(await js('document.querySelector("#loss-value").textContent'),'2');
+  assert.equal(await js('document.querySelector("#edge-label").textContent'),'Breath');
+  assert.equal(await js('document.querySelector("#turn-value").textContent'),'Turn 1 of 6');
+  assert.equal(await js('document.querySelector("#link-limit .tool-available").textContent'),'3');
+  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'1');
+  assert.ok(await js('getComputedStyle(document.querySelector(".lesson-heading")).display==="none"'));
+  assert.ok(await js('(()=>{const a=document.querySelector("#arena").getBoundingClientRect(),t=document.querySelector("#limits").getBoundingClientRect();return t.top>=a.bottom;})()'));
+
   assert.equal(await js('document.querySelector("#play").textContent'),'Begin');
   assert.equal(await js('document.querySelector("#center-label").textContent'),'');
   assert.ok(await js('getComputedStyle(document.querySelector(".bead .meaning")).display==="none"'));
@@ -115,13 +123,13 @@ class CDP{
   assert.equal(await js('document.querySelector("#decision-clock").hidden'),false,JSON.stringify(await js('({play:document.querySelector("#play").textContent,errors:window.errors})')));
   assert.equal(await js('document.querySelector("#pulse-ring").getAttribute("r")'),'292');
   await drag(0,4);
-  assert.ok(await js('document.querySelectorAll("#sums .sum").length>0'));
+  assert.equal(await js('document.querySelectorAll("#sums .sum").length'),0);
   assert.ok(await js('(()=>{const b=document.querySelector("#play"),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;})()'));
   // Force reserve exhaustion after this hit, as can happen across real contractions.
   await js('window.originalPulse=SunThreads.pulse;SunThreads.pulse=(...args)=>{const s=originalPulse(...args);s.edge=0;return s;}');
   await tap(await rect('#play'));await c.until('document.querySelector("#play").textContent==="Remove threads"');
   await js('SunThreads.pulse=originalPulse');await tap(await rect('#play'));
-  assert.equal(await js('document.querySelector("#link-limit").getAttribute("aria-label")'),'Threads 0/0');
+  assert.equal(await js('document.querySelector("#link-limit").getAttribute("aria-label")'),'Threads: 0 available of 0, 0 used');
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
   // A short test window exercises urgency without waiting through a real round.
   await js('window.originalSeconds=SunThreads.decisionSeconds;SunThreads.decisionSeconds=()=>5');
@@ -142,11 +150,11 @@ class CDP{
   await c.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await js('document.querySelector("#play").click()');await c.until('document.querySelector("#play").textContent==="Pulse"&&!document.querySelector("#play").hidden');
   assert.ok(await js('document.querySelectorAll(".falls i:not(.filled)").length>0'));
-  const predicted=await js(`(()=>{const m=SunThreads,s=m.expire(m.create(${JSON.stringify(shortConfig)}),{0:1});return m.survivors(m.expire(s,{0:1}));})()`);
-  assert.equal(await js('document.querySelector("#survival-next").textContent'),'→ '+predicted);
+  const alive=Number(await js('document.querySelector("#survival-value").textContent'));
+  assert.equal(await js('document.querySelector("#loss-value").textContent'),String(Math.abs(alive-6)));
   await js('SunThreads.decisionSeconds=originalSeconds');
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
-  console.log('PASS: forecast agrees with engine, visible fall health, draining/paused arc, urgency symbol and reduced motion.');
+  console.log('PASS: visible loss budget, fall health, draining/paused arc, urgency symbol and reduced motion.');
   const before=(await data()).xp;await complete();const normal=await data();
   assert.ok(normal.xp-before>=5&&normal.xp-before<=8);assert.equal(normal.rounds,1);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);

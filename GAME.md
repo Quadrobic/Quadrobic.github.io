@@ -70,19 +70,25 @@ clock does not spend decision time during per-hit effects or final animations.
 Hidden pages freeze; unfinished final animations continue on visibility return,
 without repeating rewards. Hints never reset an active decision deadline.
 
-The HUD is one horizontal strip above the ring, arranged into two compact rows
-on phones. Its hierarchy is survival (current / required, progress and projected
-survivors), edge (nine pips and the next-pulse balance), and thread/support slots.
-Spent pips are hatched; refunded pips have a ghost outline. Tool pips also have
-numeric accessible labels. Upkeep has no separate box. Tutorial stages retain
-only their relevant indicators. The small profile bar mirrors rank experience.
+The compact HUD above the ring shows the current outside count and how many
+Jivas can still be lost (or how far the target has been missed). The resource
+called `edge` in the engine is labelled Breath in the interface: nine pips show
+its reserve and next-pulse balance. Spent pips are hatched; refunded pips have a
+ghost outline. A turn row states the current turn and how many follow it.
+Below the field, large thread/support counts show remaining available capacity,
+with pips and accessible labels for available, maximum and used slots. Feedback
+has reserved space so messages do not shift touch targets. Short landscape
+screens keep these tools beside the ring to preserve its size. Normal play hides
+the redundant round heading. Tutorial stages retain relevant indicators only.
+The profile bar mirrors rank experience; the treatise link shares button styling
+with the menu.
 
 Forecasts call the same pure `expire` transition as deadline resolution, including
 network failure, thread upkeep, support refunds, fall thresholds and merged Jivas.
 They never mutate the actual history, earn experience or consume time. Default
 support is exact; with optional rhythm the forecast assumes +1 until a tap is
-known, and the interface identifies this assumption. Each linked group displays
-its projected strength/demand inequality and a check/cross. Unsafe groups have a
+known, and the interface identifies this assumption. Only tutorial groups display
+their projected strength/demand inequality and a check/cross. Unsafe groups have a
 faint dashed warning outline. Ordinary nodes show a signed surplus/deficit with
 triangle/dot symbols; tutorials retain raw demand. Remaining fall pips and +1
 support badges explain health and selection without relying on border color.

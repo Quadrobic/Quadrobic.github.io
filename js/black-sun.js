@@ -26,7 +26,7 @@
       "collection": "Предания",
       "assumptions": "Числа и правила игры - не доказательства трактата.",
       "helpTitle": "Как играть",
-      "help": "Джива - участник круга. Шакти - сила её движения, кашая - стягивающая хватка. Нить объединяет Шакти и кашаю связанных Джив. Если опоры не хватит, вся группа сдвинется к центру. Лимиты нитей и опоры, цель и время заданы текущим кругом и показаны на панели. Каждая нить тратит 1 края на сжатии; опора даёт +1 Шакти без проверки реакции. Ритм можно включить отдельно: точное касание даст до +2. Числа - условия игры, не мера Свабхавы.",
+      "help": "Джива - участник круга. Шакти - сила её движения, кашая - стягивающая хватка. Нить объединяет Шакти и кашаю связанных Джив. Если опоры не хватит, вся группа сдвинется к центру. Лимиты нитей и опоры, цель и время заданы текущим кругом и показаны на панели. Каждая нить тратит единицу дыхания на сжатии; опора даёт +1 Шакти без проверки реакции. Ритм можно включить отдельно: точное касание даст до +2. Числа - условия игры, не мера Свабхавы.",
       "keyboard": "В плане пробел или цифры 1-9/0 выбирают опору. Shift+Enter на двух Дживах связывает их; Delete снимает нить. Нить доступна через Tab: Enter разрывает её. Esc ставит отсчёт на паузу. Если включён ритм, пробел во время сжатия считается касанием.",
       "lesson": "Урок {n} из 5",
       "today": "Круг дня",
@@ -41,11 +41,11 @@
       "demoSave": "Опора нужна красной Дживе. С ней обе остаются снаружи.",
       "yourTurn": "Выбери одну из двух Джив, затем примени план. Если поддержать ту, которая уже держится сама, красная уйдёт в центр.",
       "lesson2": "Внутри - Шакти, рядом - кашая. У первой Дживы 3 против 1: свободны 2. Второй этих двух не хватает. Соедини их нитью опоры.",
-      "lesson3": "Шакти - сила выражения, кашая - хватка. Соедини свободную Шакти с её нехваткой. Подходит любая схема, где все пять Джив удержатся.",
+      "lesson3": "Соедини тех, у кого есть запас, с теми, кому не хватает. Удержи всех пятерых.",
       "lesson4": "Нить связала две Дживы: Шакти 4, кашая 6. Центр стянет обеих. Разорви красную нить, чтобы сохранить ту, которая удержится сама.",
       "cutDone": "Джива теперь держится сама: Шакти 3 против кашаи 1. Прежняя связь не давала опоры, а стягивала обеих. Проверь результат.",
       "lesson5": "Кашая меняется при каждом сжатии. У тебя 40 секунд на нити и выбор опоры. По истечении времени действует готовый план; можно применить его раньше.",
-      "normal": "Кашая стягивает Джив к центру. У тебя 24 секунды на нити и выбор опоры. Нити тратят край; выбранная опора даёт +1 Шакти, без проверки реакции.",
+      "normal": "Кашая стягивает Джив к центру. У тебя 24 секунды на нити и выбор опоры. Нити тратят дыхание; выбранная опора даёт +1 Шакти, без проверки реакции.",
       "readyNext": "Новое сжатие: кашая изменилась. Перестрой нити и опору до конца отсчёта или примени готовый план раньше.",
       "groupSpare": "Здесь Шакти {s}, кашая {p}: свободны {d}. Этой силой можно дать опору другой Дживе.",
       "groupExact": "Здесь Шакти {s} против кашаи {p}. Нити дают достаточно опоры: все связанные Дживы удержатся.",
@@ -78,11 +78,11 @@
       "early": "Слишком рано: удар ещё не пришёл.",
       "late": "Поздно: удар уже прошёл.",
       "tapHelp": "Опора пришла вовремя",
-      "good": "Опора +{n} Шакти. Край +1.",
+      "good": "Опора +{n} Шакти. Дыхание +1.",
       "notTapped": "Касания не было.",
       "chooseFirst": "Выбери Дживу, которой дать поддержку.",
-      "edgeName": "Край",
-      "edgeHelp": "Край {now} из {max}. Расход {cost}, после пульса {next}.",
+      "edgeName": "Дыхание",
+      "edgeHelp": "Дыхание {now} из {max}. Расход {cost}, после пульса {next}.",
       "survivalGoal": "Удержи круг до вспышки",
       "survivalHelp": "Снаружи сейчас: {n}; нужно хотя бы {goal}. После пульса: {next}.",
       "projection": "→ {n}",
@@ -90,10 +90,18 @@
       "health": "Срывов до центра: {n}",
       "urgentTime": "Осталось {n} секунд",
       "nodeKey": "± - запас силы. ▲ избыток, ▼ нехватка, • равновесие. Два срыва - в центр.",
-      "costHint": "Столько края уйдёт на нити при следующем сжатии.",
+      "costHint": "Столько дыхания уйдёт на нити при следующем сжатии.",
       "linksName": "Нити",
       "supportName": "Опора",
       "aliveName": "Снаружи",
+      "canLose": "Можно потерять:",
+      "lossExceeded": "Сверх лимита:",
+      "turnNow": "Ход {n} из {total}",
+      "turnDone": "Пройдено ходов: {n} из {total}",
+      "turnAfter": "Затем ещё: {n}",
+      "linksRemaining": "Нитей ещё",
+      "supportRemaining": "Опор ещё",
+      "toolUsage": "{name}: доступно {left} из {max}, занято {used}",
       "strength": "Шакти",
       "pull": "Кашая",
       "center": "Солнце",
@@ -177,7 +185,7 @@
       "readyTimed": "Выбери нити и опору, пока идёт отсчёт.",
       "expired": "Время вышло. Сработал твой план.",
       "broke": "Края не хватило: при сжатии все неоплаченные нити распались.",
-      "shortReserve": "Не хватает края: сними нить до конца отсчёта, иначе нити распадутся.",
+      "shortReserve": "Не хватает дыхания: сними нить до конца отсчёта, иначе нити распадутся.",
       "collapseScene": "Центр смыкается",
       "explosionScene": "Чёрное солнце взрывается",
       "resultExplosion": "Взрыв звезды",
@@ -236,7 +244,7 @@
       "collection": "Accounts",
       "assumptions": "Game numbers and rules are not proofs about the treatise.",
       "helpTitle": "How to play",
-      "help": "A Jiva is a participant. Shakti is the force of its movement; Kashaya is the constricting grip. A thread combines the linked Jivas’ Shakti and Kashaya. Insufficient support pulls the whole group inward. Thread/support limits, target and time belong to the current circle and appear on the HUD. Each thread costs 1 edge per contraction; support adds +1 Shakti without a reaction test. Enable rhythm separately for up to +2. These numbers are game rules, not measurements of Svabhava.",
+      "help": "A Jiva is a participant. Shakti is the force of its movement; Kashaya is the constricting grip. A thread combines the linked Jivas’ Shakti and Kashaya. Insufficient support pulls the whole group inward. Thread/support limits, target and time belong to the current circle and appear on the HUD. Each thread costs 1 breath per contraction; support adds +1 Shakti without a reaction test. Enable rhythm separately for up to +2. These numbers are game rules, not measurements of Svabhava.",
       "keyboard": "During planning, Space or keys 1-9/0 select support. Shift+Enter on two Jivas ties them; Delete cuts a thread. Tab reaches threads: Enter cuts one. Esc pauses the countdown. If rhythm is enabled, Space during contraction is a tap.",
       "lesson": "Lesson {n} of 5",
       "today": "Daily circle",
@@ -251,11 +259,11 @@
       "demoSave": "The red Jiva needs support. With it, both remain outside.",
       "yourTurn": "Choose one of the two Jivas, then apply the plan. Supporting the one that already holds itself leaves the red one to fall.",
       "lesson2": "Inside: Shakti. Beside it: Kashaya. One Jiva has 3 against 1, with 2 free. The other needs those two. Connect them with a support thread.",
-      "lesson3": "Shakti is expression; Kashaya is grip. Connect free Shakti to a shortage. Any network that holds all five Jivas works.",
+      "lesson3": "Link spare strength to shortages. Keep all five Jivas outside.",
       "lesson4": "The thread links two Jivas: Shakti 4 against Kashaya 6. The center will draw both in. Cut the red thread to keep the one that can hold itself.",
       "cutDone": "The Jiva now holds itself: Shakti 3 against Kashaya 1. The old thread was pulling both in, not supporting them. Check the result.",
       "lesson5": "Kashaya changes at each contraction. You have 40 seconds to choose threads and support. The current plan runs at the deadline; you may apply it earlier.",
-      "normal": "Kashaya draws Jivas inward. You have 24 seconds for threads and support. Threads spend edge; selected support adds +1 Shakti without a reaction test.",
+      "normal": "Kashaya draws Jivas inward. You have 24 seconds for threads and support. Threads spend breath; selected support adds +1 Shakti without a reaction test.",
       "readyNext": "A new contraction: Kashaya has changed. Rearrange threads and support before the timer ends, or apply your plan early.",
       "groupSpare": "Shakti {s}, Kashaya {p}: {d} remains free. It can support another Jiva.",
       "groupExact": "Shakti {s} against Kashaya {p}. The threads provide enough support for all linked Jivas.",
@@ -288,11 +296,11 @@
       "early": "Too early: the hit has not arrived.",
       "late": "Too late: the hit has passed.",
       "tapHelp": "Support arrived on time",
-      "good": "Support +{n} Shakti. Edge +1.",
+      "good": "Support +{n} Shakti. Breath +1.",
       "notTapped": "There was no tap.",
       "chooseFirst": "Select a Jiva to support first.",
-      "edgeName": "Edge",
-      "edgeHelp": "Edge {now} of {max}. Upkeep {cost}, after the pulse {next}.",
+      "edgeName": "Breath",
+      "edgeHelp": "Breath {now} of {max}. Upkeep {cost}, after the pulse {next}.",
       "survivalGoal": "Hold the circle until the flash",
       "survivalHelp": "Outside now: {n}; need at least {goal}. After the pulse: {next}.",
       "projection": "→ {n}",
@@ -300,10 +308,18 @@
       "health": "Falls before merging: {n}",
       "urgentTime": "{n} seconds left",
       "nodeKey": "± is spare strength. ▲ surplus, ▼ deficit, • balanced. Two falls reach the center.",
-      "costHint": "Edge spent on threads at the next contraction.",
+      "costHint": "Breath spent on threads at the next contraction.",
       "linksName": "Threads",
       "supportName": "Boost",
       "aliveName": "Outside",
+      "canLose": "Can lose:",
+      "lossExceeded": "Over the limit:",
+      "turnNow": "Turn {n} of {total}",
+      "turnDone": "Turns completed: {n} of {total}",
+      "turnAfter": "Then remaining: {n}",
+      "linksRemaining": "Threads left",
+      "supportRemaining": "Supports left",
+      "toolUsage": "{name}: {left} available of {max}, {used} used",
       "strength": "Shakti",
       "pull": "Kashaya",
       "center": "Sun",
@@ -386,8 +402,8 @@
       "giveSupport": "Give support",
       "readyTimed": "Choose threads and support before time runs out.",
       "expired": "Time ran out. Your current plan took effect.",
-      "broke": "There was not enough edge: the unfunded network broke at the contraction.",
-      "shortReserve": "Not enough edge: cut a thread before the deadline or the network will break.",
+      "broke": "There was not enough breath: the unfunded network broke at the contraction.",
+      "shortReserve": "Not enough breath: cut a thread before the deadline or the network will break.",
       "collapseScene": "The center closes",
       "explosionScene": "The black sun explodes",
       "resultExplosion": "Stellar explosion",
@@ -732,13 +748,12 @@
   }
   function paintHud(s,forecast) {
     const alive=M.survivors(s),after=M.survivors(forecast),goal=M.goal(cfg);
-    $('hud').hidden=false;$('remaining').hidden=cfg.lesson>0;
-    text($('survival-label'),t('aliveName'));text($('survival-value'),alive+' / '+goal);
-    text($('survival-next'),finished?'':t('projection',{n:after}));
+    $('hud').hidden=cfg.lesson>0&&cfg.lesson<3;$('remaining').hidden=cfg.lesson>0;
+    text($('survival-label'),t('aliveName'));text($('survival-value'),String(alive));
+    text($('loss-label'),t(alive>=goal?'canLose':'lossExceeded'));text($('loss-value'),String(Math.abs(alive-goal)));
+    $('remaining').classList.toggle('over-budget',alive<goal);
     $('remaining').setAttribute('aria-label',t('survivalHelp',{n:alive,goal,next:after}));
     $('remaining').title=t('forecastHelp');$('remaining').classList.toggle('at-risk',after<goal);
-    $('survival-track').firstElementChild.style.width=(alive/cfg.count*100)+'%';
-    $('survival-track').lastElementChild.style.left=(goal/cfg.count*100)+'%';
     $('edge').hidden=cfg.lesson>0&&cfg.lesson<3;
     text($('edge-label'),t('edgeName'));text($('edge-value'),s.edge+' → '+forecast.edge);
     const paid=s.edge>=s.links.length?s.links.length:0;
@@ -748,10 +763,17 @@
     const linksMax=M.linkLimit(s),supportMax=mathLesson()?0:M.supportLimit(s);
     $('link-limit').hidden=cfg.lesson===1;$('support-limit').hidden=mathLesson();
     for(const [id,key,used,max] of [['link-limit','linksName',s.links.length,linksMax],['support-limit','supportName',mathLesson()?0:selected.size,supportMax]]){
-      const el=$(id);text(el.firstElementChild,t(key));paintPips(el.lastElementChild,Math.max(max,used),used);
-      el.setAttribute('aria-label',t(key)+' '+used+'/'+max);el.title=el.getAttribute('aria-label');
+      const el=$(id),left=Math.max(0,max-used);
+      text(el.firstElementChild,t(id==='link-limit'?'linksRemaining':'supportRemaining'));text(el.querySelector('.tool-available'),String(left));
+      paintPips(el.lastElementChild,Math.max(max,used),left);
+      el.setAttribute('aria-label',t('toolUsage',{name:t(key),left,max,used}));el.title=el.getAttribute('aria-label');
       el.classList.toggle('over-limit',used>max);
     }
+    const resolved=finished||phase==='impact'||phase==='outcome';
+    const turn=resolved?s.beat:Math.min(cfg.beats,s.beat+1);
+    text($('turn-value'),t(resolved?'turnDone':'turnNow',{n:turn,total:cfg.beats}));
+    text($('turn-left'),resolved?'':t('turnAfter',{n:Math.max(0,cfg.beats-turn)}));
+    $('turn-status').hidden=cfg.lesson>0;
   }
   function render() {
     if(!state)return;
@@ -793,7 +815,7 @@
       const label=cfg.lesson===1?t('bead'):t('bead')+' '+(n.id+1)+', '+t('strength')+' '+n.strength+', '+t('pull')+'\n'+loads[n.id];if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);b.title=label+', '+t('health',{n:Math.max(0,(cfg.lesson===1?1:M.RULES.falls)-n.falls)});b.setAttribute('aria-label',b.title);
     }
     paintThreads(s,base,potential);$('sums').replaceChildren();const positions=[];
-    for(const g of potential.filter(g=>g.ids.length>1)){
+    for(const g of potential.filter(g=>cfg.lesson&&g.ids.length>1)){
       let x=0,y=0;for(const id of g.ids){const p=point(s.nodes[id]);x+=p.x/g.ids.length;y+=p.y/g.ids.length;}
       if(Math.hypot(x-300,y-300)<155){const a=s.nodes[g.ids[0]].angle;x=300+Math.cos(a)*155;y=300+Math.sin(a)*155;}
       for(const p of positions)if(Math.hypot(x-p.x,y-p.y)<90){x=M.clamp(x+55,60,540);y=M.clamp(y+50,80,520);}positions.push({x,y});

@@ -118,3 +118,56 @@ main:not(.tutorial) #stage-footer { min-height:40px; justify-content:center; }
    Container units resize with the field; tutorials retain their original spacing. */
 .playing-circle { --delta-distance:min(57px,12cqw); }
 .playing-circle .pull { padding:1px 2px; border-radius:5px; background:#0b0b14c9; text-shadow:0 1px 2px #000; pointer-events:none; }
+
+/* Play-test HUD: two compact resource rows, then the turn position. */
+main:not(.tutorial) { grid-template-rows:auto minmax(0,1fr) auto; }
+main:not(.tutorial) .lesson-heading { display:none; }
+main:not(.tutorial) .hud { grid-row:1; }
+main:not(.tutorial) #board-slot { grid-row:2; }
+main:not(.tutorial) #stage-footer { grid-row:3; }
+.hud { grid-template-columns:minmax(0,1fr); gap:5px; padding:8px 12px; }
+#remaining { grid-column:1; grid-row:1; }
+.survival-heading { flex-wrap:nowrap; align-items:center; gap:8px; }
+#survival-value { font-size:27px; }
+#survival-next { display:flex; align-items:center; gap:7px; margin-left:auto; white-space:nowrap; color:var(--paper); }
+#loss-label { font-size:13px; font-weight:400; }
+#loss-value { font-size:22px; }
+#remaining.at-risk #survival-next { color:var(--paper); }
+#remaining.over-budget #survival-next { color:var(--red); }
+#edge { grid-column:1; grid-row:2; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0; }
+#edge-pips { margin:0; gap:4px; }
+#turn-status { grid-column:1; grid-row:3; display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:5px; border-top:1px solid #55465f77; font:12px/1.3 var(--ui); color:var(--muted); }
+#turn-value { font-size:13px; font-weight:600; color:var(--paper); }
+/* Free capacity sits below the field, with a stable space for feedback. */
+#stage-footer { gap:4px; }
+main:not(.tutorial) #stage-footer { min-height:80px; justify-content:flex-start; }
+#limits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#link-limit,#support-limit { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; align-items:center; gap:2px 8px; min-height:44px; padding:5px 12px; border:1px solid #63546e; border-radius:12px; background:#211a2c; }
+#limits .tool-label { grid-column:1; grid-row:1; font-size:13px; white-space:nowrap; }
+#limits .tool-available { grid-column:2; grid-row:1/3; font:700 28px/1 var(--ui); color:var(--paper); }
+#limits .pips { grid-column:1; grid-row:2; gap:5px; }
+#link-limit .tool-available { color:var(--green); }
+#support-limit .tool-available { color:var(--gold); }
+#limits .over-limit .tool-available { color:var(--red); }
+main:not(.tutorial) #cue { min-height:32px; max-height:32px; overflow:auto; scrollbar-width:none; }
+main:not(.tutorial) #cue strong,main:not(.tutorial) #feedback { font:12px/1.3 var(--ui); }
+.tutorial { row-gap:6px; padding-top:6px; }
+.tutorial .hud { padding:4px 8px; gap:8px; }
+.tutorial #limits { min-width:0; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
+/* Navigation remains a link, styled like its neighbouring menu button. */
+#back.nav-button { display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border:1px solid #766175; border-radius:12px; background:#211b2b; font:inherit; text-decoration:none; }
+#back.nav-button:hover { border-color:var(--green); }
+@media(orientation:landscape) and (max-height:600px) {
+  main:not(.tutorial) { grid-template-columns:minmax(0,3fr) minmax(0,2fr); grid-template-rows:minmax(0,1fr) auto; }
+  main:not(.tutorial) .hud { grid-column:2; grid-row:1; align-self:center; }
+  main:not(.tutorial) #board-slot { grid-column:1; grid-row:1/3; }
+  main:not(.tutorial) #stage-footer { grid-column:2; grid-row:2; }
+  .tutorial #stage-footer { grid-column:2; grid-row:5; }
+  #link-limit,#support-limit { padding-inline:8px; }
+}
+
+@media(max-height:650px) {
+  main:not(.tutorial) { row-gap:3px; }
+  main:not(.tutorial) .hud { padding-block:5px; }
+  .tutorial { row-gap:4px; padding-top:4px; }
+}
