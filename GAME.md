@@ -50,7 +50,9 @@ A separate No decision timer setting permits unlimited planning.
 
 If reserve is insufficient at expiry, the **whole unfunded network breaks** before
 the contraction. No edge is borrowed and the engine does not choose a favoured
-thread to save. The UI warns before expiry. The pure `expire` transition records
+thread to save. The UI warns before expiry. Its center action becomes **Remove threads**: one
+press clears the unaffordable network and returns to planning, without consuming
+a contraction or waiting for the clock. The pure `expire` transition records
 how many threads broke; an affordable deadline equals the same manual `pulse`.
 
 Optional rhythm is enabled explicitly in settings. After planning, the selected
@@ -63,6 +65,17 @@ The engine advances fixed 1/120-second ticks with a .1-second frame-gap cap. The
 clock does not spend decision time during per-hit effects or final animations.
 Hidden pages freeze; unfinished final animations continue on visibility return,
 without repeating rewards. Hints never reset an active decision deadline.
+
+The resource HUD uses one label/value component for edge, upkeep, thread slots,
+support slots and survivors. It is a side rail on wide screens and a compact
+five-cell strip on phones. Tutorials retain only the indicators needed by their
+lesson. Controls and instructional text share the system UI typeface and spacing
+scale; no gameplay rules depend on the layout.
+
+The numeric countdown is a full-width bar below the field. Pause appears only on
+the bar when it is visible, without a duplicate status below it. Result cards are
+viewport overlays: their copy can scroll, but action buttons remain outside that
+scroll area and are visible immediately. Circular labels scale with field size.
 
 ## Consequences before results
 

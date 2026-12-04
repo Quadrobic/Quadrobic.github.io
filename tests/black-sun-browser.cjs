@@ -32,7 +32,9 @@ class CDP{
   async function drag(a,b){const x=await rect('.bead[data-id="'+a+'"]'),y=await rect('.bead[data-id="'+b+'"]');await touch(x);for(let i=1;i<=5;i++)await touch({x:x.x+(y.x-x.x)*i/5,y:x.y+(y.y-x.y)*i/5},'touchMove');await touch(y,'touchEnd');}
   async function menu(){await js('document.querySelector("#menu-toggle").click()');}
   async function load(cfg){await menu();await js(`document.querySelector('#code').value=SunThreads.encode(${JSON.stringify(cfg)});document.querySelector('#load').click()`);}
-  async function ending(){await c.until('!document.querySelector("#ending").hidden');await c.until('!document.querySelector("#reward").textContent.includes("Saving")');}
+  async function ending(){await c.until('!document.querySelector("#ending").hidden');await c.until('!document.querySelector("#reward").textContent.includes("Saving")');
+    assert.ok(await js('(()=>{const b=document.querySelector("#next"),r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("#next")===b;})()'));
+  }
   async function data(){return js('JivaProfile.browserStore().read()');}
   async function complete(){
     if(await js('document.querySelector("#play").textContent==="Begin"'))await js('document.querySelector("#play").click()');
@@ -46,7 +48,7 @@ class CDP{
   async function layout(width,height){
     await c.call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1000});await sleep(100);
     assert.ok(await js('document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1'));
-    assert.ok(await js('(()=>{const r=document.querySelector("#arena").getBoundingClientRect();return Math.abs(r.width-r.height)<1&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight-20;})()'));
+    assert.ok(await js('(()=>{const r=document.querySelector("#arena").getBoundingClientRect();return Math.abs(r.width-r.height)<1&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight-20;})()'), JSON.stringify({width,height,arena:await js('document.querySelector("#arena").getBoundingClientRect().toJSON()')}));
   }
   await c.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await nav('/game.html?lang=en');await c.until('document.querySelectorAll(".bead").length===2');
@@ -80,13 +82,27 @@ class CDP{
   assert.equal((await data()).id,identity);assert.equal((await data()).xp,2);
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
   for(const [width,height]of[[1360,1000],[390,844],[320,568],[844,390]])await layout(width,height);
+  await layout(1920,1000);
+  assert.ok(await js('(()=>{const h=document.querySelector("#hud").getBoundingClientRect(),a=document.querySelector("#arena").getBoundingClientRect();return h.left>=a.right;})()'));
+  const desktopShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-game-desktop.png',Buffer.from(desktopShot.data,'base64'));
   await layout(390,844);
+  assert.equal(await js('document.querySelectorAll(".stat:not([hidden])").length'),5);
+  assert.ok(await js('new Set([...document.querySelectorAll(".stat:not([hidden])")].map(e=>e.clientHeight)).size===1'));
   assert.equal(await js('document.querySelector("#play").textContent'),'Begin');
   assert.equal(await js('document.querySelector("#center-label").textContent'),'');
   assert.ok(await js('getComputedStyle(document.querySelector(".bead .meaning")).display==="none"'));
   assert.ok(await js('getComputedStyle(document.querySelector("#decision-clock")).fontSize.replace("px","")>=17'));
   assert.ok(await js('Array.from(document.querySelectorAll(".demand")).every(e=>/^\\d+$/.test(e.textContent))'));
   const gameShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-game-layout.png',Buffer.from(gameShot.data,'base64'));
+  assert.ok(await js('(()=>{const t=document.querySelector("#decision-clock").getBoundingClientRect(),a=document.querySelector("#arena").getBoundingClientRect();return t.top>=a.bottom&&t.width>innerWidth*.8&&/^\\d+$/.test(document.querySelector("#decision-time").textContent);})()'));
+  await js('document.querySelector("#play").click()');await drag(0,4);
+  assert.ok(await js('(()=>{const b=document.querySelector("#play"),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;})()'));
+  // Force reserve exhaustion after this hit, as can happen across real contractions.
+  await js('window.originalPulse=SunThreads.pulse;SunThreads.pulse=(...args)=>{const s=originalPulse(...args);s.edge=0;return s;}');
+  await tap(await rect('#play'));await c.until('document.querySelector("#play").textContent==="Remove threads"');
+  await js('SunThreads.pulse=originalPulse');await tap(await rect('#play'));
+  assert.equal(await js('document.querySelector("#link-limit").textContent'),'Threads 0/0');
+  await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
   const before=(await data()).xp;await complete();const normal=await data();
   assert.ok(normal.xp-before>=5&&normal.xp-before<=8);assert.equal(normal.rounds,1);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);
@@ -109,7 +125,7 @@ class CDP{
   await js('document.querySelector("#daily").click()');await complete();const nextDay=await data();
   assert.equal(nextDay.daily,tomorrow);assert.ok(nextDay.xp>=100);assert.ok(await js('document.querySelector("#profile-rank").textContent!=="Spark I"'));
   await js('document.querySelector("#next").click();document.querySelector("#play").click();document.querySelector("#profile-open").click()');
-  assert.equal(await js('document.querySelector("#decision-time").textContent'),'Paused');const xp=(await data()).xp;await sleep(500);assert.equal((await data()).xp,xp);
+  assert.equal(await js('document.querySelector("#decision-time").textContent'),'Paused');assert.equal(await js('document.querySelector("#cue-title").textContent'),'');const xp=(await data()).xp;await sleep(500);assert.equal((await data()).xp,xp);
   assert.ok(await js('document.querySelector("#rank-detail").textContent.includes("Experience")'));
   await js('document.querySelector("#profile-close").click()');
   assert.equal(await js('document.querySelector("#play").textContent'),'Resume');

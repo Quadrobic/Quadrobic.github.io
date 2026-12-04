@@ -82,8 +82,12 @@
       "good": "Опора +{n} Шакти. Край +1.",
       "notTapped": "Касания не было.",
       "chooseFirst": "Выбери Дживу, которой дать поддержку.",
-      "edge": "Край: {n} · на нити: {cost}",
-      "alive": "Снаружи: {n}",
+      "edgeName": "Край",
+      "costName": "Расход",
+      "costHint": "Столько края уйдёт на нити при следующем сжатии.",
+      "linksName": "Нити",
+      "supportName": "Опора",
+      "aliveName": "Снаружи",
       "strength": "Шакти",
       "pull": "Кашая",
       "center": "Солнце",
@@ -141,13 +145,12 @@
       "normalRhythm": "У тебя 24 секунды на нити и усиления. Ритм включён: после плана точное касание даёт до +2 Шакти, промах не даёт усиления.",
       "supportChosenRhythm": "Джива выбрана для усиления. После плана потребуется касание в ритм: +1 или +2 Шакти.",
       "supportFull": "Опора уже выбрана для двух Джив. Сними её с одной, чтобы помочь другой.",
-      "linkSlots": "Нити {used}/{max}",
-      "supportSlots": "Усиление {used}/{max}",
       "linksLeft": "Можно добавить нитей: {n}",
       "supportsLeft": "Можно поддержать ещё Джив: {n}",
-      "planTime": "На решение: {n} с",
+      "planTime": "{n}",
       "noDeadline": "Без отсчёта",
       "begin": "Начать",
+      "clearThreads": "Снять нити",
       "beginLesson": "Начать задание",
       "apply": "Применить план",
       "giveSupport": "Дать опору",
@@ -269,8 +272,12 @@
       "good": "Support +{n} Shakti. Edge +1.",
       "notTapped": "There was no tap.",
       "chooseFirst": "Select a Jiva to support first.",
-      "edge": "Edge: {n} · threads spend: {cost}",
-      "alive": "Outside: {n}",
+      "edgeName": "Edge",
+      "costName": "Upkeep",
+      "costHint": "Edge spent on threads at the next contraction.",
+      "linksName": "Threads",
+      "supportName": "Boost",
+      "aliveName": "Outside",
       "strength": "Shakti",
       "pull": "Kashaya",
       "center": "Sun",
@@ -328,13 +335,12 @@
       "normalRhythm": "You have 24 seconds for threads and boosts. Rhythm is enabled: after planning, an accurate tap gives up to +2 Shakti; a miss gives no boost.",
       "supportChosenRhythm": "Jiva selected for a boost. After planning, a rhythm tap gives +1 or +2 Shakti.",
       "supportFull": "Two Jivas already have support. Deselect one to support another.",
-      "linkSlots": "Threads {used}/{max}",
-      "supportSlots": "Boost {used}/{max}",
       "linksLeft": "More threads available: {n}",
       "supportsLeft": "More Jivas you can support: {n}",
-      "planTime": "To decide: {n}s",
+      "planTime": "{n}",
       "noDeadline": "No countdown",
       "begin": "Begin",
+      "clearThreads": "Remove threads",
       "beginLesson": "Begin lesson",
       "apply": "Apply plan",
       "giveSupport": "Give support",
@@ -398,7 +404,7 @@
   let state, cfg, ghost, mode, phase = 'plan', resumePhase = 'plan', finished = false, viewing = false;
   let selected = new Set(), pointers = new Map(), rhythmPointers = new Set(), anchor = null, snapshots = [], ghosts = [];
   let elapsed = 0, due = 0, last = 0, accumulator = 0, frame = 0, attempted = false, tapScore = 0, tapOffset = null;
-  let demoRound = 0, needsDemo = false, demoGlow = false, demoFall = false, hint = null, focusGroup = null, notice = '', noticeArgs = {}, threadStamp = '', audio, playWasTimingTap = false;
+  let demoRound = 0, needsDemo = false, demoGlow = false, demoFall = false, hint = null, focusGroup = null, notice = '', noticeArgs = {}, threadStamp = '', audio;
   const svg = (name, attrs) => { const el = document.createElementNS('http://www.w3.org/2000/svg',name); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); return el; };
   const timed = () => phase === 'rhythm' || phase === 'demo';
   const decisionLimit = () => options.untimed ? 0 : M.decisionSeconds(cfg);
@@ -638,19 +644,31 @@
     }
     for(const el of $('threads').children){const id=Number(el.dataset.link.split(':')[0]);el.setAttribute('class',base.find(g=>g.ids.includes(id))?.safe?'safe':potential.find(g=>g.ids.includes(id))?.safe?'supported':'danger');}
   }
+  function paintStat(id,label,value) {
+    const el=$(id);
+    if(!el.firstElementChild){
+      const name=document.createElement('span'),number=document.createElement('strong');
+      name.className='stat-label';number.className='stat-value';el.append(name,number);
+    }
+    text(el.firstElementChild,t(label)+' ');text(el.lastElementChild,String(value));
+  }
   function render() {
     if(!state)return;
+    document.querySelector('main').classList.toggle('tutorial',!!cfg.lesson);
     $('arena').classList.toggle('playing-circle',!cfg.lesson);
     const s=shown(),base=M.preview(s),boost=plannedBoost(),potential=M.preview(s,boost),loads=M.loads(s);
     text($('goal'),cfg.lesson?t('goal'+cfg.lesson):t('goal',{n:M.goal(cfg)}));
     text($('coach'),coaching());text($('round-name'),cfg.lesson?t('lesson',{n:cfg.lesson}):mode==='daily'?t('today')+' '+cfg.seed.replace(/^daily:/,''):t('circle'));
     $('hud').hidden=false;$('edge').hidden=cfg.lesson>0&&cfg.lesson<3;$('remaining').hidden=cfg.lesson>0;
-    text($('edge'),t('edge',{n:s.edge,cost:s.links.length}));$('edge').classList.toggle('short',s.edge<s.links.length);text($('remaining'),t('alive',{n:M.survivors(s)}));
+    paintStat('edge','edgeName',s.edge);paintStat('thread-cost','costName',s.links.length);
+    $('thread-cost').hidden=$('edge').hidden;$('thread-cost').title=t('costHint');
+    for(const id of ['edge','thread-cost'])$(id).classList.toggle('short',s.edge<s.links.length);
+    paintStat('remaining','aliveName',M.survivors(s));
     const linksMax=M.linkLimit(s),supportMax=mathLesson()?0:M.supportLimit(s);
     $('limits').hidden=false;
     $('link-limit').hidden=cfg.lesson===1;
-    text($('link-limit'),t('linkSlots',{used:s.links.length,max:linksMax}));
-    text($('support-limit'),t('supportSlots',{used:mathLesson()?0:selected.size,max:supportMax}));
+    paintStat('link-limit','linksName',s.links.length+'/'+linksMax);
+    paintStat('support-limit','supportName',(mathLesson()?0:selected.size)+'/'+supportMax);
     $('link-limit').title=t('linksLeft',{n:Math.max(0,linksMax-s.links.length)});
     $('support-limit').title=t('supportsLeft',{n:Math.max(0,supportMax-selected.size)});
     $('link-limit').classList.toggle('full',s.links.length>=linksMax);
@@ -676,17 +694,17 @@
       badge.dataset.strength=g.strength;badge.dataset.demand=g.demand;badge.textContent=cfg.lesson?t('sum',{s:g.strength,p:g.demand}):g.strength+' '+(g.safe?'≥':'<')+' '+g.demand;const status=document.createElement('span');status.textContent=t(g.safe?'enough':would?.safe?'needsTap':'notEnough');badge.append(status);badge.style.left=x/6+'%';badge.style.top=y/6+'%';$('sums').append(badge);
     }
     const delta=elapsed-due,window=cfg.lesson===1?.55:M.RULES.good,ready=timed()&&delta>=-.10&&delta<=window;
-    const button=$('play');button.hidden=phase==='outcome'||phase==='impact'||finished&&!viewing;button.disabled=phase==='demo'||phase==='plan'&&(state.edge<state.links.length||cfg.lesson===1&&!selected.size);
+    const button=$('play');button.hidden=phase==='outcome'||phase==='impact'||finished&&!viewing;button.disabled=phase==='demo'||phase==='plan'&&cfg.lesson===1&&!selected.size;
     let label=finished?t('return'):phase==='ready'?t(cfg.lesson?'beginLesson':'begin')
       :phase==='paused'?t('resume'):phase==='demo'?ready?t('now'):t('wait')
       :phase==='rhythm'?attempted?tapScore?t('done'):t(tapOffset<0?'earlyShort':'lateShort'):ready?t('now'):t('wait')
-      :mathLesson()?t('check'):needsDemo?t('watch'):cfg.lesson===1&&!selected.size?t('selectFirst'):cfg.lesson===1&&!options.rhythm?t('giveSupport'):t('apply');
+      :phase==='plan'&&state.edge<state.links.length?t('clearThreads'):mathLesson()?t('check'):needsDemo?t('watch'):cfg.lesson===1&&!selected.size?t('selectFirst'):cfg.lesson===1&&!options.rhythm?t('giveSupport'):t('apply');
     text(button,label);button.classList.toggle('ready',ready&&!attempted);button.classList.toggle('attempted',phase==='rhythm'&&attempted&&tapScore>0);
     text($('center-label'),cfg.lesson?t('center'):'');$('pause').hidden=!(timed()||phase==='plan'&&decisionLimit()>0);text($('pause'),t('pause'));
     $('hint').hidden=finished||!(phase==='demo'||phase==='plan'&&cfg.lesson>=1);text($('hint'),t(phase==='demo'?'skip':cfg.lesson===1?'watch':'hint'));
-    let cue=phase==='paused'?t('paused'):phase==='demo'?t('watch'):phase==='rhythm'?attempted?t(tapScore?'doneCue':tapOffset<0?'early':'late'):ready?t('nowCue'):t('waitCue'):'';
+    let cue=phase==='paused'?decisionLimit()>0&&resumePhase==='plan'?'':t('paused'):phase==='demo'?t('watch'):phase==='rhythm'?attempted?t(tapScore?'doneCue':tapOffset<0?'early':'late'):ready?t('nowCue'):t('waitCue'):'';
     if(phase==='plan'&&state.edge<state.links.length)cue=t('shortReserve');
-    if(!timed()&&notice&&!['groupSpare','groupExact','groupShort'].includes(notice))cue=t(notice,noticeArgs);
+    if(phase!=='paused'&&!timed()&&notice&&!['groupSpare','groupExact','groupShort'].includes(notice))cue=t(notice,noticeArgs);
     if(scene)cue=t(scene.kind==='impact'?'impact':scene.kind==='collapse'?'collapseScene':'explosionScene');
     text($('cue-title'),cue);text($('feedback'),phase==='rhythm'&&attempted&&tapScore?cfg.lesson===1?t('tapHelp'):t('good',{n:tapScore}):'');
     $('cue').classList.toggle('release',ready);$('ending').hidden=!finished||viewing||phase==='outcome';
@@ -735,7 +753,11 @@
   }
   function commitPlan(expired) {
     if(phase!=='plan')return;
-    if(!expired&&state.edge<state.links.length){say('shortReserve');render();return;}
+    if(!expired&&state.edge<state.links.length){
+      // Recover from an unaffordable network without waiting for the deadline.
+      for(const [a,b] of [...state.links])state=M.toggle(state,a,b).state;
+      hint=null;anchor=null;say('cut');render();return;
+    }
     hint=null;notice='';anchor=null;pointers.clear();elapsed=0;last=0;attempted=false;tapScore=0;tapOffset=null;
     lastExpired=expired;
     if(needsDemo){phase='demo';demoRound=0;due=2.4;demoGlow=demoFall=false;schedule();render();return;}
@@ -745,7 +767,20 @@
     if(options.sound){try{audio ||= new(window.AudioContext||window.webkitAudioContext)();void audio.resume().catch(()=>{});}catch{}}
     schedule();render();
   }
-  $('play').addEventListener('pointerdown',e=>{playWasTimingTap=phase==='rhythm';if(playWasTimingTap){e.preventDefault();rhythmTap();}});
+  // A drag may suppress compatibility clicks in WebView. Handle a completed
+  // pointer press directly; click remains the keyboard/assistive activation path.
+  let playPress=null;
+  $('play').addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    if(phase==='rhythm'){playPress=null;rhythmTap();return;}
+    playPress={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  $('play').addEventListener('pointerup',e=>{
+    const press=playPress;playPress=null;
+    if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<12){e.preventDefault();start();}
+  });
+  $('play').addEventListener('pointercancel',()=>{playPress=null;});
   function endDemo(){phase='plan';needsDemo=false;saved.demoSeen=true;store();demoGlow=demoFall=false;elapsed=0;notice='';render();schedule();}
   function pause() {
     if(!clocked()||phase==='outcome')return;
@@ -900,7 +935,7 @@
   function openMenu(){pause();player=profileStore.read();renderProfile(false);$('menu').showModal();$('menu-toggle').setAttribute('aria-expanded','true');}
   function closeMenu(){$('menu').close();$('menu-toggle').setAttribute('aria-expanded','false');}
   $('menu-toggle').onclick=openMenu;$('menu-close').onclick=closeMenu;$('menu').addEventListener('close',()=>{$('menu-toggle').setAttribute('aria-expanded','false');});
-  $('play').onclick=e=>{if(e.detail>0&&playWasTimingTap){playWasTimingTap=false;return;}start();};$('pause').onclick=pause;$('hint').onclick=giveHint;
+  $('play').onclick=e=>{if(e.detail===0)start();};$('pause').onclick=pause;$('hint').onclick=giveHint;
   $('daily').onclick=()=>{closeMenu();daily();};$('training').onclick=()=>{saved.demoSeen=false;store();closeMenu();tutorial(1);};
   $('new').onclick=()=>{closeMenu();newCircle();};$('custom').onclick=()=>{const n=Number($('count').value);closeMenu();fresh(M.config(seed(),0,n),'custom');};
   $('next').onclick=()=>mode==='daily'?newCircle():!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<5?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
