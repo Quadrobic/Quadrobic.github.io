@@ -76,7 +76,7 @@ There is one game; the retired oscillator game, engine and menu entry are remove
 The eclipse entry appears only after the canonical treatise's Return; an existing
 canonical Return flag also unlocks it. The story's answer does not unlock it.
 The game supports RU/EN, touch/keyboard planning, explicit thread/support limits,
-a decision timer, optional rhythm (off by default), five lessons, daily seeds,
+a decision timer, optional rhythm (off by default), six lessons, persistent paid threads, scarce renewable support stock, daily seeds,
 shared circles and local outcome accounts. Canvas feedback and opening/closure
 scenes run before the final result; reduced motion uses a brief static scene.
 The Jiva name, experience, rank and daily claim use the app's existing private

@@ -80,3 +80,9 @@ test('daily streak migrates old profiles, counts each date once and restarts aft
  const twice=P.reward(next.profile,result('3333333333333333',{daily:true,day:'2026-12-04'}));assert.equal(twice.profile.streak,2);assert.equal(twice.xp,0);
  const gap=P.reward(twice.profile,result('4444444444444444',{daily:true,day:'2026-12-06'}));assert.equal(gap.profile.streak,1);assert.equal(gap.xp,50);
 });
+
+test('the sixth lesson keeps a separate persistent reward bit',()=>{
+ let p=base();p.lessons=31;const r=P.reward(p,result('aaaaaaaaaaaaaaaa',{lesson:6,success:true}));
+ assert.equal(r.xp,1);assert.equal(P.normalize(r.profile).lessons,63);
+ assert.equal(P.reward(r.profile,result('bbbbbbbbbbbbbbbb',{lesson:6,success:true})).xp,0);
+});

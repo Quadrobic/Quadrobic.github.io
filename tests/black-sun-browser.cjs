@@ -32,6 +32,16 @@ class CDP{
   async function drag(a,b){const x=await rect('.bead[data-id="'+a+'"]'),y=await rect('.bead[data-id="'+b+'"]');await touch(x);for(let i=1;i<=5;i++)await touch({x:x.x+(y.x-x.x)*i/5,y:x.y+(y.y-x.y)*i/5},'touchMove');await touch(y,'touchEnd');}
   async function menu(){await js('document.querySelector("#menu-toggle").click()');}
   async function load(cfg){await menu();await js(`document.querySelector('#code').value=SunThreads.encode(${JSON.stringify(cfg)});document.querySelector('#load').click()`);}
+  async function configurePlan(plan){
+    const edits=await js(`(()=>{const wanted=${JSON.stringify(plan.links)};return [...document.querySelectorAll('#threads g')].filter(el=>!wanted.some(p=>p.join(':')===el.dataset.link)).map(el=>el.dataset.link);})()`);
+    for(const pair of edits)await js(`document.querySelector('#threads g[data-link="${pair}"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))`);
+    for(const [a,b]of plan.links){
+      if(await js(`!!document.querySelector('#threads g[data-link="${a}:${b}"]')`))continue;
+      for(const id of [a,b])await js(`document.querySelector('.bead[data-id="${id}"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true}))`);
+    }
+    await js('[...document.querySelectorAll(".bead.selected")].forEach(el=>el.click())');
+    if(plan.support!==null)await js(`document.querySelector('.bead[data-id="${plan.support}"]').click()`);
+  }
   async function ending(){await c.until('!document.querySelector("#ending").hidden');await c.until('!document.querySelector("#reward").textContent.includes("Saving")');
     assert.ok(await js('(()=>{const b=document.querySelector("#next"),r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("#next")===b;})()'));
   }
@@ -59,7 +69,7 @@ class CDP{
   await c.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await nav('/game.html?lang=en');await c.until('document.querySelectorAll(".bead").length===2');
   assert.equal(await js('document.querySelector("#play").disabled'),true);
-  assert.equal(await js('document.querySelector("#support-limit").getAttribute("aria-label")'),'Boost: 1 available of 1, 0 used');
+  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'1');
   assert.equal(await js('document.querySelector("#rhythm-option").checked'),false);
   for(const [width,height]of[[1360,1000],[390,844],[320,568],[844,390]])await layout(width,height);
   await layout(390,844);
@@ -104,7 +114,7 @@ class CDP{
   assert.equal(await js('document.querySelector("#survival-value").textContent'),'8');
   assert.equal(await js('document.querySelector("#loss-value").textContent'),'2');
   assert.equal(await js('document.querySelector("#turn-value").textContent'),'Turn 1 of 6');
-  assert.equal(await js('document.querySelector("#link-limit .tool-available").textContent'),'3');
+  assert.equal(await js('document.querySelector("#link-limit .tool-available").textContent'),'4');
   assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'2');
   assert.equal(await js('document.querySelectorAll(".bead.selected").length'),0);
   assert.ok(await js('getComputedStyle(document.querySelector(".lesson-heading")).display==="none"'));
@@ -131,11 +141,13 @@ class CDP{
   await drag(0,4);
   assert.equal(await js('document.querySelectorAll("#sums .sum").length'),0);
   assert.ok(await js('(()=>{const b=document.querySelector("#play"),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;})()'));
-  // Force reserve exhaustion after this hit, as can happen across real contractions.
-  await js('window.originalPulse=SunThreads.pulse;SunThreads.pulse=(...args)=>{const s=originalPulse(...args);s.edge=0;return s;}');
-  await tap(await rect('#play'));await c.until('document.querySelector("#play").textContent==="Remove threads"');
-  await js('SunThreads.pulse=originalPulse');await tap(await rect('#play'));
-  assert.equal(await js('document.querySelector("#link-limit").getAttribute("aria-label")'),'Threads: 0 available of 0, 0 used');
+  // A committed link persists without upkeep, but cutting it does not refund stock.
+  await tap(await rect('#play'));await c.until('!document.querySelector("#play").hidden');
+  assert.equal(await js('document.querySelectorAll("#threads .locked").length'),1);
+  const committedStock=await js('document.querySelector("#link-limit .tool-available").textContent');
+  await js('document.querySelector("#threads g").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');
+  assert.equal(await js('document.querySelector("#link-limit .tool-available").textContent'),committedStock);
+  assert.ok(await js('document.querySelector("#feedback").textContent.includes("burned")'));
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
   // A short test window exercises urgency without waiting through a real round.
   await js('window.originalSeconds=SunThreads.decisionSeconds;SunThreads.decisionSeconds=()=>5');
@@ -174,7 +186,7 @@ class CDP{
   await menu();await js('document.querySelector("#daily").dispatchEvent(new MouseEvent("click",{bubbles:true}))');assert.equal((await data()).xp,daily.xp);
   await js('document.querySelector("#menu-close").click()');
   console.log('PASS: profile reload, experience on completed circles, tenfold daily reward, same-day lock and no replay button bypass.');
-  await js('localStorage.setItem("iqj-sun-decisions-v5",JSON.stringify({lesson:5}))');
+  await js('localStorage.setItem("iqj-sun-decisions-v5",JSON.stringify({lesson:6,economyTutorial:1}))');
   await nav('/game.html?lang=en');await c.until('document.querySelector("#play") && !document.querySelector("#play").hidden');
   assert.equal((await data()).xp,daily.xp);await menu();assert.equal(await js('document.querySelector("#daily").disabled'),true);
   await js('document.querySelector("#menu-close").click()');
@@ -183,7 +195,7 @@ class CDP{
   await js(`JivaProfile.day=()=>${JSON.stringify(tomorrow)};SunThreads.dateSeed=()=>${JSON.stringify(tomorrow)}`);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);
   await js('document.querySelector("#daily").click()');await complete();const nextDay=await data();
-  assert.equal(nextDay.daily,tomorrow);assert.equal(nextDay.streak,2);assert.equal(await js('document.querySelector("#daily-run").textContent'),'☉ 2');assert.ok(nextDay.xp>=100);assert.ok(await js('document.querySelector("#profile-rank").textContent!=="Spark I"'));
+  assert.equal(nextDay.daily,tomorrow);assert.equal(nextDay.streak,2);assert.ok(await js('document.querySelector("#profile-open").getAttribute("aria-label").includes("Daily circle - consecutive days: 2")'));assert.equal(await js('document.querySelector("#daily-run")'),null);assert.ok(nextDay.xp>=100);assert.ok(await js('document.querySelector("#profile-rank").textContent!=="Spark I"'));
   await js('document.querySelector("#next").click();document.querySelector("#play").click();document.querySelector("#profile-open").click()');
   assert.equal(await js('document.querySelector("#decision-time").textContent'),'Paused');assert.equal(await js('document.querySelector("#cue-title").textContent'),'');const xp=(await data()).xp;await sleep(500);assert.equal((await data()).xp,xp);
   assert.ok(await js('document.querySelector("#rank-detail").textContent.includes("Experience")'));
@@ -196,7 +208,7 @@ class CDP{
   await js('document.querySelector("#profile-close").click()');
   // Fixture puts the existing profile one genuine win away from promotion.
   await js('(()=>{const p=JivaProfile.browserStore().read();p.skill={level:1,mastered:0,wins:2,losses:0,played:2};document.cookie="iqj_jiva_profile="+encodeURIComponent(JSON.stringify(p))+"; Path=/; SameSite=Lax";window.originalGenerate=SunChallenge.generate;SunChallenge.generate=(...args)=>(window.ratedConfig=originalGenerate(...args));})()');
-  await menu();await js('document.querySelector("#new").click()');await c.until('window.ratedConfig?.version===7');
+  await menu();await js('document.querySelector("#new").click()');await c.until('window.ratedConfig?.version===8');
   const awardConfig=await js('window.ratedConfig');assert.equal(awardConfig.challenge.level,1);
   await js('document.querySelector("#play").click()');
   await js(`window.awardState=SunThreads.create(${JSON.stringify(awardConfig)})`);
@@ -204,12 +216,9 @@ class CDP{
     await c.until('!document.querySelector("#play").hidden||!document.querySelector("#ending").hidden');
     assert.equal(await js('document.querySelector("#ending").hidden'),true);
     // Test-only constructive witness, matching the engine's balance regression.
-    const plan=await js(`(()=>{const m=SunThreads,s=awardState,pull=m.loads(s),excluded=new Set(s.nodes.filter(n=>n.strength===1).slice(-2).map(n=>n.id));const donors=s.nodes.filter(n=>!excluded.has(n.id)&&pull[n.id]<n.strength),deficits=s.nodes.filter(n=>!excluded.has(n.id)&&pull[n.id]>n.strength);const boosted=deficits.length>2?deficits.pop():s.nodes.find(n=>!excluded.has(n.id));return{links:deficits.map((n,j)=>[n.id,donors[j].id]),support:boosted.id};})()`);assert.ok(plan);
-    await js('[...document.querySelectorAll("#threads g")].forEach(el=>el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})))');
-    for(const [a,b]of plan.links)for(const id of [a,b])await js(`document.querySelector('.bead[data-id="${id}"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true}))`);
-    await js('[...document.querySelectorAll(".bead.selected")].forEach(el=>el.click())');
-    if(plan.support!==null)await js(`document.querySelector('.bead[data-id="${plan.support}"]').click()`);
-    await js(`(()=>{const m=SunThreads;awardState.links=[];for(const [a,b]of ${JSON.stringify(plan.links)})awardState=m.toggle(awardState,a,b).state;awardState=m.pulse(awardState,${JSON.stringify(plan.support===null?{}:{[plan.support]:1})});})()`);
+    const plan=await js('SunThreads.witness(awardState.cfg,awardState.beat)');
+    await configurePlan(plan);
+    await js(`(()=>{const m=SunThreads,w=${JSON.stringify(plan)};for(const[a,b]of [...awardState.links])if(!w.links.some(([x,y])=>x===a&&y===b))awardState=m.toggle(awardState,a,b).state;for(const[a,b]of w.links)if(!m.connected(awardState,a,b))awardState=m.toggle(awardState,a,b).state;awardState=m.pulse(awardState,{[w.support]:1});})()`);
     await js('document.querySelector("#play").click()');
   }
   await ending();
@@ -294,32 +303,54 @@ class CDP{
   await c.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await nav('/game.html?lang=en');await c.until('document.querySelectorAll(".bead").length>0');
   await menu();await js('document.querySelector("#rhythm-option").checked=false;document.querySelector("#rhythm-option").dispatchEvent(new Event("change"));document.querySelector("#menu-close").click()');
-  await load({version:6,seed:'return:297',lesson:0,count:8,beats:6});
+  await load({version:6,seed:'return-new:0',lesson:0,count:8,beats:6});
   assert.equal(await js('document.querySelector("#edge")'),null);
   await layout(320,568);await layout(390,844);
-  // Restore a legal failed position without spending two real deadlines in the UI test.
-  await js(`window.realPulse=SunThreads.pulse;window.failed=realPulse(realPulse(SunThreads.create(SunThreads.config('return:297'))));SunThreads.pulse=(s,b)=>{SunThreads.pulse=realPulse;return failed;}`);
+  // Restore an actually reachable five-survivor position with four saved supports.
+  await js(`window.realPulse=SunThreads.pulse;window.failed=SunThreads.create(SunThreads.config('return-new:0'));for(const[a,b]of SunThreads.witness(failed.cfg).links)failed=SunThreads.toggle(failed,a,b).state;failed=realPulse(realPulse(failed));failed=SunThreads.toggle(failed,3,5).state;SunThreads.pulse=()=>{SunThreads.pulse=realPulse;return failed;}`);
   await js('document.querySelector("#play").click();document.querySelector("#play").click()');
   await c.until('document.querySelector("#play").textContent==="Pulse"&&!document.querySelector("#play").hidden');
   assert.equal(await js('document.querySelector("#survival-value").textContent'),'5');
-  assert.equal(await js('document.querySelector("#loss-value").textContent'),'1');
   await js('document.querySelector("#rescue-open").click()');
   assert.equal(await js('document.querySelector("#rescue-dialog").open'),true);
   assert.ok(await js('document.querySelector("#rescue-help").textContent.includes("two consecutive")'));
-  await js('document.querySelector("#rescue-targets button").click()');
+  await js('[...document.querySelectorAll("#rescue-targets button")].find(b=>b.textContent.startsWith("Jiva 5 ")).click()');
   await js('document.querySelector("#play").click()');
-  await tap(await rect('.bead[data-id="1"]'));await tap(await rect('.bead[data-id="2"]'));await tap(await rect('.bead[data-id="4"]'));
-  await drag(2,4);await js('document.querySelector("#play").click()');
+  await tap(await rect('.bead[data-id="0"]'));await tap(await rect('.bead[data-id="7"]'));
+  await js('document.querySelector("#play").click()');
   await c.until('document.querySelector("#play").textContent==="Pulse"&&!document.querySelector("#play").hidden');
   assert.ok(await js('document.querySelector("#rescue-open").textContent.includes("1 of 2")'));
-  await js(`document.querySelector('.bead[data-id="2"]').dispatchEvent(new KeyboardEvent("keydown",{key:"Delete",bubbles:true}))`);
-  await drag(4,5);await tap(await rect('.bead[data-id="2"]'));await tap(await rect('.bead[data-id="5"]'));
+  assert.equal(await js('document.querySelectorAll(".bead.selected").length'),0);
+  await tap(await rect('.bead[data-id="0"]'));await tap(await rect('.bead[data-id="7"]'));
   await js('document.querySelector("#play").click()');
   await c.until('document.querySelector("#play").textContent==="Pulse"&&!document.querySelector("#play").hidden');
   assert.equal(await js('document.querySelector("#survival-value").textContent'),'6');
-  assert.equal(await js(`document.querySelector('.bead[data-id="0"]').classList.contains("merged")`),false);
+  assert.equal(await js(`document.querySelector('.bead[data-id="4"]').classList.contains("merged")`),false);
   for(const [w,h] of [[320,568],[390,844],[1360,1000],[844,390]])await layout(w,h);
   assert.deepEqual(c.errors,[]);
   console.log('PASS: mobile return dialog, paused planning, two donations, visible revival and responsive layout.');
- } finally {c?.ws.close();try{process.kill(-chrome.pid,'SIGTERM');}catch{}server.close();}
+  await load({version:8,seed:'lesson:5',lesson:5,count:5,beats:2});
+  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'0');
+  await drag(0,1);
+  assert.equal(await js('document.querySelectorAll("#threads .draft").length'),1);
+  assert.equal(await js('document.querySelector("#support-limit .tool-growth").textContent'),'+2');
+  await js('document.querySelector("#play").click()');await c.until('!document.querySelector("#play").hidden');
+  assert.equal(await js('document.querySelectorAll("#threads .locked").length'),1);
+  assert.equal(await js('document.querySelector("#link-limit .tool-growth").hidden'),false);
+  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'2');
+  await layout(320,568);await layout(390,844);
+  await js('document.querySelector("#play").click()');await ending();
+  assert.equal(await js('document.querySelector("#ending-title").textContent'),'It worked');
+  console.log('PASS: generation lesson, draft/committed distinction, ghost income and empty selections after spending.');
+  await load({version:8,seed:'lesson:6',lesson:6,count:5,beats:3});
+  await js('document.querySelector("#play").click()');
+  for(let turn=0;turn<3;turn++){
+    await c.until('!document.querySelector("#play").hidden');
+    const plan=await js(`SunThreads.witness(SunThreads.config('lesson:6',6),${turn})`);
+    await configurePlan(plan);await js('document.querySelector("#play").click()');
+  }
+  await ending();assert.equal(await js('document.querySelector("#ending-title").textContent'),'It worked');
+  assert.deepEqual(c.errors,[]);
+  console.log('PASS: final sixth lesson, persistent paid edits and resource-funded progression.');
+ } finally {if(c?.errors.length)console.error('Browser exceptions:',JSON.stringify(c.errors));c?.ws.close();try{process.kill(-chrome.pid,'SIGTERM');}catch{}server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -7,17 +7,17 @@
 <title>Чёрное солнце · Black Sun</title>
 <link rel="icon" href="logo/favicon.svg">
 <link rel="stylesheet" href="css/black-sun.css?v=12">
-<link rel="stylesheet" href="css/black-sun-world.css?v=7">
-<script defer src="js/black-sun-threads.js?v=8"></script>
-<script defer src="js/black-sun-challenge.js?v=2"></script>
-<script defer src="js/black-sun-profile.js?v=3"></script>
+<link rel="stylesheet" href="css/black-sun-world.css?v=9">
+<script defer src="js/black-sun-threads.js?v=9"></script>
+<script defer src="js/black-sun-challenge.js?v=3"></script>
+<script defer src="js/black-sun-profile.js?v=4"></script>
 <script defer src="js/black-sun-audio.js?v=1"></script>
-<script defer src="js/black-sun-world.js?v=3"></script>
-<script defer src="js/black-sun.js?v=19"></script>
+<script defer src="js/black-sun-world.js?v=4"></script>
+<script defer src="js/black-sun.js?v=21"></script>
 </head>
 <body>
 <audio id="game-music" src="audio/lunar.mp3" loop preload="none" aria-hidden="true"></audio>
-<header><a id="back" class="nav-button" href="index.html">← К трактату</a><button id="profile-open" type="button"><img id="profile-emblem" src="rank/Emoticon_Ranked_Uncalibrated.webp" width="32" height="32" alt="Эмблема ранга"><span id="profile-name">Назвать Дживу</span><span class="profile-meta"><small id="profile-rank">Искра I</small><small id="daily-run" hidden></small></span><span id="profile-xp" aria-hidden="true"><i></i></span></button><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Меню</button></header>
+<header><a id="back" class="nav-button" href="index.html">← К трактату</a><button id="profile-open" type="button"><img id="profile-emblem" src="rank/Emoticon_Ranked_Uncalibrated.webp" width="32" height="32" alt="Эмблема ранга"><span id="profile-name">Назвать Дживу</span><span class="profile-meta"><small id="profile-rank">Искра I</small></span><span id="profile-xp" aria-hidden="true"><i></i></span></button><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Меню</button></header>
 <main>
   <div class="lesson-heading"><span id="round-name"></span><span id="challenge-summary"></span><button id="hint" type="button" hidden>Подсказать шаг</button></div>
   <h1 id="goal">Помоги Дживе сохранить своё движение.</h1>
@@ -40,8 +40,8 @@
   </section></div>
   <div id="stage-footer">
     <div id="limits">
-      <div id="link-limit" role="group"><span class="tool-label"></span><strong class="tool-available"></strong><span class="pips" aria-hidden="true"></span></div>
-      <div id="support-limit" role="group"><span class="tool-label"></span><strong class="tool-available"></strong><span class="pips" aria-hidden="true"></span></div>
+      <div id="link-limit" role="group"><span class="tool-label"></span><strong class="tool-available"></strong><span class="tool-growth" hidden></span><span class="tool-detail"></span></div>
+      <div id="support-limit" role="group"><span class="tool-label"></span><strong class="tool-available"></strong><span class="tool-growth" hidden></span><span class="tool-detail"></span></div>
     </div>
     <div id="cue" role="status"><strong id="cue-title"></strong><span id="feedback"></span></div>
   </div>
@@ -60,8 +60,9 @@
 <details><summary id="ranks-label">Все 64 ранга</summary><ol id="rank-list"></ol></details><p id="profile-storage" class="quiet"></p>
 </dialog>
 <dialog id="menu"><div class="menu-head"><h2 id="menu-title">Круг</h2><button id="menu-close" type="button" aria-label="Закрыть">×</button></div><nav><button id="daily" type="button">Круг дня</button><button id="training" type="button">Обучение с начала</button><button id="new" type="button">Другой круг</button></nav>
+<p id="daily-series" class="quiet" hidden></p>
 <details><summary id="settings-title">Настройки</summary><label><input id="rhythm-option" type="checkbox"><span id="rhythm-label">Дополнительно: попадать в ритм</span></label><label><input id="untimed" type="checkbox"><span id="untimed-label">Без таймера решений</span></label><label><input id="sound" type="checkbox"><span id="sound-label">Звук</span></label><label><input id="haptics" type="checkbox"><span id="haptics-label">Вибрация</span></label><button id="language" type="button">English</button></details>
-<details><summary id="help-title">Как играть</summary><p id="help"></p><p id="keyboard-help"></p></details>
+<details><summary id="help-title">Как играть</summary><p id="help"></p><p id="resource-budget" class="quiet"></p><p id="keyboard-help"></p></details>
 <details><summary id="code-title">Код круга и песочница</summary><label><span id="count-label">Джив</span><input id="count" type="range" min="4" max="10" value="8"></label><button id="custom" type="button">Собрать круг</button><textarea id="code" rows="3" aria-label="Код круга" spellcheck="false"></textarea><button id="share" type="button">Скопировать код</button><button id="load" type="button">Открыть код</button><p id="code-status" role="status"></p></details>
 <details><summary id="collection-title">Предания</summary><div id="collection"></div></details>
 <details id="replay-menu" hidden><summary id="replay-title">Повтор круга</summary><label><input id="ghost" type="checkbox"><span id="ghost-label">Без твоего шага</span></label><input id="rewind" type="range" min="0" max="6" value="6" aria-label="Перемотка"></details>

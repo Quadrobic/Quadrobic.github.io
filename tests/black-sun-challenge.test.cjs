@@ -21,12 +21,12 @@ test('all levels generate deterministic, payable circles close to their target d
 });
 test('equal ratings vary scenario parameters rather than repeating a single template',()=>{
  const configs=Array.from({length:40},(_,i)=>C.generate('variety:'+i,18));
- for(const key of ['range','seconds','links','supports','goal'])assert.ok(new Set(configs.map(c=>c.challenge[key])).size>1,key);
+ for(const key of ['range','seconds','links','supports','goal','renewal'])assert.ok(new Set(configs.map(c=>c.challenge[key])).size>1,key);
  assert.ok(new Set(configs.map(c=>c.count)).size>1);assert.ok(new Set(configs.map(c=>c.beats)).size>1);
 });
 test('the declared score responds monotonically to every difficulty axis',()=>{
  const a=C.generate('score',1),score=C.score(a);
- for(const change of [c=>c.count++,c=>c.beats++,c=>c.challenge.range++,c=>c.challenge.seconds--,c=>c.challenge.links--,c=>c.challenge.supports--,c=>c.challenge.goal++]){
+ for(const change of [c=>c.count++,c=>c.beats++,c=>c.challenge.range++,c=>c.challenge.seconds--,c=>c.challenge.links--,c=>c.challenge.supports--,c=>c.challenge.goal++,c=>c.challenge.renewal--]){
   const b=M.clone(a);change(b);if(b.count!==a.count)b.challenge.goal=Math.ceil(b.count*.75);
   assert.ok(C.score(b)>score);
  }
@@ -69,4 +69,12 @@ test('skill emblems are available for every tier without changing the XP ladder'
  }
  assert.equal(seen.size,10);assert.match(C.emblem({level:32,mastered:31}),/Top1\.webp$/);
  assert.equal(P.rank(0,'ru').title,'Искра I');
+});
+
+test('baseline income funds about two thirds of a legal plan; lower renewal does not raise initial stock',()=>{
+ const c=C.generate('economy-audit',1),r=C.audit(c,true);assert.ok(r.ratio>=.6&&r.ratio<=.7);
+ const low=M.clone(c);low.challenge.renewal=45;
+ assert.equal(M.economy(low).threads,M.economy(c).threads);assert.equal(M.economy(low).supports,M.economy(c).supports);
+ assert.ok(M.economy(low).supportQuota<=M.economy(c).supportQuota);
+ assert.equal(C.audit(low),false,'inadequate income must reject this configuration');
 });

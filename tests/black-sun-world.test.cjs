@@ -26,7 +26,7 @@ test('curved strands retain exact endpoints and bounded sag for geometric touch 
 });
 
 test('a full adaptive four-pulse circle qualifies, while legacy short practice does not',()=>{
- const s=circle();s.cfg.version=7;s.cfg.beats=4;s.beat=4;s.record=Array.from({length:4},()=>({paid:1,groups:[{ids:[0,1],safe:true}]}));
+ const s=circle();s.cfg.version=8;s.cfg.challenge={};s.cfg.beats=4;s.beat=4;s.record=Array.from({length:4},()=>({paid:1,groups:[{ids:[0,1],safe:true}]}));
  assert.deepEqual(awards(s),['whole','goal','threads']);
- s.cfg.version=6;assert.deepEqual(awards(s),[]);
+ delete s.cfg.challenge;assert.deepEqual(awards(s),[]);
 });

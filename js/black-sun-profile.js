@@ -27,7 +27,7 @@
   }
   function normalize(value) {
     if (!value || value.v !== 1 || !/^[a-f0-9]{16}$/.test(value.id)) return null;
-    return {v:1,id:value.id,name:cleanName(value.name),xp:integer(value.xp,MAX_XP),rounds:integer(value.rounds,10000000),wins:integer(value.wins,10000000),daily:validDay(value.daily),streak:validDay(value.daily)?(integer(value.streak,100000)||1):0,skill:skill(value.skill||{}),lessons:integer(value.lessons,31),receipts:Array.isArray(value.receipts)?value.receipts.filter(s=>typeof s==='string'&&/^[a-f0-9]{16}$/.test(s)).slice(-16):[]};
+    return {v:1,id:value.id,name:cleanName(value.name),xp:integer(value.xp,MAX_XP),rounds:integer(value.rounds,10000000),wins:integer(value.wins,10000000),daily:validDay(value.daily),streak:validDay(value.daily)?(integer(value.streak,100000)||1):0,skill:skill(value.skill||{}),lessons:integer(value.lessons,63),receipts:Array.isArray(value.receipts)?value.receipts.filter(s=>typeof s==='string'&&/^[a-f0-9]{16}$/.test(s)).slice(-16):[]};
   }
   function threshold(rank) {
     let xp=0;
@@ -50,7 +50,7 @@
     let xp=0,reason='round';
     if(p.receipts.includes(result.id))return {profile:p,xp:0,reason:'duplicate',rankUp:false};
     out.receipts.push(result.id);out.receipts=out.receipts.slice(-16);
-    if(Number.isInteger(result.lesson)&&result.lesson>=1&&result.lesson<=5){
+    if(Number.isInteger(result.lesson)&&result.lesson>=1&&result.lesson<=6){
       const bit=1<<(result.lesson-1);
       if(result.success&&!(p.lessons&bit)){out.lessons|=bit;xp=1;reason='lesson';}
       else reason='practice';

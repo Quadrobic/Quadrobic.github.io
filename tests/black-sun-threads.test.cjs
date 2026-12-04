@@ -1,202 +1,158 @@
 'use strict';
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const M = require('../js/black-sun-threads.js');
-function setLinks(s, links) { const n=M.clone(s); n.links=links; return n; }
-
-test('same seed and inputs reproduce the exact integer forecast, without mutation',()=>{
- const a=M.create(M.config('same')), original=M.clone(a), b=M.create(M.config('same'));
- assert.deepEqual(a,b);assert.deepEqual(M.pulse(a,{0:2}),M.pulse(b,{0:2}));assert.deepEqual(a,original);
-});
-test('the five-bead example is solved by 5 ≥ 5 and 3 ≥ 3',()=>{
- let s=M.create(M.config('sums',3));s=setLinks(s,[[0,1],[0,2],[3,4]]);
- assert.deepEqual(M.preview(s).map(g=>[g.strength,g.demand,g.safe]),[[5,5,true],[3,3,true]]);
- s=M.pulse(s);assert.ok(s.nodes.every(n=>n.falls===0));assert.equal(s.edge,4);
-});
-test('a deficient component falls as a whole, including its strong member',()=>{
- const s=M.create(M.config('fall',4));assert.equal(M.preview(s)[0].safe,false);
- const p=M.pulse(s);assert.ok(p.nodes[0].merged&&p.nodes[1].merged);assert.equal(p.nodes[2].merged,false);
-});
-test('one cut saves the strong bead from the deficient component',()=>{
- const s=M.create(M.config('cut',4)), c=M.toggle(s,0,1);
- assert.equal(c.event,'cut');assert.equal(M.taught(M.pulse(c.state)),true);assert.equal(c.state.edge,s.edge);
-});
-test('threads cost real edge on every hit, not just at creation',()=>{
- let s=setLinks(M.create(M.config('cost',3)),[[0,1],[0,2],[3,4]]);
- s=M.pulse(s);assert.equal(s.edge,4);s=M.pulse(s);assert.equal(s.edge,1);
- assert.throws(()=>M.pulse(s),/edge/);
-});
-test('no unlimited star or redundant cycles can bypass the link budget',()=>{
- let s=M.create(M.config('cap'));for(const [a,b]of[[0,1],[1,2],[2,3]])s=M.toggle(s,a,b).state;
- assert.equal(M.toggle(s,3,4).event,'cost');
- s.links=[[0,1],[1,2]];assert.equal(M.toggle(s,0,2).event,'cycle');
- s.edge=1;s.links=[[0,1]];assert.equal(M.toggle(s,2,3).event,'cost');
-});
-test('one-tap timing has a bounded window and a forgiving first lesson',()=>{
- assert.equal(M.tapGrade(.1),2);assert.equal(M.tapGrade(.25),1);assert.equal(M.tapGrade(.5),0);
- assert.equal(M.tapGrade(.5,true),1);assert.equal(M.tapGrade(.2,true),2);assert.equal(M.tapGrade(.6,true),0);
- assert.equal(M.tapGrade(Infinity),0);assert.equal(M.tapGrade(NaN),0);
-});
-test('bonuses affect only this hit; two supported beads refund at most one edge',()=>{
- let s=M.create(M.config('timing',1));s=M.pulse(s,{1:1});assert.equal(s.nodes[1].merged,false);assert.equal(s.nodes[1].strength,1);
- s=M.pulse(s,{});assert.equal(s.nodes[1].merged,true);
- const a=M.create(M.config('bonus'));assert.equal(M.pulse(a,{0:2,1:2}).edge,a.edge+1);
- assert.deepEqual(M.bonuses(a,{0:99,1:-1,2:1.5}),{});assert.equal(Object.keys(M.bonuses(a,{0:2,1:2,2:2})).length,2);
-});
-test('pressure changes are known before the pulse and are independent of frame time',()=>{
- const s=M.create(M.config('future'));const before=M.loads(s,1);s.beat++;assert.deepEqual(M.loads(s),before);
- assert.ok(M.intervals(s.cfg).some((v,i,a)=>i&&v<a[i-1]/2));
-});
-test('no fixed single thread and fixed support target solve sampled eight-bead circles',()=>{
- for(let seed=0;seed<24;seed++)for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)for(let h=0;h<8;h++){
-  let s=M.toggle(M.create(M.config('balance:'+seed)),a,b).state;
-  for(let i=0;i<s.cfg.beats;i++)s=M.pulse(s,s.nodes[h].merged?{}:{[h]:2});
-  assert.equal(M.won(s),false,'static win: '+[seed,a,b,h]);
- }
-});
-test('every sampled circle has an adaptive two-link, single-support solution for its target',()=>{
- for(let seed=0;seed<120;seed++){
-  let s=M.create(M.config('balance:'+seed));
-  const low=s.nodes.filter(n=>n.strength===1).map(n=>n.id), exclude=new Set(low.slice(-2));
-  for(let i=0;i<s.cfg.beats;i++){
-   const pull=M.loads(s), donors=s.nodes.filter(n=>!exclude.has(n.id)&&pull[n.id]<n.strength), deficits=s.nodes.filter(n=>!exclude.has(n.id)&&pull[n.id]>n.strength);
-   s.links=[];
-   const boosted=deficits.length>2?deficits.pop():s.nodes.find(n=>!exclude.has(n.id));
-   deficits.forEach((n,j)=>{s=M.toggle(s,n.id,donors[j].id).state;});
-   s=M.pulse(s,{[boosted.id]:1});
-  }
-  assert.ok(M.won(s),'no witnessed solution for seed '+seed);
- }
-});
-test('a lucky lone survivor does not satisfy the visible circle target',()=>{
- const s=M.create(M.config('target'));s.nodes.forEach((n,i)=>n.merged=i!==0);
- assert.equal(M.outcome(s),'one');assert.equal(M.won(s),false);assert.equal(M.goal(s.cfg),6);
-});
-test('lessons require their actual gesture and retain the exact arithmetic example',()=>{
- let s=M.create(M.config('learn',2));s=M.pulse(M.pulse(s,{1:2}),{1:2});assert.equal(M.taught(s),false);
- let linked=M.toggle(M.create(M.config('learn',2)),0,1).state;linked=M.pulse(M.pulse(linked));assert.equal(M.taught(linked),true);
- assert.equal(M.taught(M.pulse(M.create(M.config('learn',4)))),false);
-});
-test('versioned codes preserve rules, reject old ambiguous codes and malformed lessons',()=>{
- const c=M.config('shared ☀');assert.deepEqual(M.decode(M.encode(c)),c);
- assert.throws(()=>M.validate({...c,version:2}));assert.throws(()=>M.validate({...c,version:3}));assert.throws(()=>M.validate({...c,version:4}));assert.throws(()=>M.validate({...c,version:5}));assert.throws(()=>M.validate({...M.config('x',3),count:2}));assert.throws(()=>M.decode('x'.repeat(3001)));assert.throws(()=>M.decode('broken'));
-});
-
-test('later nine- and ten-bead circles retain a witnessed single-support solution',()=>{
- for(const count of [9,10])for(let seed=0;seed<24;seed++){
-  let s=M.create(M.config('larger:'+seed,0,count));
-  const low=s.nodes.filter(n=>n.strength===1).map(n=>n.id), exclude=new Set(low.slice(-2));
-  for(let beat=0;beat<s.cfg.beats;beat++){
-   const pull=M.loads(s), donors=s.nodes.filter(n=>!exclude.has(n.id)&&pull[n.id]<n.strength), deficits=s.nodes.filter(n=>!exclude.has(n.id)&&pull[n.id]>n.strength);
-   s.links=[];const supported=deficits.length>2?deficits.pop():s.nodes.find(n=>!exclude.has(n.id));
-   deficits.forEach((n,j)=>{s=M.toggle(s,n.id,donors[j].id).state;});s=M.pulse(s,{[supported.id]:1});
-  }
-  assert.ok(M.won(s),[count,seed].join(':'));
- }
-});
-
-test('a math lesson cannot pass just because its first failed group has not merged yet',()=>{
- const bad=M.pulse(M.create(M.config('math',3)));
- assert.equal(M.won(bad),true);assert.equal(M.taught(bad),false);
-});
-test('teaching hints solve the math examples without rhythm and do not mutate the board',()=>{
- for(const lesson of [2,3,4]){
-  const s=M.create(M.config('teach:'+lesson,lesson)),before=M.clone(s),plan=M.teachingPlan(s);
-  assert.ok(plan);assert.equal(plan.support,null);assert.deepEqual(s,before);
-  const solved=M.clone(s);solved.links=plan.links;solved.linked=plan.links.length>0;solved.cut=lesson===4;
-  assert.equal(M.taught(M.pulse(solved,{})),true);
- }
-});
-test('the fifth lesson is solvable one hit at a time with one supported Jiva',()=>{
- let s=M.create(M.config('lesson:5',5));
- for(let i=0;i<s.cfg.beats;i++){
-  const plan=M.teachingPlan(s);assert.ok(plan);
-  s.links=plan.links;s=M.pulse(s,plan.support===null?{}:{[plan.support]:1});
-  assert.ok(s.nodes.every(n=>!n.merged));
- }
- assert.equal(M.taught(s),true);assert.equal(M.teachingPlan(M.create(M.config('normal'))),null);
-});
-
-test('decision deadlines are explicit and leave the first four lessons untimed',()=>{
- assert.equal(M.decisionSeconds(M.config('daily')),24);
- assert.equal(M.decisionSeconds(M.config('lesson',5)),40);
- for(let lesson=1;lesson<=4;lesson++)assert.equal(M.decisionSeconds(M.config('lesson',lesson)),0);
-});
-test('visible capacities include reserve, living participants and the support limit',()=>{
- const s=M.create(M.config('limits'));assert.equal(M.linkLimit(s),3);assert.equal(M.supportLimit(s),2);
- s.edge=1;assert.equal(M.linkLimit(s),1);
- s.nodes.slice(1).forEach(n=>n.merged=true);assert.equal(M.linkLimit(s),0);assert.equal(M.supportLimit(s),1);
-});
-test('a deadline applies the same affordable plan without a reaction bonus',()=>{
- const s=M.create(M.config('clock'));assert.deepEqual(M.expire(s,{0:1}).nodes,M.pulse(s,{0:1}).nodes);
- assert.equal(M.expire(s,{0:1}).record.at(-1).broken,0);
-});
-test('an unaffordable network breaks as a whole at the deadline, without borrowing edge',()=>{
- let s=M.create(M.config('funds'));s.links=[[0,1],[2,3]];s.edge=1;
- const original=M.clone(s),after=M.expire(s,{}),unlinked=M.clone(s);unlinked.links=[];
- assert.deepEqual(after.nodes,M.pulse(unlinked,{}).nodes);assert.equal(after.record.at(-1).broken,2);
- assert.equal(after.edge,1);assert.deepEqual(s,original);
-});
-
-test('the first lesson is a real choice: only the weaker Jiva needs the single support',()=>{
- const s=M.create(M.config('lesson:1',1));assert.equal(s.nodes.length,2);assert.equal(M.supportLimit(s),1);assert.equal(M.linkLimit(s),0);
- assert.equal(M.taught(M.pulse(s,{})),false);assert.equal(M.taught(M.pulse(s,{0:1})),false);
- assert.equal(M.taught(M.pulse(s,{1:1})),true);assert.equal(M.toggle(s,0,1).event,'cost');
- const hint=M.teachingPlan(s);assert.deepEqual(hint.links,[]);assert.equal(hint.support,1);
-});
-
-function returnFixture() {
- let s=M.create(M.config('return:297'));
- s=M.pulse(M.pulse(s));
- assert.equal(M.survivors(s),5);
- return M.requestReturn(s,0);
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const M=require('../js/black-sun-threads.js');
+function link(s,a,b){const move=M.toggle(s,a,b);assert.equal(move.event,'linked');return move.state;}
+function network(s,links){
+ for(const[a,b]of [...s.links])if(!links.some(([x,y])=>a===x&&b===y))s=M.toggle(s,a,b).state;
+ for(const[a,b]of links)if(!M.connected(s,a,b))s=link(s,a,b);
+ return s;
 }
-function donate(s) {
- const pull=M.loads(s),donors=s.nodes.filter(n=>!n.merged&&n.strength>pull[n.id]);
- assert.equal(donors.length,2);
- const plan=M.clone(s);plan.links=[[donors[0].id,donors[1].id]];
- return M.pulse(plan,Object.fromEntries(donors.map(n=>[n.id,1])));
+function follow(s){const plan=M.witness(s.cfg,s.beat);return M.pulse(network(s,plan.links),{[plan.support]:1});}
+function nursery(){return link(M.create(M.config('generation',5)),0,1);}
+function rescue(){
+ let s=M.create(M.config('return-new:0')),q=M.structure(s.cfg),w=M.witness(s.cfg);
+ s=network(s,w.links);s=M.pulse(M.pulse(s));assert.equal(M.survivors(s),5);
+ s=link(s,q.donor,M.witness(s.cfg,2).support);
+ return M.requestReturn(s,w.support);
 }
-test('a real failed opening can regain the target with two costly consecutive donations',()=>{
- const original=returnFixture(),saved=M.clone(original);
- let s=donate(original);
- assert.equal(s.returning.progress,1);assert.equal(s.nodes[0].merged,true);
- s=donate(s);
- assert.equal(M.survivors(s),6);assert.equal(M.won(s),true);
- assert.equal(s.nodes[0].merged,false);assert.equal(s.nodes[0].falls,1);
- assert.equal(s.record.at(-1).rescued,0);assert.equal(s.returned,1);
- assert.equal(s.returning,null);assert.deepEqual(original,saved);
- assert.ok(M.rescueCost(s,3)>M.rescueCost(original,3));
- s.nodes[0].strength=0;s=M.pulse(s);
- assert.equal(s.nodes[0].merged,true,'returned Jiva is not immune to another fall');
+test('deterministic configurations and pure transitions preserve the source history',()=>{
+ const a=M.create(M.config('same')),b=M.create(M.config('same')),saved=M.clone(a);
+ assert.deepEqual(a,b);assert.deepEqual(follow(a),follow(b));assert.deepEqual(a,saved);
 });
-test('failed donation resets progress; support alone or a disconnected surplus cannot revive',()=>{
- let s=donate(returnFixture());
- s=M.pulse(s);assert.equal(s.returning.progress,0);assert.equal(s.nodes[0].merged,true);
- const base=returnFixture(),pull=M.loads(base),donors=base.nodes.filter(n=>!n.merged&&n.strength>pull[n.id]);
- const boost=Object.fromEntries(donors.map(n=>[n.id,1]));
- assert.equal(M.pulse(base,boost).returning.progress,0);
- const plan=M.clone(base);plan.links=[[donors[0].id,donors[1].id]];
- assert.equal(M.pulse(plan,{[donors[0].id]:1}).returning.progress,0);
- assert.equal(M.requestReturn(base,null).returning,null);
- assert.equal(M.requestReturn(donate(base),0).returning.progress,1,'reselecting preserves the current attempt');
+test('the five-Jiva sums still hold, while a deficient component falls together',()=>{
+ let s=M.create(M.config('sums',3));s=network(s,[[0,1],[0,2],[3,4]]);
+ assert.ok(M.preview(s).every(g=>g.safe));assert.equal(M.taught(M.pulse(s)),true);
+ const bad=M.pulse(M.create(M.config('break',4)));
+ assert.ok(bad.nodes[0].merged&&bad.nodes[1].merged);assert.equal(bad.nodes[2].merged,false);
 });
-test('returns need a lost target, external donors, time and normal play',()=>{
- const base=returnFixture();
- for(const id of [-1,99,1])assert.deepEqual(M.requestReturn({...base,returning:null},id).returning,null);
- const late=M.clone(base);late.beat=late.cfg.beats-1;late.returning=null;
- assert.equal(M.requestReturn(late,0).returning,null);
- const alone=M.clone(base);alone.returning=null;alone.nodes.slice(2).forEach(n=>n.merged=true);
- assert.equal(M.requestReturn(alone,0).returning,null);
- const lesson=M.create(M.config('lesson:4',4));lesson.nodes[0].merged=true;
- assert.equal(M.requestReturn(lesson,0).returning,undefined);
+test('lesson four burns the old link and explicitly permits one loss instead of two',()=>{
+ const s=M.create(M.config('break',4)),stock=s.resources.threads;
+ const cut=M.toggle(s,0,1);assert.equal(cut.event,'cutLocked');assert.equal(cut.state.resources.threads,stock);
+ const next=M.pulse(cut.state);assert.equal(M.goal(s.cfg),2);assert.equal(M.survivors(next),2);assert.equal(M.taught(next),true);
 });
-
-test('only a provably exhausted return window ends a lost circle early',()=>{
- const s=returnFixture();assert.equal(M.canStillReachGoal(s),true);
- const late=M.clone(s);late.beat=5;assert.equal(M.canStillReachGoal(late),false);
+test('new threads reserve stock; mobile mis-taps can undo drafts without loss',()=>{
+ const s=M.create(M.config('draft')),stock=s.resources.threads,a=link(s,0,1);
+ assert.equal(a.resources.threads,stock-1);assert.equal(M.isLocked(a,0,1),false);
+ const undone=M.toggle(a,0,1);assert.equal(undone.event,'cut');assert.equal(undone.state.resources.threads,stock);
+ assert.deepEqual(undone.state.links,[]);
+});
+test('solid links persist without upkeep, burn when cut, and cannot be farmed by rebuilding',()=>{
+ const s=nursery(),a=M.pulse(s),stock=a.resources.threads;
+ assert.equal(M.isLocked(a,0,1),true);assert.equal(a.resources.supports,2);
+ const cut=M.toggle(a,0,1);assert.equal(cut.event,'cutLocked');assert.equal(cut.state.resources.threads,stock);
+ const rebuilt=link(cut.state,0,1),next=M.pulse(rebuilt);
+ assert.equal(next.record.at(-1).income.threads,0,'a new link does not inherit the burned link’s temper');
+ assert.equal(M.pulse(a).record.at(-1).income.threads,1,'the unbroken link does temper');
+});
+test('support is charged only at the pulse, including a missed optional rhythm attempt',()=>{
+ const s=M.create(M.config('support',1)),saved=M.clone(s);
+ M.preview(s,{1:1});M.preview(s,{});assert.deepEqual(s,saved);
+ const missed=M.pulse(s,{1:0});assert.equal(missed.record[0].usedSupports,1);assert.equal(missed.nodes[1].merged,true);
+ assert.equal(missed.resources.supports,s.resources.supports-1+missed.record[0].income.supports);
+ const savedJiva=M.pulse(s,{1:1});assert.equal(savedJiva.nodes[1].merged,false);assert.equal(savedJiva.nodes[1].strength,1);
+ assert.equal('edge' in savedJiva,false);
+});
+test('support bonuses cannot produce income, and exact natural balance yields nothing',()=>{
+ const s=M.create(M.config('no-inflation',3));
+ for(const n of s.nodes)n.strength=M.loads(s)[n.id];
+ const boosted=M.pulse(s,{0:2,1:2});assert.equal(boosted.record[0].income.supports,0);
+ assert.equal(boosted.resources.supports,0);
+ const balanced=network(M.create(M.config('balanced',3)),[[0,1],[0,2],[3,4]]);
+ assert.equal(M.pulse(balanced).record[0].income.supports,0);
+});
+test('unused natural surplus produces support; a stable linked surplus tempers after two pulses',()=>{
+ const a=M.pulse(nursery());assert.equal(a.record[0].income.supports,2);assert.equal(a.record[0].income.threads,0);
+ const b=M.pulse(a);assert.equal(b.record[1].income.supports,0);assert.equal(b.record[1].income.threads,1);
+ assert.equal(M.taught(b),true);
+ const lone=M.pulse(M.pulse(M.create(M.config('solo',5))));assert.equal(M.taught(lone),false,'the lesson requires a tempered link');
+});
+test('a single unit cannot mint both resource types on the same pulse',()=>{
+ const s=nursery();s.nodes[1].strength--;
+ const next=M.pulse(M.pulse(s));assert.equal(next.record[1].income.threads,1);assert.equal(next.record[1].income.supports,0);
+});
+test('income is globally capped per pulse, bounded by storage and by lifetime quota',()=>{
+ let s=nursery();
+ for(let i=0;i<30;i++){
+  s=M.pulse(s);const r=s.resources,b=M.economy(s.cfg),income=s.record.at(-1).income;
+  assert.ok(income.threads<=1&&income.supports<=2);
+  assert.ok(r.threads+s.links.length<=b.threadCap&&r.supports<=b.supportCap);
+  assert.ok(r.earnedThreads<=b.threadQuota&&r.earnedSupports<=b.supportQuota);
+ }
+ assert.equal(s.resources.earnedThreads,1);assert.equal(s.resources.earnedSupports,2);
+});
+test('merging, exact balance or a changed network interrupts tempering',()=>{
+ const a=M.pulse(nursery());a.nodes[0].strength-=2;
+ const balanced=M.pulse(a);assert.equal(balanced.record.at(-1).income.threads,0);
+ const changed=link(M.pulse(nursery()),1,2);assert.equal(M.pulse(changed).record.at(-1).income.threads,0);
+});
+test('no redundant cycles, slot bypasses, empty-stock placements or injected bonuses',()=>{
+ let s=link(link(M.create(M.config('limits')),0,1),1,2);
+ assert.equal(M.toggle(s,0,2).event,'cycle');s=link(s,2,3);
+ assert.equal(M.toggle(s,4,5).event,'cost');
+ s.resources.threads=0;assert.equal(M.toggle(s,4,5).event,'cost');
+ assert.deepEqual(M.bonuses(s,{0:99,1:-1,2:1.5,99:2}),{});
+ s.resources.supports=1;assert.equal(Object.keys(M.bonuses(s,{0:2,1:2})).length,1);
+ s.resources.supports=0;assert.deepEqual(M.bonuses(s,{0:2}),{});
+});
+test('deadline and manual resolution agree and neither chooses new links for the player',()=>{
+ const s=network(M.create(M.config('deadline')),M.witness(M.config('deadline')).links);
+ assert.deepEqual(M.expire(s,{0:1}),M.pulse(s,{0:1}));
+});
+test('one tap has bounded grading; the first five lessons have no decision deadline',()=>{
+ assert.equal(M.tapGrade(0),2);assert.equal(M.tapGrade(.2),1);assert.equal(M.tapGrade(1),0);
+ for(let n=1;n<=5;n++)assert.equal(M.decisionSeconds(M.config('lesson',n)),0);
+ assert.equal(M.decisionSeconds(M.config('lesson',6)),40);assert.equal(M.decisionSeconds(M.config('normal')),24);
+});
+test('all six teaching examples have legal solutions with the current stocks',()=>{
+ for(let lesson=1;lesson<=6;lesson++){
+  let s=M.create(M.config('lesson:'+lesson,lesson));
+  for(let t=0;t<s.cfg.beats;t++){
+   const plan=M.teachingPlan(s);assert.ok(plan,'missing hint '+lesson);
+   s=network(s,plan.links);s=M.pulse(s,plan.support===null?{}:{[plan.support]:1});
+  }
+  assert.equal(M.taught(s),true,'unsolved lesson '+lesson);
+ }
+});
+test('legacy shared circles normalize to one current ruleset, and codes reject malformed parameters',()=>{
+ const c=M.config('code');assert.deepEqual(M.decode(M.encode(c)),c);
+ assert.equal(M.validate({...c,version:6}).version,8);
+ for(const patch of [{version:5},{count:0},{beats:99},{lesson:7},{seed:'x'.repeat(101)}])assert.throws(()=>M.validate({...c,...patch}));
+ assert.throws(()=>M.decode('not a circle'));
+});
+test('baseline circles retain a legal persistent strategy but blanket resets exhaust stock',()=>{
+ for(let seed=0;seed<128;seed++){
+  let s=M.create(M.config('balance:'+seed));for(let beat=0;beat<6;beat++)s=follow(s);
+  assert.equal(M.won(s),true,'seed '+seed);assert.equal(M.survivors(s),6);
+ }
+ let s=M.create(M.config('reset'));s=follow(s);s=network(s,[]);s=follow(s);for(const[a,b]of [...s.links])s=M.toggle(s,a,b).state;
+ assert.equal(s.resources.threads,0);const alive=s.nodes.filter(n=>!n.merged);assert.equal(M.toggle(s,alive[0].id,alive[1].id).event,'cost');
+});
+test('returns consume real support stock and donate surplus instead of generating more resources',()=>{
+ const s=rescue(),before=M.clone(s),q=M.structure(s.cfg),boost=Object.fromEntries(q.producers.map(id=>[id,1]));
+ let a=M.pulse(s,boost);assert.equal(a.returning.progress,1);assert.equal(a.resources.supports,2);
+ assert.equal(a.record.at(-1).income.supports,0);
+ a=M.pulse(a,boost);assert.equal(a.nodes[4].merged,false);assert.equal(a.nodes[4].falls,1);
+ assert.equal(M.survivors(a),6);assert.equal(a.resources.supports,0);assert.deepEqual(s,before);
+ const poor=M.clone(s);poor.resources.supports=0;
+ assert.equal(M.pulse(poor,boost).returning.progress,0,'an empty stock cannot make rescue free');
+});
+test('a failed donation resets progress and a provably exhausted return window ends the circle',()=>{
+ let s=rescue(),q=M.structure(s.cfg),boost=Object.fromEntries(q.producers.map(id=>[id,1]));
+ s=M.pulse(M.pulse(s,boost));assert.equal(s.returning.progress,0);
+ const late=rescue();late.beat=5;assert.equal(M.canStillReachGoal(late),false);
  late.returning.progress=1;assert.equal(M.canStillReachGoal(late),true);
- late.nodes[1].merged=true;assert.equal(M.canStillReachGoal(late),false);
- const alone=M.clone(s);alone.nodes.forEach(n=>n.merged=n.id!==1);
- assert.equal(M.canStillReachGoal(alone),false);
+ assert.equal(M.requestReturn(late,null).returning,null);
+});
+
+test('a temporary draft cannot launder an old temper streak across a committed cut',()=>{
+ let s=M.pulse(nursery());s=link(s,1,2);s=M.toggle(s,0,1).state;s=M.toggle(s,1,2).state;s=link(s,0,1);
+ assert.equal(M.pulse(s).record.at(-1).income.threads,0);
+});
+
+test('small sandbox circles keep meaningful legal stock-funded solutions',()=>{
+ for(let count=4;count<=12;count++){
+  let s=M.create(M.config('sandbox',0,count));for(let turn=0;turn<s.cfg.beats;turn++)s=follow(s);
+  assert.equal(M.won(s),true,'sandbox population '+count);
+ }
 });

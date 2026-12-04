@@ -1,4 +1,4 @@
-# Black Sun: one game, decisions and consequences (legacy v6 and adaptive v7)
+# Black Sun: persistent networks and scarce resources (v8)
 
 A single offline RU/EN integer puzzle. No bundler, runtime library or generated
 game HTML. Maintain sources directly.
@@ -23,8 +23,9 @@ been removed. Do not add a second playable ruleset or preserve a parallel engine
 ## Vocabulary and scope
 
 A participant is a **Jiva**; its expression has **Shakti**. **Kashaya** names the
-constricting grip. A thread supplies mutual support. The global **edge** reserve
-pays for maintaining threads. Svabhava is not given a numerical measure. The
+constricting grip. A thread supplies mutual support. Thread stock pays for new
+connections; support stock pays for help on one pulse. There is no edge resource,
+upkeep or support refund. Svabhava is not given a numerical measure. The
 numbers are ordinal game contracts, not measurements of spiritual attainment or
 Agda theorems. Two linked groups add both Shakti and Kashaya; if Shakti plus direct
 support is insufficient, every member of the deficient group falls together.
@@ -37,62 +38,66 @@ of its deficient plan; it is not a new metaphysical rule.
 
 ## Decision-first interaction
 
-Normal circles start with no selected support: the player allocates both baseline
-slots during the first decision. Teaching examples retain their prepared choices.
-Rhythm is **off by default**. Selected support contributes +1 Shakti automatically
-and refunds 1 edge at resolution. Baseline circles have two support slots and
-three thread slots; adaptive limits are supplied by the current configuration.
-An extra selection is rejected with an explanation; it never silently deselects
-someone else. Thread capacity is further limited by living participants and
-available edge. Both capacities and current use appear on the
-board. Each thread costs 1 edge per contraction; reserve starts at 7 and caps at 9.
+Normal circles start without selected supports. Supports are reserved by selection,
+can be freely deselected before a pulse, and are consumed at resolution. Selections
+clear after every pulse. A missed optional rhythm attempt still spends its token.
 
-Normal circles and lesson 5 begin in a ready state: players can inspect the board
-before pressing Begin. That starts the configured decision window: **24 seconds**
-at baseline or **40 seconds** in lesson 5. First four lessons have no decision deadline. On expiry, the current
-threads and support are applied automatically. Apply plan resolves earlier without
-an accuracy test. Menu/Pause stops the clock and disables editing until resumed.
-A separate No decision timer setting permits unlimited planning.
+A new thread immediately reserves one token. It is dashed and may be undone for a
+full refund until its first pulse. Surviving links then become solid/committed.
+Cutting a committed link burns it without refund. Existing links have no ongoing
+upkeep, but occupy concurrent link slots. Losing an endpoint also destroys a link.
+Thread stock and concurrent slots are different limits; both appear on the board.
+No reset action refunds committed connections.
 
-If reserve is insufficient at expiry, the **whole unfunded network breaks** before
-the contraction. No edge is borrowed and the engine does not choose a favoured
-thread to save. The UI warns before expiry. Its center action becomes **Remove threads**: one
-press clears the unaffordable network and returns to planning, without consuming
-a contraction or waiting for the clock. The pure `expire` transition records
-how many threads broke; an affordable deadline equals the same manual `pulse`.
+Natural group surplus is `sum(strength - demand)`, excluding all support bonuses.
+A positive singleton or group can convert each unused surplus unit into one support,
+up to two supports globally per pulse. A linked component must survive two
+consecutive pulses with positive natural surplus and unchanged membership/edges
+before producing a thread (at most one globally per pulse). This resets its temper
+counter. Cutting/rebuilding an old edge cannot inherit its temper. One surplus
+unit used to mint a thread cannot also mint a support. Rescue donors generate no
+income on a donation pulse.
 
-Optional rhythm is enabled explicitly in settings. After planning, the selected
-Jivas receive support only from one timed tap: +2 within ±.14s, +1 within ±.32s,
-otherwise none. Lesson 1 is forgiving (±.28s / ±.55s). It cannot be repaired by tap
-spam. There is no hold or fixed small hit area. Connection lessons 2-4 always use
-plain arithmetic without this extra timing task. Sound and vibration remain opt-in.
+Storage caps and separate lifetime income quotas prevent inflation. Full thread
+storage counts both free tokens and active links. Repeated cancellation cannot
+reset quotas, and overflow produces nothing. Lower renewal never increases starting
+stocks to compensate: an unaffordable scenario must fail the generator audit.
+The baseline constructive plan spends six thread tokens and six supports; it earns
+two threads and six supports before the final decision, funding 8/12 (about 67%)
+of its cost. Initial stock is four threads and two supports, with three concurrent
+link slots and two support slots. This is a witnessed strategy, not a player solver
+or a promise that every network remains recoverable.
+
+Normal circles and lesson 6 begin in a ready state. Begin starts the decision
+window: 24 seconds at baseline or 40 in lesson 6. Lessons 1–5 have no decision
+deadline. Expiry applies the same pure transition as manual Pulse. Menu/Pause
+freezes time and editing; No decision timer permits unlimited planning.
+
+Optional rhythm uses one tap: +2 within ±.14s, +1 within ±.32s, otherwise zero.
+Lesson 1 is more forgiving (±.28s / ±.55s). Connection/generation lessons 2–5
+use direct arithmetic. Sound and vibration are optional, with Android defaults
+controlled by `SunAudio.defaults` and persisted explicit choices.
 
 The engine advances fixed 1/120-second ticks with a .1-second frame-gap cap. The
 clock does not spend decision time during per-hit effects or final animations.
 Hidden pages freeze; unfinished final animations continue on visibility return,
 without repeating rewards. Hints never reset an active decision deadline.
 
-The compact HUD above the ring shows the current outside count and how many
-Jivas can still be lost (or how far the target has been missed). The reserve has no separate visible parameter. It still limits affordable thread
-capacity to preserve the ordinary balance; players see remaining threads directly.
-A turn row states the current turn and how many follow it.
-Below the field, large thread/support counts show remaining available capacity,
-with pips and accessible labels for available, maximum and used slots. Feedback
-has reserved space so messages do not shift touch targets. Short landscape
-screens keep these tools beside the ring to preserve its size. Normal play hides
-the redundant round heading. Tutorial stages retain relevant indicators only.
-The profile bar mirrors rank experience; the treatise link shares button styling
-with the menu.
+The compact HUD shows current survivors, the permitted loss budget and turn
+position. Large stocks below the field show free thread tokens and supports not
+yet reserved for this pulse; small labels show concurrent use/limits. A ghost
+`+1`/`+2` previews actual income after the next pulse. Sparks identify the groups
+that will generate that income. The generation lesson shows first-pulse support
+income and second-pulse thread tempering. Thread accessible labels distinguish a
+refundable draft from a paid solid link. Feedback space stays reserved; short
+landscape screens keep tools beside the ring. Ordinary play hides repeated prose.
 
-Forecasts call the same pure `expire` transition as deadline resolution, including
-network failure, thread upkeep, support refunds, fall thresholds and merged Jivas.
-They never mutate the actual history, earn experience or consume time. Default
-support is exact; with optional rhythm the forecast assumes +1 until a tap is
-known, and the interface identifies this assumption. Only tutorial groups display
-their projected strength/demand inequality and a check/cross. Unsafe groups have a
-faint dashed warning outline. Ordinary nodes show a signed surplus/deficit with
-triangle/dot symbols; tutorials retain raw demand. Remaining fall pips and +1
-support badges explain health and selection without relying on border color.
+Forecasts use the same pure `expire`/`pulse` transition, including spending, storage
+caps, lifetime quotas, tempering, rescue donations and falls. They never mutate
+history or award experience. Optional rhythm forecasts assume +1 until a tap is
+known, so a missed or perfect rescue can also change the income forecast. Only
+teaching groups show arithmetic badges; normal play retains signed node deltas,
+fall pips and warning outlines. No decorative object intercepts a pointer target.
 
 There is **no countdown before Begin**. After Begin the center action is Pulse,
 which commits early. A draining arc around the field replaces the bottom bar;
@@ -120,7 +125,9 @@ confirmation mechanics are not displayed in the profile or result copy. The
 physical scenario limits remain visible before play. The formula and progression
 rules below are maintenance documentation, not player-facing instructions.
 
-Level 1 preserves the former eight-Jiva, 1–3, 24-second, six-pulse balance exactly.
+Level 1 keeps eight Jivas, strengths 1–3, 24 seconds and six pulses, with a
+six-survivor goal. Pressure now changes in two-pulse regimes so a persistent
+network has time to temper, while shifting donor roles still requires planning.
 
 Only newly generated timed free-play circles affect this rating. Three consecutive
 wins confirm the current level and advance one; two consecutive losses lower one.
@@ -136,12 +143,12 @@ The numeric difficulty score is a **heuristic**, with baseline 100:
 
 ```
 D = 100 * (N/8)^1.15 * (R/3)^0.60 * (24/T)^0.85
-        * (2/S)^0.55 * (3/L)^0.30 * ((G/N)/0.75)^1.50 * (B/6)^0.45
+        * (2/S)^0.55 * (3/L)^0.30 * ((G/N)/0.75)^1.50 * (B/6)^0.45 * (65/Q)^0.70
 Target(level) = 100 * 1.075^(level - 1)
 ```
 
 N is population, R the strength range (1…R), T planning seconds, S support slots,
-L thread slots, G required survivors, and B pulses. Demands can exceed R; R describes
+L thread slots, G required survivors, B pulses and Q renewal percentage (45–70). Demands can exceed R; R describes
 strengths, not a cap on their shortages or group sums. Each axis is explicit in
 `SunChallenge.score`, including target fraction rather than target count alone.
 This is a tunable estimate of cognitive difficulty, not an empirically established
@@ -156,17 +163,17 @@ internal constructive witness through the real engine. The witness is never sent
 to the input controller and does not enable auto-play or normal-circle hints.
 Audit failure never silently relabels an easy fallback as a hard task.
 
-Pressure schedules reserve a seed-dependent witness set of G participants, rotate
-donors/recipients and vary shortage sizes and support needs. A per-pulse link-cost
-schedule totals at most `6 + B`: with initial edge 7 and +1 support refund this
-stays payable **before** each pulse, not by borrowing its future refund. Number of
-required links also respects both current tool limits and available participants.
-The audit checks these facts, fall survival and final target, using only +1
-supports. Other solutions are available; no participant is protected by a rule.
-The witness succeeds only if its support and threads are actually supplied.
+Pressure schedules reserve a seed-dependent witness set of G participants. Donor
+roles and recipients change every two pulses; a linked donor pair generates
+resources while another donor offsets a shortage and one Jiva uses direct support.
+The bank has to be reconfigured as roles change. Shared shortages exceed a single
+ordinary support bonus. The audit uses actual `toggle` calls for edits, preserves
+unchanged links, burns removed committed links, consumes supports and checks all
+stocks, survival and the final target. It never directly overwrites a network to
+bypass resource costs. Other strategies can trade casualties, savings and timing.
 
-Adaptive share codes are version 7 and carry all physical parameters; v6 codes and
-lesson behavior remain supported unchanged. Decoded/imported tasks are practice.
+Share codes are version 8. Old v6/v7 parameters normalize to this one current
+ruleset; they do not run a separate legacy economy. Imported tasks remain practice.
 The next free circle waits for any pending award transaction before reading its
 level. Duplicate receipts and stale parallel rounds cannot advance a new level.
 The profile skill record is small and uses the same browser cookie/private Android
@@ -192,7 +199,9 @@ motion; state-coloured light pools under orbs never change their touch geometry.
 view units; the deadline is at 292, outside selected-orb halos. At narrow sizes
 orbs retain a 44-pixel target rather than scaling below touch size. Normal delta
 labels use `min(57px, 12cqw)` radial spacing and a quiet backing so they stay clear
-of the sun on smaller fields. Raw tutorial demand spacing remains unchanged.
+of the sun on smaller fields. Short fields add a bounded tangential offset
+so deltas curve around the sun while remaining clear of their own strength digit. Raw tutorial demand
+spacing remains unchanged.
 Browser regressions measure text clearance from the sun and primary strength
 digits before/after falls, across 8/12-Jiva and portrait/landscape layouts.
 
@@ -219,8 +228,10 @@ and short sandbox tasks do not unlock these accounts.
 Profiles retain one optional `streak` field alongside the last daily completion.
 Consecutive completed local dates increment it, including a completed loss; repeat
 claims do not. A gap begins a new run at one. Existing dated profiles migrate to
-one known completion, without inventing older history. The quiet profile counter
-has no reward multiplier or missed-day warning; prior XP and unlocked accounts
+one known completion, without inventing older history. Consecutive days are
+labelled explicitly in the menu, not appended as a bare number beside the rank.
+The compact rank line retains its experience title and the skill emblem stays
+beside the player name. The series has no reward multiplier or missed-day warning; prior XP and unlocked accounts
 are retained. Rank palettes, 64-step advancement and daily XP payouts are unchanged.
 
 ## Sound and background music
@@ -267,21 +278,23 @@ Its optional demonstration does not grant progress or experience. A failed first
 lesson shows the deficient Jiva falling while the other remains, not a false
 claim that every participant collapsed.
 
-The remaining lessons introduce threads, group arithmetic, cutting a harmful
-connection, then changing Kashaya under a decision clock. Hints explain
-one next edit. `teachingPlan` is restricted to instances with at most five Jivas;
-normal circles have no player-facing automatic solver. Math-lesson completion requires safe
-groups rather than merely participants not yet merged after their first fall.
+Lessons 2–3 introduce refundable drafts and exact group arithmetic. Lesson 4
+begins with a committed, harmful link: cutting burns it, but losing one Jiva rather
+than two meets its explicit 2/3 goal. Lesson 5 introduces natural surplus and
+requires a link to temper across two pulses. Lesson 6 combines resource management
+with a decision clock. Hints propose one next edit, never make it automatically.
+`teachingPlan` is restricted to at most five Jivas. Math completion requires safe
+groups; generation completion requires an actual thread income event.
 
-Negative regressions check fixed-thread/fixed-support strategies; positive
-witnesses cover adaptive solutions for seeded eight-, nine- and ten-Jiva circles.
-These are samples, not a proof that every strategy is interesting. Preserve both
-when tuning rules, rather than merely increasing difficulty.
+Saved progress uses `economyTutorial:1`; older completed tutorials restart at the
+new generation lesson without discarding names, XP, options or daily claims. The
+sixth teaching reward uses its own bit in the existing lesson-receipt mask.
 
 Daily uses the local calendar and eight Jivas, independent of progress. Another
 free circle varies its seed and configuration according to the challenge rating.
-Codes are validated UTF-8 base64url JSON: v6 preserves baseline/custom tasks and
-lessons, v7 carries adaptive parameters. Earlier incompatible codes are rejected.
+Codes are validated UTF-8 base64url JSON. Current v8 codes include adaptive
+renewal when applicable; v6/v7 inputs normalize to current rules. Earlier
+incompatible codes are rejected.
 
 `iqj-sun-decisions-v5` stores options, lesson progress and accounts, not an ongoing
 session. It can migrate lesson/progress data from `iqj-sun-tap-v4`, but never maps
@@ -377,8 +390,9 @@ progress; reselecting the same target preserves it.
 
 Two consecutive pulses must each have a connected donor component of at least
 two living Jivas, containing every supported Jiva and using every available
-support slot. Its surplus must reach `2 * supportLimit + floor(target.strength / 3)
-+ priorReturns`. The donating component can change between pulses. Failure resets
+support slot. Its surplus must reach `2 * supportSlots + floor(target.strength / 3)
++ priorReturns`. The donating component can change between pulses; donations spend the full
+configured support-slot count from stock and suppress income from that component. Failure resets
 progress to zero. Ordinary failures elsewhere still resolve: a rescue cannot
 shield the rest of the circle. A successful target returns with one fall already
 recorded; one more deficient pulse absorbs it again. Further returns cost more,
@@ -386,6 +400,6 @@ no turns are added, and the return adds no separate XP or rating reward.
 
 `requestReturn`, `rescueCost` and pulse resolution are pure. Forecasts include
 returns, while the counterfactual ghost never arms one. A legal baseline example
-(`return:297`, two unsupported opening pulses) starts below goal with five outside
+(`return-new:0`, two unsupported pulses with its initial witness links) starts below goal with five outside
 and can reach six again after two full donations. This establishes a real chance,
 not a guarantee that every lost position remains solvable.

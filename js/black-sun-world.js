@@ -84,7 +84,7 @@
   }
   // Cosmetic distinctions inspect completed records; they award no XP or power.
   function distinctions(s,goal) {
-    if(s.cfg.lesson||s.cfg.beats<(s.cfg.version===7?4:6)||s.beat<s.cfg.beats&&s.nodes.some(n=>!n.merged))return [];
+    if(s.cfg.lesson||s.cfg.beats<(s.cfg.challenge?4:6)||s.beat<s.cfg.beats&&s.nodes.some(n=>!n.merged))return [];
     const alive=s.nodes.filter(n=>!n.merged).length,out=[];
     if(alive===s.nodes.length)out.push('whole');
     if(alive>=goal)out.push('goal');

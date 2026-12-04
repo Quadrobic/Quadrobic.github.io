@@ -72,7 +72,6 @@ main:not(.tutorial) #stage-footer { grid-row:4; }
 @container (max-width:360px) { .bead { width:44px; height:44px; } }
 /* Rewards are cosmetic records of actual outcomes, never combat bonuses. */
 .profile-meta { display:flex; align-items:center; gap:6px; }
-#daily-run { color:var(--gold); font-size:11px; }
 #result-stars { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0; }
 .result-star { display:flex; flex-direction:column; align-items:center; gap:4px; color:#84768d; font-size:12px; }
 .result-star b { font-size:25px; line-height:1.2; }
@@ -89,7 +88,6 @@ main:not(.tutorial) #stage-footer { grid-row:4; }
 
 .profile-meta { max-width:100%; min-width:0; }
 #profile-rank { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#daily-run { flex-shrink:0; }
 
 .chain .pulse-pad::after { border:0; background:conic-gradient(from -90deg,#f4d79b99 var(--chain-turn),#f4d79b0a 0); mask:radial-gradient(farthest-side,transparent calc(100% - 1px),#000 calc(100% - .5px)); }
 
@@ -146,7 +144,7 @@ main:not(.tutorial) #stage-footer { min-height:80px; justify-content:flex-start;
 #link-limit .tool-available { color:var(--green); }
 #support-limit .tool-available { color:var(--gold); }
 #limits .over-limit .tool-available { color:var(--red); }
-main:not(.tutorial) #cue { min-height:32px; max-height:32px; overflow:auto; scrollbar-width:none; }
+main:not(.tutorial) #stage-footer #cue { display:flex; flex:0 0 32px; min-height:32px; max-height:32px; overflow:auto; scrollbar-width:none; }
 main:not(.tutorial) #cue strong,main:not(.tutorial) #feedback { font:12px/1.3 var(--ui); }
 .tutorial { row-gap:6px; padding-top:6px; }
 .tutorial .hud { padding:4px 8px; gap:8px; }
@@ -202,3 +200,18 @@ main:not(.tutorial) #cue strong,main:not(.tutorial) #feedback { font:12px/1.3 va
 @media(prefers-reduced-motion:reduce) {
   .dust-orbit,#world-corona { animation:none; }
 }
+
+/* Draft threads are freely cancelable; a solid thread is already paid and burns. */
+#threads .draft .line { stroke-dasharray:4 6; }
+#threads .locked .line { stroke-dasharray:none; }
+#threads .draft .flow { opacity:.25; }
+#limits .tool-detail { grid-column:1; grid-row:2; font-size:11px; line-height:1.2; color:var(--muted); }
+#limits .tool-growth { position:absolute; right:5px; top:-10px; pointer-events:none; color:var(--green); background:#191420; font-size:14px; line-height:1.2; font-weight:600; opacity:.85; border:1px dashed #a8dcc755; border-radius:7px; padding:2px 5px; }
+#link-limit,#support-limit { position:relative; height:44px; grid-template-columns:minmax(0,1fr) auto; gap:2px 5px; }
+.bead .seed { position:absolute; left:calc(50% - 7px); top:-22px; color:#f4dca5; text-shadow:0 0 8px #f4dca5; font-size:17px; line-height:1; pointer-events:none; }
+.bead.generating .orb-core { box-shadow:inset 0 0 12px #ead1a24d; }
+
+#limits .tool-label { line-height:1.15; }
+/* On short fields, bend the label path around the sun instead of squeezing the
+   delta into its own digit. Tutorial geometry retains its existing placement. */
+.playing-circle { --delta-tangent:clamp(0px,calc(90px - 24cqw),35px); }

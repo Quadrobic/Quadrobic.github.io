@@ -25,32 +25,46 @@
       "load": "Открыть код",
       "collection": "Предания",
       "assumptions": "Числа и правила игры - не доказательства трактата.",
+      "lesson6": "У тебя 40 секунд на решение. Нити остаются между ходами, использованные опоры сгорают. Перестраивай связи бережно и оставляй естественный излишек для пополнения запаса.",
+      "cutLocked": "Закреплённая нить сгорела. Возврата в запас нет.",
+      "supportEmpty": "Запас опор пуст. Нужен нерастраченный естественный излишек.",
+      "draftHint": "Новая нить: отмена вернёт ресурс",
+      "lockedHint": "Закреплённая нить: разрыв без возврата",
+      "incomeNext": "Восстановится после ближайшего пульса",
+      "resourceBudget": "Ещё можно восстановить за этот круг: нитей {threads}, опор {supports}. Максимум в запасе: нитей вместе с действующими связями {threadCap}, опор {supportCap}.",
+      "incomeSpark": "Нерастраченный естественный излишек даст ресурс после пульса",
+      "threadsStock": "Запас нитей",
+      "supportsStock": "Запас опор",
+      "threadsOnBoard": "На поле: {n}/{max}",
+      "supportsOnTurn": "На пульс: {n}/{max}",
+      "stockUsage": "{name}: {stock}. Используется {used} из {max}. После пульса в запасе: {next}.",
       "helpTitle": "Как играть",
-      "help": "Джива - участник круга. Шакти - сила её движения, кашая - стягивающая хватка. Нить объединяет Шакти и кашаю связанных Джив. Если опоры не хватит, вся группа сдвинется к центру. Лимиты нитей и опоры, цель и время заданы текущим кругом и показаны на панели. Нити требуют сил при каждом сжатии: доступное число показано под кругом. Опора даёт +1 Шакти без проверки реакции. Ритм можно включить отдельно: точное касание даст до +2. Числа - условия игры, не мера Свабхавы.",
+      "help": "Нить объединяет Шакти и кашаю Джив. Новая нить берётся из запаса: пунктирную можно отменить с возвратом, сплошная уже пережила пульс и при разрыве сгорит. Опора тратится после пульса, её выбор до пульса свободен. Неиспользованный естественный излишек даёт опору; бонус опоры в доход не входит. Связь с излишком, выдержавшая два пульса подряд, рождает нить. Доход ограничен запасом и общим пределом круга. Искра и призрачное +1 показывают ближайшее восстановление.",
       "keyboard": "В плане пробел или цифры 1-9/0 выбирают опору. Shift+Enter на двух Дживах связывает их; Delete снимает нить. Нить доступна через Tab: Enter разрывает её. Esc ставит отсчёт на паузу. Если включён ритм, пробел во время сжатия считается касанием.",
-      "lesson": "Урок {n} из 5",
+      "lesson": "Урок {n} из 6",
       "today": "Круг дня",
       "circle": "Круг",
       "goal1": "Выбери, кому сейчас нужна опора",
       "goal2": "Сильная Джива может помочь слабой",
       "goal3": "Раздели силу между пятью Дживами",
-      "goal4": "Иногда связь нужно разорвать",
-      "goal5": "Подготовь новый план к каждому удару",
+      "goal4": "Цена разрыва",
+      "goal5": "Оставь излишек для следующего хода",
+      "goal6": "Сохрани круг и запас",
       "intro": "Зелёная Джива держится сама. Красной не хватает Шакти: кашая тянет её в центр. Опоры хватит только для одной. Коснись той, которой нужна помощь.",
       "demoFall": "Без помощи красная Джива уходит в центр; зелёная удерживается сама.",
       "demoSave": "Опора нужна красной Дживе. С ней обе остаются снаружи.",
       "yourTurn": "Выбери одну из двух Джив, затем примени план. Если поддержать ту, которая уже держится сама, красная уйдёт в центр.",
       "lesson2": "Внутри - Шакти, рядом - кашая. У первой Дживы 3 против 1: свободны 2. Второй этих двух не хватает. Соедини их нитью опоры.",
       "lesson3": "Соедини тех, у кого есть запас, с теми, кому не хватает. Удержи всех пятерых.",
-      "lesson4": "Нить связала две Дживы: Шакти 4, кашая 6. Центр стянет обеих. Разорви красную нить, чтобы сохранить ту, которая удержится сама.",
-      "cutDone": "Джива теперь держится сама: Шакти 3 против кашаи 1. Прежняя связь не давала опоры, а стягивала обеих. Проверь результат.",
-      "lesson5": "Кашая меняется при каждом сжатии. У тебя 40 секунд на нити и выбор опоры. По истечении времени действует готовый план; можно применить его раньше.",
-      "normal": "Кашая стягивает Джив к центру. У тебя 24 секунды на нити и выбор опоры. Доступное число нитей показано под кругом; выбранная опора даёт +1 Шакти, без проверки реакции.",
+      "lesson4": "Связь уже закреплена: разрыв сожжёт её без возврата. Но вместе эти две Дживы погибнут. Здесь достаточно сохранить 2 из 3: иногда лучше потерять одну, чем обеих. Допустимая потеря зависит от цели круга.",
+      "cutDone": "Нить сгорела, запас не пополнился. Теперь сильная Джива удержится сама, слабая уйдёт в центр. Снаружи останутся 2 из 3 - цель этого урока.",
+      "lesson5": "Соедини две Дживы с естественным излишком. Сохрани эту связь два пульса подряд: искра даст опору, а закалённая связь - новую нить. Бонус опоры излишка не создаёт.",
+      "normal": "Выбери связи и опору до конца отсчёта. Сохраняй полезные нити: сплошные при разрыве сгорают. Искры показывают восстановление ресурсов.",
       "readyNext": "Новое сжатие: кашая изменилась. Перестрой нити и опору до конца отсчёта или примени готовый план раньше.",
       "groupSpare": "Здесь Шакти {s}, кашая {p}: свободны {d}. Этой силой можно дать опору другой Дживе.",
       "groupExact": "Здесь Шакти {s} против кашаи {p}. Нити дают достаточно опоры: все связанные Дживы удержатся.",
       "groupShort": "Здесь Шакти {s}, кашая {p}: не хватает {d}. Нужна другая связь или выбранная опора.",
-      "supportChosen": "Опора +1 при пульсе. Точное касание не требуется.",
+      "supportChosen": "Опора назначена на этот пульс. До него выбор можно отменить бесплатно.",
       "hintShare": "С одной стороны запас {s}, другой не хватает {d}. Соедини подсвеченные Дживы: вместе они поделят силу.",
       "hintLink": "Подсвечен один из возможных вариантов связи. Протяни от одной Дживы к другой.",
       "hintCut": "Эта нить мешает плану. Коснись её, чтобы разорвать.",
@@ -78,7 +92,7 @@
       "early": "Слишком рано: удар ещё не пришёл.",
       "late": "Поздно: удар уже прошёл.",
       "tapHelp": "Опора пришла вовремя",
-      "good": "Опора +{n} Шакти.",
+      "good": "Опора +{n} Шакти. Ресурс израсходован.",
       "notTapped": "Касания не было.",
       "chooseFirst": "Выбери Дживу, которой дать поддержку.",
       "survivalGoal": "Удержи круг до вспышки",
@@ -94,7 +108,7 @@
       "rescueOpen": "В центре: {n} · Попытаться вернуть",
       "rescueProgress": "Возвращение: {n} из 2 · Условия",
       "rescueTitle": "Вернуть из центра",
-      "rescueHelp": "Два хода подряд собери связанную группу с большим избытком Шакти и дай ей всю доступную опору. Её избыток уйдёт на возвращение. Если условие не выполнено, попытка начнётся заново. Остальные Дживы выдерживают удар по обычным правилам. Вернувшаяся останется с одной трещиной.",
+      "rescueHelp": "Два хода подряд собери связанную группу с большим избытком Шакти и дай ей {n} опоры из запаса. Её избыток уйдёт на возвращение. Если условие не выполнено, попытка начнётся заново. Остальные Дживы выдерживают удар по обычным правилам. Вернувшаяся останется с одной трещиной.",
       "rescueTarget": "Джива {n} · нужен запас {cost}",
       "rescueChosen": "Выбрана Джива {n}. Успешных ходов подряд: {progress} из 2.",
       "rescueUnavailable": "Для попытки нужны хотя бы две Дживы снаружи и два оставшихся хода.",
@@ -116,9 +130,9 @@
       "enough": "силы хватает",
       "notEnough": "силы не хватает",
       "sum": "Шакти {s} · кашая {p}",
-      "linked": "Связь создана",
-      "cut": "Связь разорвана",
-      "funds": "Не хватает запаса. Сними одну нить.",
+      "linked": "Пунктирная нить поставлена. До пульса её можно отменить бесплатно.",
+      "cut": "Новая нить отменена: запас возвращён.",
+      "funds": "Запас нитей пуст. Нужна закалка связи с естественным излишком.",
       "limit": "Все доступные нити уже использованы.",
       "cycle": "Эти Дживы уже в одной группе.",
       "merged": "Эта Джива уже в центре.",
@@ -163,7 +177,7 @@
       "rhythmOption": "Дополнительно: попадать в ритм",
       "untimedOption": "Без таймера решений",
       "yourTurnRhythm": "Джива выбрана для опоры. Ты включила ритм: начни сжатие и коснись центра, когда он засветится.",
-      "normalRhythm": "Выбери нити и усиления до конца отсчёта. Ритм включён: после плана точное касание даёт до +2 Шакти, промах не даёт усиления.",
+      "normalRhythm": "Опоры расходуются на попытку, даже при промахе. Точное касание даст до +2 Шакти; этот бонус не порождает ресурсов.",
       "supportChosenRhythm": "Джива выбрана для усиления. После плана потребуется касание в ритм: +1 или +2 Шакти.",
       "supportFull": "Все места опоры заняты. Сними её с одной Дживы, чтобы помочь другой.",
       "linksLeft": "Можно добавить нитей: {n}",
@@ -176,7 +190,7 @@
       "challengePractice": "Практический круг",
       "emblem": "Эмблема ранга",
       "practiceShort": "Практика",
-      "dailyRun": "Серия кругов дня: {n}",
+      "dailyRun": "Круг дня - дней подряд: {n}",
       "distinctions": "Отличия круга",
       "whole": "Все удержались",
       "goal": "Цель удержана",
@@ -250,32 +264,46 @@
       "load": "Open code",
       "collection": "Accounts",
       "assumptions": "Game numbers and rules are not proofs about the treatise.",
+      "lesson6": "You have 40 seconds to decide. Threads persist between turns; used supports burn. Rebuild carefully and leave natural surplus to replenish stock.",
+      "cutLocked": "Committed thread burned. No stock refunded.",
+      "supportEmpty": "No support in stock. Leave natural surplus unspent.",
+      "draftHint": "New thread: cancel to refund",
+      "lockedHint": "Committed thread: cutting does not refund",
+      "incomeNext": "Restored after the next pulse",
+      "resourceBudget": "Still recoverable this circle: {threads} threads, {supports} supports. Storage caps: {threadCap} threads including active links, {supportCap} supports.",
+      "incomeSpark": "Unused natural surplus will produce a resource after the pulse",
+      "threadsStock": "Thread stock",
+      "supportsStock": "Support stock",
+      "threadsOnBoard": "Linked: {n}/{max}",
+      "supportsOnTurn": "This pulse: {n}/{max}",
+      "stockUsage": "{name}: {stock}. Using {used} of {max}. Stock after pulse: {next}.",
       "helpTitle": "How to play",
-      "help": "A Jiva is a participant. Shakti is the force of its movement; Kashaya is the constricting grip. A thread combines the linked Jivas’ Shakti and Kashaya. Insufficient support pulls the whole group inward. Thread/support limits, target and time belong to the current circle and appear on the HUD. Threads cost effort at every contraction; available capacity is shown below the circle. Support adds +1 Shakti without a reaction test. Enable rhythm separately for up to +2. These numbers are game rules, not measurements of Svabhava.",
+      "help": "A thread combines Shakti and Kashaya. New threads cost stock: dashed threads can be canceled with a refund; solid threads have survived a pulse and burn when cut. Support is consumed by the pulse; selections are free to undo beforehand. Unused natural surplus produces support; support bonuses never count as income. A linked group with surplus over two consecutive pulses produces a thread. Income has storage caps and a lifetime circle quota. Sparks and ghost +1 labels preview restoration.",
       "keyboard": "During planning, Space or keys 1-9/0 select support. Shift+Enter on two Jivas ties them; Delete cuts a thread. Tab reaches threads: Enter cuts one. Esc pauses the countdown. If rhythm is enabled, Space during contraction is a tap.",
-      "lesson": "Lesson {n} of 5",
+      "lesson": "Lesson {n} of 6",
       "today": "Daily circle",
       "circle": "Circle",
       "goal1": "Choose who needs support now",
       "goal2": "A strong Jiva can help a weak one",
       "goal3": "Share strength among five Jivas",
-      "goal4": "Sometimes a link must be cut",
-      "goal5": "Prepare a new plan before each hit",
+      "goal4": "The cost of cutting",
+      "goal5": "Leave surplus for the next turn",
+      "goal6": "Keep the circle and its stock alive",
       "intro": "The green Jiva holds itself. The red one lacks Shakti: Kashaya draws it inward. You can support only one. Tap the one that needs help.",
       "demoFall": "Without help, the red Jiva falls inward; the green one holds itself.",
       "demoSave": "The red Jiva needs support. With it, both remain outside.",
       "yourTurn": "Choose one of the two Jivas, then apply the plan. Supporting the one that already holds itself leaves the red one to fall.",
       "lesson2": "Inside: Shakti. Beside it: Kashaya. One Jiva has 3 against 1, with 2 free. The other needs those two. Connect them with a support thread.",
       "lesson3": "Link spare strength to shortages. Keep all five Jivas outside.",
-      "lesson4": "The thread links two Jivas: Shakti 4 against Kashaya 6. The center will draw both in. Cut the red thread to keep the one that can hold itself.",
-      "cutDone": "The Jiva now holds itself: Shakti 3 against Kashaya 1. The old thread was pulling both in, not supporting them. Check the result.",
-      "lesson5": "Kashaya changes at each contraction. You have 40 seconds to choose threads and support. The current plan runs at the deadline; you may apply it earlier.",
-      "normal": "Kashaya draws Jivas inward. You have 24 seconds for threads and support. Available threads are shown below the circle; selected support adds +1 Shakti without a reaction test.",
+      "lesson4": "This thread is committed: cutting burns it without a refund. Together, these two Jivas will fall. This lesson needs 2 of 3 outside: losing one can be better than losing both. The circle target determines how many losses are allowed.",
+      "cutDone": "The thread burned; stock did not increase. The strong Jiva can now hold itself; the weak one will merge. Two of three remain outside - this lesson’s target.",
+      "lesson5": "Link the two Jivas with natural surplus. Keep that link for two pulses: a spark produces support, and the tempered group produces a thread. Support bonuses cannot create income.",
+      "normal": "Choose links and support before the deadline. Keep useful threads: solid links burn when cut. Sparks preview restored resources.",
       "readyNext": "A new contraction: Kashaya has changed. Rearrange threads and support before the timer ends, or apply your plan early.",
       "groupSpare": "Shakti {s}, Kashaya {p}: {d} remains free. It can support another Jiva.",
       "groupExact": "Shakti {s} against Kashaya {p}. The threads provide enough support for all linked Jivas.",
       "groupShort": "Shakti {s} against Kashaya {p}: short by {d}. Change a thread or select support.",
-      "supportChosen": "Support +1 on the pulse. No timing needed.",
+      "supportChosen": "Support assigned for this pulse. Undo it freely before the pulse.",
       "hintShare": "One side has {s} to spare; the other needs {d}. Link the highlighted Jivas to share strength.",
       "hintLink": "One possible link is highlighted. Drag from one Jiva to the other.",
       "hintCut": "This thread blocks the plan. Tap it to cut it.",
@@ -303,7 +331,7 @@
       "early": "Too early: the hit has not arrived.",
       "late": "Too late: the hit has passed.",
       "tapHelp": "Support arrived on time",
-      "good": "Support +{n} Shakti.",
+      "good": "Support +{n} Shakti. Resource consumed.",
       "notTapped": "There was no tap.",
       "chooseFirst": "Select a Jiva to support first.",
       "survivalGoal": "Hold the circle until the flash",
@@ -319,7 +347,7 @@
       "rescueOpen": "At the center: {n} · Attempt a return",
       "rescueProgress": "Returning: {n} of 2 · Conditions",
       "rescueTitle": "Return from the center",
-      "rescueHelp": "For two consecutive turns, build a linked group with a large Shakti surplus and give it every available support. Its surplus goes toward the return. Missing the condition resets the attempt. All other Jivas still face the ordinary pulse. The returned Jiva keeps one crack.",
+      "rescueHelp": "For two consecutive turns, build a linked group with a large Shakti surplus and spend {n} supports on it. Its surplus goes toward the return. Missing the condition resets the attempt. All other Jivas still face the ordinary pulse. The returned Jiva keeps one crack.",
       "rescueTarget": "Jiva {n} · surplus needed: {cost}",
       "rescueChosen": "Jiva {n} selected. Consecutive successful turns: {progress} of 2.",
       "rescueUnavailable": "An attempt needs at least two Jivas outside and two remaining turns.",
@@ -341,9 +369,9 @@
       "enough": "enough strength",
       "notEnough": "not enough strength",
       "sum": "Shakti {s} · Kashaya {p}",
-      "linked": "Thread tied",
-      "cut": "Thread cut",
-      "funds": "Not enough reserve. Cut a thread.",
+      "linked": "Dashed thread placed. Cancel it freely before the pulse.",
+      "cut": "New thread canceled: stock refunded.",
+      "funds": "No threads in stock. Temper a linked group with natural surplus.",
       "limit": "All available threads are in use.",
       "cycle": "These Jivas are already in one group.",
       "merged": "This Jiva is already in the center.",
@@ -388,7 +416,7 @@
       "rhythmOption": "Optional: time a rhythm tap",
       "untimedOption": "No decision timer",
       "yourTurnRhythm": "The Jiva is selected. You enabled rhythm: start the contraction and tap when the center lights up.",
-      "normalRhythm": "Choose threads and boosts before the countdown ends. Rhythm is enabled: after planning, an accurate tap gives up to +2 Shakti; a miss gives no boost.",
+      "normalRhythm": "Each support attempt costs a resource, even on a miss. An accurate tap adds up to +2 Shakti; this bonus cannot generate resources.",
       "supportChosenRhythm": "Jiva selected for a boost. After planning, a rhythm tap gives +1 or +2 Shakti.",
       "supportFull": "All support slots are used. Deselect one to support another.",
       "linksLeft": "More threads available: {n}",
@@ -401,7 +429,7 @@
       "challengePractice": "Practice circle",
       "emblem": "Rank emblem",
       "practiceShort": "Practice",
-      "dailyRun": "Daily-circle streak: {n}",
+      "dailyRun": "Daily circle - consecutive days: {n}",
       "distinctions": "Circle distinctions",
       "whole": "Everyone held",
       "goal": "Goal held",
@@ -465,7 +493,8 @@
   try { saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('iqj-sun-tap-v4')) || {}; } catch { saved = {}; }
   if (typeof saved !== 'object' || Array.isArray(saved)) saved = {};
   for (const key of ['lesson','played','wins']) saved[key] = Number.isInteger(saved[key]) ? Math.max(0,saved[key]) : 0;
-  saved.lesson = Math.min(5,saved.lesson);
+  saved.lesson = Math.min(M.LESSONS,saved.lesson);
+  if(saved.economyTutorial!==1){saved.lesson=Math.min(saved.lesson,4);saved.economyTutorial=1;}
   saved.endings = Array.isArray(saved.endings) ? saved.endings.filter(k => ['all','opened','few','one','sealed'].includes(k)) : [];
   saved.badges=Array.isArray(saved.badges)?saved.badges.filter(k=>['whole','goal','threads'].includes(k)):[];
   let newLore=[],perfectChain=0;
@@ -485,7 +514,7 @@
   const clocked = () => timed() || phase==='plan' && decisionLimit()>0 || phase==='impact' || phase==='outcome';
   const mathLesson = () => cfg.lesson >= 2 && cfg.lesson <= 4;
   const fallenRadius = () => cfg.count>10?.86:.64;
-  const orbit = () => cfg.lesson>0&&cfg.lesson<5 ? 235 : 220;
+  const orbit = () => cfg.lesson>0&&cfg.lesson<6 ? 235 : 220;
   const shown = () => finished && viewing ? ($('ghost').checked ? ghosts : snapshots)[Number($('rewind').value)] || state : state;
   function store() { try { localStorage.setItem(KEY,JSON.stringify({...saved,...options})); } catch {} }
   store();
@@ -535,8 +564,8 @@
     const emblem=C.emblem(player.skill);
     for(const id of ['profile-emblem','rank-emblem'])if($(id).getAttribute('src')!==emblem)$(id).setAttribute('src',emblem);
     $('profile-emblem').alt=t('emblem');
-    const run=P.dailyStreak(player,P.day());$('daily-run').hidden=!run;text($('daily-run'),'☉ '+run);
-    $('daily-run').title=t('dailyRun',{n:run});$('daily-run').setAttribute('aria-label',t('dailyRun',{n:run}));
+    const run=P.dailyStreak(player,P.day());
+    $('daily-series').hidden=!run;text($('daily-series'),t('dailyRun',{n:run}));
     $('profile-open').style.setProperty('--jiva-hue',String(parseInt(player.id.slice(0,6),16)%360));
     $('profile-xp').firstElementChild.style.transform='scaleX('+r.progress+')';
     $('profile-open').setAttribute('aria-label',(player.name||t('unnamed'))+', '+t('rankNumber',{n:r.number})+', '+r.title+(run?', '+t('dailyRun',{n:run}):''));
@@ -602,10 +631,7 @@
     roundID=P.id();lastReward=null;newLore=[];perfectChain=0;
     phase = M.decisionSeconds(cfg)>0 ? 'ready' : 'plan'; finished = viewing = false;
     decisionLeft=decisionLimit();scene=null;sceneElapsed=0;lastExpired=false;$('scene').hidden=true; pointers.clear(); rhythmPointers.clear(); anchor = null; hint = null; focusGroup = null; notice = '';
-    selected = new Set(!cfg.lesson||cfg.lesson===1?[]:[cfg.lesson===4?2:0]);
-    if (cfg.lesson === 5) {
-      const plan = M.teachingPlan(state); if (plan?.support !== null && plan?.support !== undefined) selected = new Set([plan.support]);
-    }
+    selected = new Set(cfg.lesson===4?[2]:[]);
     elapsed = last = accumulator = 0; attempted = false; tapScore = 0; tapOffset = null;
     needsDemo = false; demoGlow = demoFall = false;
     snapshots = [M.clone(state)]; ghosts = [M.clone(ghost)];
@@ -630,7 +656,7 @@
     $('beads').replaceChildren();
     for (const n of state.nodes) {
       const b = document.createElement('button'); b.type='button'; b.className='bead'; b.dataset.id=n.id;
-      for (const name of ['orb-core','need-shell','strength','meaning','pull','bonus','falls']) {
+      for (const name of ['orb-core','need-shell','strength','meaning','pull','bonus','falls','seed']) {
         const span=document.createElement('span');span.className=name;
         if(['orb-core','need-shell'].includes(name))span.setAttribute('aria-hidden','true');
         if(name==='pull'){const arrow=document.createElement('span');arrow.className='pull-arrow';arrow.textContent='↓';const demand=document.createElement('span');demand.className='demand';span.append(arrow,demand);}
@@ -653,7 +679,7 @@
     focusGroup=id;
     if(mathLesson()){describeGroup(id);render();return;}
     if(cfg.lesson===1)selected=selected.has(id)?new Set():new Set([id]);
-    else if(selected.has(id))selected.delete(id);else{if(selected.size>=M.supportLimit(state)){say('supportFull');render();return;}selected.add(id);}
+    else if(selected.has(id))selected.delete(id);else{if(selected.size>=M.supportLimit(state)){say(state.resources.supports?'supportFull':'supportEmpty');render();return;}selected.add(id);}
     hint=null;
     if(cfg.lesson===1)say(M.loads(state)[id]>state.nodes[id].strength?'firstNeed':'firstSafe');
     else say(options.rhythm?'supportChosenRhythm':'supportChosen');render();
@@ -696,9 +722,9 @@
     if(phase!=='plan'||finished)return;
     if(cfg.lesson===1){say('firstPick');render();return;}
     const result=M.toggle(state,a,b);state=result.state;hint=null;focusGroup=a;
-    say({linked:'linked',cut:'cut',cost:state.links.length>=M.linkLimit(state)?'limit':'funds',cycle:'cycle',merged:'merged',invalid:'cycle'}[result.event]);
-    if(result.event==='linked')describeGroup(a);
-    W.feedback(result.event==='linked'?'linked':result.event==='cut'?'cut':'invalid',point(state.nodes[a]),point(state.nodes[b]));
+    say({linked:'linked',cut:'cut',cutLocked:'cutLocked',cost:state.links.length>=M.linkLimit(state)?'limit':'funds',cycle:'cycle',merged:'merged',invalid:'cycle'}[result.event]);
+    if(result.event==='linked'&&mathLesson())describeGroup(a);
+    W.feedback(result.event==='linked'?'linked':['cut','cutLocked'].includes(result.event)?'cut':'invalid',point(state.nodes[a]),point(state.nodes[b]));
     render();
   }
   function describeGroup(id) {
@@ -745,16 +771,16 @@
     return t(options.rhythm?'normalRhythm':'nodeKey');
   }
   function paintThreads(s,base,potential) {
-    const stamp=s.nodes.map(n=>n.falls+':'+n.merged).join(',')+'|'+s.links.map(p=>p.join(':')).join(',');
+    const stamp=s.nodes.map(n=>n.falls+':'+n.merged).join(',')+'|'+s.links.map(p=>p.join(':')+':'+M.isLocked(s,...p)).join(',');
     if(stamp!==threadStamp){
       threadStamp=stamp;$('threads').replaceChildren();
-      for(const[a,b]of s.links){const x=point(s.nodes[a]),y=point(s.nodes[b]),g=svg('g',{tabindex:0,role:'button','data-link':a+':'+b,'aria-label':t('cut')+' '+(a+1)+' / '+(b+1)});const d=W.strand(x,y);g.append(...['bloom','line','flow','hit'].map(name=>svg('path',{d,class:name})));g.addEventListener('keydown',e=>{if([' ','Enter','Delete'].includes(e.key)){e.preventDefault();link(a,b);}});$('threads').append(g);}
+      for(const[a,b]of s.links){const x=point(s.nodes[a]),y=point(s.nodes[b]),g=svg('g',{tabindex:0,role:'button','data-link':a+':'+b,'aria-label':t(M.isLocked(s,a,b)?'lockedHint':'draftHint')+' '+(a+1)+' / '+(b+1)});const d=W.strand(x,y),title=svg('title');title.textContent=g.getAttribute('aria-label');g.append(title,...['bloom','line','flow','hit'].map(name=>svg('path',{d,class:name})));g.addEventListener('keydown',e=>{if([' ','Enter','Delete'].includes(e.key)){e.preventDefault();link(a,b);}});$('threads').append(g);}
     }
     for(const el of $('threads').children){const id=Number(el.dataset.link.split(':')[0]),group=potential.find(g=>g.ids.includes(id));
       el.style.setProperty('--flow-gap',String(Math.max(20,50-(group?.strength||0)*2)));
-      el.style.setProperty('--strand-tint','hsl('+((Math.min(...(group?.ids||[id]))*43+155)%360)+' 50% 76%)');el.setAttribute('class',s.edge<s.links.length?'danger':base.find(g=>g.ids.includes(id))?.safe?'safe':potential.find(g=>g.ids.includes(id))?.safe?'supported':'danger');}
+      el.style.setProperty('--strand-tint','hsl('+((Math.min(...(group?.ids||[id]))*43+155)%360)+' 50% 76%)');el.setAttribute('class',(base.find(g=>g.ids.includes(id))?.safe?'safe':potential.find(g=>g.ids.includes(id))?.safe?'supported':'danger')+' '+(M.isLocked(s,...el.dataset.link.split(':').map(Number))?'locked':'draft'));}
   }
-  // Tool slots are bounded and updated in place.
+  // Remaining falls use a bounded pip track; resource stocks use explicit numbers.
   function paintPips(el,count,filled) {
     while(el.children.length<count)el.append(document.createElement('i'));
     while(el.children.length>count)el.lastElementChild.remove();
@@ -768,15 +794,20 @@
     $('remaining').classList.toggle('over-budget',alive<goal);
     $('remaining').setAttribute('aria-label',t('survivalHelp',{n:alive,goal,next:after}));
     $('remaining').title=t('forecastHelp');$('remaining').classList.toggle('at-risk',after<goal);
-    const linksMax=M.linkLimit(s),supportMax=mathLesson()?0:M.supportLimit(s);
+    const income=finished?{threads:0,supports:0}:forecast.record.at(-1).income;
     $('link-limit').hidden=cfg.lesson===1;$('support-limit').hidden=mathLesson();
-    for(const [id,key,used,max] of [['link-limit','linksName',s.links.length,linksMax],['support-limit','supportName',mathLesson()?0:selected.size,supportMax]]){
-      const el=$(id),left=Math.max(0,max-used);
-      text(el.firstElementChild,t(id==='link-limit'?'linksRemaining':'supportRemaining'));text(el.querySelector('.tool-available'),String(left));
-      paintPips(el.lastElementChild,Math.max(max,used),left);
-      el.setAttribute('aria-label',t('toolUsage',{name:t(key),left,max,used}));el.title=el.getAttribute('aria-label');
-      el.classList.toggle('over-limit',used>max);
+    for(const [id,key,stock,used,max]of [
+      ['link-limit','threadsStock',s.resources.threads,s.links.length,M.linkLimit(s)],
+      ['support-limit','supportsStock',Math.max(0,s.resources.supports-selected.size),selected.size,M.supportSlots(s)]]){
+      const el=$(id),resource=id==='link-limit'?'threads':'supports',gain=income[resource]||0;
+      text(el.querySelector('.tool-label'),t(key));text(el.querySelector('.tool-available'),String(stock));
+      text(el.querySelector('.tool-detail'),t(id==='link-limit'?'threadsOnBoard':'supportsOnTurn',{n:used,max}));
+      const growth=el.querySelector('.tool-growth');growth.hidden=!gain;text(growth,'+'+gain);growth.title=t('incomeNext');
+      el.setAttribute('aria-label',t('stockUsage',{name:t(key),stock,used,max,next:forecast.resources[resource]}));
+      el.title=el.getAttribute('aria-label');
     }
+    const budget=M.economy(s.cfg);
+    text($('resource-budget'),t('resourceBudget',{threads:budget.threadQuota-s.resources.earnedThreads,supports:budget.supportQuota-s.resources.earnedSupports,threadCap:budget.threadCap,supportCap:budget.supportCap}));
     const resolved=finished||phase==='impact'||phase==='outcome';
     const turn=resolved?s.beat:Math.min(cfg.beats,s.beat+1);
     text($('turn-value'),t(resolved?'turnDone':'turnNow',{n:turn,total:cfg.beats}));
@@ -794,6 +825,7 @@
     if($('arena').dataset.phase!==phase)$('arena').dataset.phase=phase;
     const s=shown(),base=M.preview(s),boost=plannedBoost(),loads=M.loads(s);
     const forecast=finished?s:M.expire(s,boost),potential=finished?base:forecast.record.at(-1).groups;
+    const income=finished?{threadSources:[],supportSources:[]}:forecast.record.at(-1).income;
     text($('goal'),cfg.lesson?t('goal'+cfg.lesson):t('survivalGoal'));
     text($('coach'),coaching());text($('round-name'),cfg.lesson?t('lesson',{n:cfg.lesson}):mode==='daily'?t('today')+' '+cfg.seed.replace(/^daily:/,''):!ratedRound?t('practiceShort'):t('circle'));
     paintHud(s,forecast);W.progress(s.beat,cfg.beats);$('web').querySelector('.rim').setAttribute('r',orbit());
@@ -812,8 +844,10 @@
       b.style.setProperty('--orb-delay',(-n.id*.7)+'s');
       b.style.setProperty('--bonus-x',(-Math.cos(n.angle)*18-Math.sin(n.angle)*30)+'px');
       b.style.setProperty('--bonus-y',(-Math.sin(n.angle)*18+Math.cos(n.angle)*30)+'px');
-      b.style.left=p.x/6+'%';b.style.top=p.y/6+'%';b.style.setProperty('--ring',(2+n.strength)+'px');b.style.setProperty('--toward-x','calc('+((n.falls?1:-1)*Math.cos(n.angle)).toFixed(6)+' * var(--delta-distance,57px))');b.style.setProperty('--toward-y','calc('+((n.falls?1:-1)*Math.sin(n.angle)).toFixed(6)+' * var(--delta-distance,57px))');b.style.setProperty('--arrow',(n.angle+Math.PI/2)+'rad');
+      b.style.left=p.x/6+'%';b.style.top=p.y/6+'%';b.style.setProperty('--ring',(2+n.strength)+'px');b.style.setProperty('--toward-x','calc('+((n.falls?1:-1)*Math.cos(n.angle)).toFixed(6)+' * var(--delta-distance,57px) - '+Math.sin(n.angle).toFixed(6)+' * var(--delta-tangent,0px))');b.style.setProperty('--toward-y','calc('+((n.falls?1:-1)*Math.sin(n.angle)).toFixed(6)+' * var(--delta-distance,57px) + '+Math.cos(n.angle).toFixed(6)+' * var(--delta-tangent,0px))');b.style.setProperty('--arrow',(n.angle+Math.PI/2)+'rad');
       const marked=hint&&(hint.pair?.includes(n.id)||hint.node===n.id);
+      const grows=income.threadSources.includes(n.id)||income.supportSources.includes(n.id);
+      const seed=b.querySelector('.seed');seed.hidden=!grows;text(seed,'✧');seed.title=t('incomeSpark');
       b.disabled=n.merged;
       b.className='bead'+(n.merged?' merged':'')+(!g?.safe&&!n.merged?would?.safe?' supported':' danger':'')+(!mathLesson()&&selected.has(n.id)?' selected':'')+(anchor===n.id?' anchor':'')+(marked?' hint':'');
       text(b.querySelector('.strength'),String(n.strength));text(b.querySelector('.meaning'),t('strength'));const spare=n.strength+(boost[n.id]||0)-loads[n.id],symbol=spare>0?'▲':spare<0?'▼':'•';
@@ -823,6 +857,7 @@
       const lives=Math.max(0,(cfg.lesson===1?1:M.RULES.falls)-n.falls);
       paintPips(b.querySelector('.falls'),cfg.lesson===1?1:M.RULES.falls,lives);
       b.querySelector('.falls').title=t('health',{n:lives});
+      b.classList.toggle('generating',grows);
       b.classList.toggle('unsafe',!would?.safe&&!n.merged);
       b.classList.toggle('returned',phase==='impact'&&s.record.at(-1)?.rescued===n.id);
       b.dataset.falls=n.falls;
@@ -841,7 +876,7 @@
     let label=finished?t('return'):phase==='ready'?t(cfg.lesson?'beginLesson':'begin')
       :phase==='paused'?t('resume'):phase==='demo'?ready?t('now'):t('wait')
       :phase==='rhythm'?attempted?tapScore?t('done'):t(tapOffset<0?'earlyShort':'lateShort'):ready?t('now'):t('wait')
-      :phase==='plan'&&state.edge<state.links.length?t('clearThreads'):mathLesson()?t('check'):needsDemo?t('watch'):cfg.lesson===1&&!selected.size?t('selectFirst'):cfg.lesson===1&&!options.rhythm?t('giveSupport'):t('apply');
+      :mathLesson()?t('check'):needsDemo?t('watch'):cfg.lesson===1&&!selected.size?t('selectFirst'):cfg.lesson===1&&!options.rhythm?t('giveSupport'):t('apply');
     const perfect=phase==='rhythm'&&attempted&&tapScore===2;
     $('arena').classList.toggle('perfect',perfect);$('arena').classList.toggle('chain',perfectChain>0);$('arena').style.setProperty('--chain-turn',(Math.min(6,perfectChain)/6*360)+'deg');
     text($('pulse-verdict'),perfect?t('perfect')+(perfectChain>1?' ×'+perfectChain:''):'');
@@ -849,10 +884,9 @@
     text($('center-label'),cfg.lesson?t('center'):'');$('pause').hidden=!(timed()||phase==='plan'&&decisionLimit()>0);text($('pause'),t('pause'));
     $('hint').hidden=finished||!(phase==='demo'||phase==='plan'&&cfg.lesson>=1);text($('hint'),t(phase==='demo'?'skip':cfg.lesson===1?'watch':'hint'));
     let cue=phase==='paused'?decisionLimit()>0&&resumePhase==='plan'?'':t('paused'):phase==='demo'?t('watch'):phase==='rhythm'?attempted?t(tapScore?'doneCue':tapOffset<0?'early':'late'):ready?t('nowCue'):t('waitCue'):'';
-    if(phase==='plan'&&state.edge<state.links.length)cue=t('shortReserve');
     if(phase!=='paused'&&!timed()&&notice&&!['groupSpare','groupExact','groupShort'].includes(notice))cue=t(notice,noticeArgs);
     if(scene)cue=t(scene.kind==='impact'?'impact':scene.kind==='collapse'?'collapseScene':'explosionScene');
-    text($('cue-title'),cue);text($('feedback'),phase==='rhythm'&&attempted&&tapScore?cfg.lesson===1?t('tapHelp'):t('good',{n:tapScore}):'');
+    text($('cue-title'),cue);text($('feedback'),phase==='plan'&&['linked','cut','cutLocked','funds','limit','supportEmpty','supportChosen'].includes(notice)?t(notice):phase==='rhythm'&&attempted&&tapScore?cfg.lesson===1?t('tapHelp'):t('good',{n:tapScore}):'');
     $('cue').classList.toggle('release',ready);$('ending').hidden=!finished||viewing||phase==='outcome';
     syncMusic();if(finished)renderEnding();paintPulse();paintHint(performance.now()/1000);if(scene)paintScene();
   }
@@ -933,15 +967,11 @@
   }
   function commitPlan(expired) {
     if(phase!=='plan')return;
-    if(!expired&&state.edge<state.links.length){
-      // Recover from an unaffordable network without waiting for the deadline.
-      for(const [a,b] of [...state.links])state=M.toggle(state,a,b).state;
-      hint=null;anchor=null;say('cut');render();return;
-    }
     hint=null;notice='';anchor=null;pointers.clear();elapsed=0;last=0;attempted=false;tapScore=0;tapOffset=null;
     lastExpired=expired;
     if(needsDemo){phase='demo';demoRound=0;due=2.4;demoGlow=demoFall=false;schedule();render();return;}
     if(mathLesson()){resolve({},expired);return;}
+    if(cfg.lesson===5){resolve(Object.fromEntries([...selected].map(id=>[id,1])),expired);return;}
     if(!options.rhythm){resolve(Object.fromEntries([...selected].map(id=>[id,1])),expired);return;}
     due=M.intervals(cfg)[state.beat];phase='rhythm';
     if(options.sound){try{audio ||= new(window.AudioContext||window.webkitAudioContext)();void audio.resume().catch(()=>{});}catch{}}
@@ -976,8 +1006,7 @@
     state=expired?M.expire(state,boost):M.pulse(state,boost);
     ghost=M.pulse(ghost,{});snapshots.push(M.clone(state));ghosts.push(M.clone(ghost));
     pointers.clear();hint=null;notice='';
-    for(const id of [...selected])if(state.nodes[id].merged)selected.delete(id);
-    if(!selected.size){const n=state.nodes.find(n=>!n.merged);if(n)selected.add(n.id);}
+    selected.clear();
     if(state.beat>=cfg.beats||!M.survivors(state)||cfg.lesson&&M.survivors(state)<M.goal(cfg)||!cfg.lesson&&!M.canStillReachGoal(state)){finish(previous);return;}
     attempted=false;elapsed=0;
     if(state.record.at(-1).rescued!==undefined)say('rescueReturned');else if(state.record.at(-1).broken)say('broke');else if(expired)say('expired');
@@ -1114,7 +1143,7 @@
   function success(){return cfg.lesson?M.taught(state):M.won(state);}
   function renderEnding() {
     const ok=success(),awards=W.distinctions(state,M.goal(cfg));
-    $('result-stars').hidden=!!cfg.lesson||cfg.beats<(cfg.version===7?4:6);$('result-stars').setAttribute('aria-label',t('distinctions'));
+    $('result-stars').hidden=!!cfg.lesson||cfg.beats<(cfg.challenge?4:6);$('result-stars').setAttribute('aria-label',t('distinctions'));
     const awardStamp=lang+':'+awards.join(',')+':'+roundID;
     if($('result-stars').dataset.stamp!==awardStamp){
       $('result-stars').dataset.stamp=awardStamp;$('result-stars').replaceChildren();
@@ -1132,12 +1161,12 @@
     if(cfg.lesson===2&&!state.linked)story=t('needLink');if(cfg.lesson===4&&!state.cut)story=t('needCut');
     text($('ending-text'),story);
     $('next').disabled=pendingAwards.has(roundID);
-    text($('next'),mode==='free'||mode==='practice'?t('new'):mode==='daily'?t('new'):!ok?t('retry'):cfg.lesson&&cfg.lesson<5?t('nextLesson',{n:cfg.lesson+1}):cfg.lesson?t(dailyLocked()?'new':'dailyNext'):t('new'));
+    text($('next'),mode==='free'||mode==='practice'?t('new'):mode==='daily'?t('new'):!ok?t('retry'):cfg.lesson&&cfg.lesson<M.LESSONS?t('nextLesson',{n:cfg.lesson+1}):cfg.lesson?t(dailyLocked()?'new':'dailyNext'):t('new'));
     $('retry').hidden=mode==='daily'||cfg.lesson>0&&!ok;text($('retry'),mode==='free'||mode==='practice'?t('repeatCircle'):ok?cfg.lesson?t('repeatLesson'):t('repeatCircle'):t('new'));renderReward();
   }
   function showRescue() {
     pause();
-    text($('rescue-title'),t('rescueTitle'));text($('rescue-help'),t('rescueHelp'));
+    text($('rescue-title'),t('rescueTitle'));text($('rescue-help'),t('rescueHelp',{n:M.supportSlots(state)}));
     text($('rescue-close'),t('rescueClose'));text($('rescue-cancel'),t('rescueCancel'));
     const remaining=cfg.beats-state.beat;
     const available=M.survivors(state)>=2&&(remaining>=2||remaining>=1&&state.returning?.progress===1);
@@ -1163,7 +1192,7 @@
   $('daily').onclick=()=>{closeMenu();daily();};$('training').onclick=()=>{saved.demoSeen=false;store();closeMenu();tutorial(1);};
   $('lore-open').onclick=()=>{openMenu();$('collection').parentElement.open=true;$('collection').scrollIntoView({block:'nearest'});};
   $('new').onclick=()=>{closeMenu();newCircle();};$('custom').onclick=()=>{const n=Number($('count').value);closeMenu();fresh(M.config(seed(),0,n),'custom');};
-  $('next').onclick=()=>mode==='free'||mode==='practice'?newCircle():mode==='daily'?newCircle():!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<5?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
+  $('next').onclick=()=>mode==='free'||mode==='practice'?newCircle():mode==='daily'?newCircle():!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<M.LESSONS?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
   $('retry').onclick=()=>mode==='free'||mode==='practice'?fresh(cfg,'practice'):mode==='daily'?newCircle():success()?fresh(cfg,mode):newCircle();
   $('rhythm-option').onchange=()=>{options.rhythm=$('rhythm-option').checked;store();render();};
   for(const id of ['untimed','sound','haptics'])$(id).onchange=()=>{options[id]=$(id).checked;store();if(id==='sound'){syncMusic(true);if(!options.sound)void audio?.suspend().catch(()=>{});}if(id==='haptics'&&!options.haptics){try{navigator.vibrate?.(0);}catch{}}if(id==='untimed'){if(options.untimed)ratedRound=false;decisionLeft=decisionLimit();schedule();}render();};
@@ -1183,5 +1212,5 @@
   window.addEventListener('iqj:save',()=>{store();musicUnlocked=false;music.sync(false);void audio?.suspend().catch(()=>{});pause();});window.addEventListener('pagehide',()=>{music.sync(false);pause();cancelAnimationFrame(frame);void audio?.close().catch(()=>{});});
   new ResizeObserver(()=>{const slot=$('board-slot'),size=Math.max(0,Math.min(slot.clientWidth,slot.clientHeight,660));$('arena').style.width=size+'px';$('arena').style.height=size+'px';$('arena').classList.toggle('compact',size<430);}).observe($('board-slot'));
   W.init();
-  try{if(location.hash.startsWith('#circle='))fresh(M.decode(location.hash.slice(8)),'custom');else if(saved.lesson<5)tutorial(saved.lesson+1);else if(dailyLocked())newCircle();else daily();}catch{if(dailyLocked())newCircle();else daily();say('invalid');render();}
+  try{if(location.hash.startsWith('#circle='))fresh(M.decode(location.hash.slice(8)),'custom');else if(saved.lesson<M.LESSONS)tutorial(saved.lesson+1);else if(dailyLocked())newCircle();else daily();}catch{if(dailyLocked())newCircle();else daily();say('invalid');render();}
 })();
