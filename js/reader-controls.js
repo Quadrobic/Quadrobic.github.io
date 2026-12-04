@@ -15,6 +15,7 @@
     let on = false;
     const music = document.getElementById("return-music");
     let musicMode = false;
+    let retryStoryMusic = false;
     const originalTitle = btn.title;
     const originalLabel = btn.getAttribute("aria-label");
     const musicLabels = {
@@ -39,12 +40,31 @@
     function playMusic() {
       if (music.ended) music.currentTime = 0;
       const attempt = music.play();
-      if (attempt) attempt.catch(() => setSoundState(false));
+      if (attempt) attempt.catch(error => {
+        setSoundState(false);
+        if (retryStoryMusic && error.name === "NotAllowedError") {
+          // A browser may refuse cross-document autoplay. Keep the requested
+          // track ready and retry at the first actual interaction.
+          window.addEventListener("pointerdown", retryMusic, true);
+          window.addEventListener("keydown", retryMusic, true);
+        }
+      });
+    }
+
+    function clearRetry() {
+      window.removeEventListener("pointerdown", retryMusic, true);
+      window.removeEventListener("keydown", retryMusic, true);
+    }
+    function retryMusic(event) {
+      if (event.target.closest?.("#sound-toggle")) return;
+      if (event.type === "keydown" && (event.repeat || event.ctrlKey || event.metaKey || event.altKey)) return;
+      clearRetry();
+      if (retryStoryMusic && musicMode && music.paused) playMusic();
     }
 
     if (music) {
       music.volume = 0.65;
-      music.addEventListener("play", () => { if (musicMode) setSoundState(true); });
+      music.addEventListener("play", () => { retryStoryMusic = false; clearRetry(); if (musicMode) setSoundState(true); });
       music.addEventListener("pause", () => { if (musicMode) setSoundState(false); });
       music.addEventListener("error", () => { if (musicMode) setSoundState(false); });
       music.addEventListener("ended", () => {
@@ -52,6 +72,7 @@
         setSoundState(false);
       });
       window.addEventListener("reading:return", () => {
+        retryStoryMusic = false; clearRetry();
         if (music.getAttribute("src") !== "audio/alquadro.mp3") music.src = "audio/alquadro.mp3";
         musicMode = true;
         on = false;
@@ -61,20 +82,17 @@
       });
     }
 
-    // Consume a short-lived, per-tab request from the story's final link.
-    if (music && /\/index(?:\.(?:en|th))?\.html$/.test(location.pathname)) {
-      let request;
-      try {
-        request = JSON.parse(sessionStorage.getItem('iqj-yard-music') || 'null');
-        sessionStorage.removeItem('iqj-yard-music');
-      } catch (_) {}
-      if (request && request.path === location.pathname &&
-          Date.now() >= request.at && Date.now() - request.at < 30000) {
-        music.src = 'audio/sap.mp3';
-        musicMode = true;
-        playMusic();
-      }
-
+    // Only the story's final link carries this explicit, storage-free request.
+    // Language redirects preserve it; ordinary visits never start this track.
+    const arrival = new URL(location.href);
+    if (music && /\/index(?:\.(?:en|th))?\.html$/.test(arrival.pathname)
+        && arrival.searchParams.get("music") === "sap") {
+      music.src = "audio/sap.mp3";
+      musicMode = true;
+      retryStoryMusic = true;
+      arrival.searchParams.delete("music");
+      try { history.replaceState(history.state, "", arrival.href); } catch (_) {}
+      playMusic();
     }
 
     function build() {

@@ -28,7 +28,7 @@ document.documentElement.classList.add("star-sealed");
 
   function goTo(lang) {
     if (lang === current || !FILES[lang]) return;
-    location.replace(FILES[lang]);
+    location.replace(FILES[lang] + location.search + location.hash);
   }
 
   if (stored && FILES[stored]) {
