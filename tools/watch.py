@@ -34,6 +34,7 @@ WATCHED = [
     ROOT / "template.html",
     ROOT / "game.html",
     ROOT / "js" / "black-sun-threads.js",
+    ROOT / "js" / "black-sun-challenge.js",
     ROOT / "js" / "black-sun-profile.js",
     ROOT / "js" / "black-sun-world.js",
     ROOT / "js" / "black-sun.js",

@@ -1,4 +1,4 @@
-# Black Sun: one game, decisions and consequences (version 6)
+# Black Sun: one game, decisions and consequences (legacy v6 and adaptive v7)
 
 A single offline RU/EN integer puzzle. No bundler, runtime library or generated
 game HTML. Maintain sources directly.
@@ -7,6 +7,7 @@ game HTML. Maintain sources directly.
 | --- | --- |
 | `game.html` | Board, explicit capacities, decision clock, settings, result |
 | `js/black-sun-threads.js` | Immutable rules, pressure generation, limits, deadline resolution and teaching hints |
+| `js/black-sun-challenge.js` | Difficulty score, parameter sampler and payable-witness audit |
 | `js/black-sun-profile.js` | Local identity, 64 cosmetic ranks, rewards and platform storage |
 | `js/black-sun.js` | Decision clock, optional rhythm, input, localization, canvas consequences, storage |
 | `js/black-sun-world.js`, `css/black-sun-world.css` | Bounded procedural decoration, solar/orb/strand presentation, cosmetic distinctions |
@@ -36,15 +37,16 @@ of its deficient plan; it is not a new metaphysical rule.
 ## Decision-first interaction
 
 Rhythm is **off by default**. Selected support contributes +1 Shakti automatically
-and refunds 1 edge at resolution. At most two distinct Jivas can receive it.
-Selecting a third is rejected with an explanation; it never silently deselects
-someone else. At most three threads can be maintained, further limited by living
-participants and available edge. Both capacities and current use appear on the
+and refunds 1 edge at resolution. Baseline circles have two support slots and
+three thread slots; adaptive limits are supplied by the current configuration.
+An extra selection is rejected with an explanation; it never silently deselects
+someone else. Thread capacity is further limited by living participants and
+available edge. Both capacities and current use appear on the
 board. Each thread costs 1 edge per contraction; reserve starts at 7 and caps at 9.
 
 Normal circles and lesson 5 begin in a ready state: players can inspect the board
-before pressing Begin. That starts a **24-second** decision window, or **40 seconds**
-in lesson 5. First four lessons have no decision deadline. On expiry, the current
+before pressing Begin. That starts the configured decision window: **24 seconds**
+at baseline or **40 seconds** in lesson 5. First four lessons have no decision deadline. On expiry, the current
 threads and support are applied automatically. Apply plan resolves earlier without
 an accuracy test. Menu/Pause stops the clock and disables editing until resumed.
 A separate No decision timer setting permits unlimited planning.
@@ -97,6 +99,69 @@ Result cards are viewport overlays: their copy can scroll, but action buttons
 remain outside that scroll area and are visible immediately. Circular labels
 scale with field size.
 
+## Adaptive challenge and two-axis progression
+
+Experience rank remains the existing 64-step, permanent XP ladder. A separate
+challenge level (1–32) tracks current difficulty, with the highest confirmed
+level retained as mastery. All old profiles start at level 1 without losing XP,
+identity, daily history or cosmetics; historical wins do not invent a skill rating.
+Level 1 preserves the former eight-Jiva, 1–3, 24-second, six-pulse balance exactly.
+
+Only newly generated timed free-play circles affect this rating. Three consecutive
+wins confirm the current level and advance one; two consecutive losses lower one.
+An opposite outcome breaks the other run. The floor is 1, the ceiling 32. Failed
+circles still earn normal XP; demotion never removes XP or confirmed mastery.
+Daily circles remain the same baseline/date task for everyone and keep their
+existing once-per-date reward. Tutorials, shared codes, custom tasks, untimed
+practice and same-circle retries do not move the rating. Enabling untimed play at
+any point permanently makes that attempt unrated. Optional rhythm is allowed in
+rated play; the audit needs only automatic +1 support, never perfect reactions.
+
+The numeric difficulty score is a **heuristic**, with baseline 100:
+
+```
+D = 100 * (N/8)^1.15 * (R/3)^0.60 * (24/T)^0.85
+        * (2/S)^0.55 * (3/L)^0.30 * ((G/N)/0.75)^1.50 * (B/6)^0.45
+Target(level) = 100 * 1.075^(level - 1)
+```
+
+N is population, R the strength range (1…R), T planning seconds, S support slots,
+L thread slots, G required survivors, and B pulses. Demands can exceed R; R describes
+strengths, not a cap on their shortages or group sums. Each axis is explicit in
+`SunChallenge.score`, including target fraction rather than target count alone.
+This is a tunable estimate of cognitive difficulty, not an empirically established
+measure. Similar scores mix different combinations rather than just shortening
+the clock. Bounds unlock in stages: up to 12 Jivas, strengths up to 9, 10–26 seconds,
+1–3 supports, 1–4 threads, variable survivor fractions and 4–10 pulses.
+
+For each seed and level the generator samples 1024 bounded parameter combinations,
+sorts their logarithmic distance from the target and checks up to 24 closest
+candidates. Every returned circle, including baseline, is audited by replaying an
+internal constructive witness through the real engine. The witness is never sent
+to the input controller and does not enable auto-play or normal-circle hints.
+Audit failure never silently relabels an easy fallback as a hard task.
+
+Pressure schedules reserve a seed-dependent witness set of G participants, rotate
+donors/recipients and vary shortage sizes and support needs. A per-pulse link-cost
+schedule totals at most `6 + B`: with initial edge 7 and +1 support refund this
+stays payable **before** each pulse, not by borrowing its future refund. Number of
+required links also respects both current tool limits and available participants.
+The audit checks these facts, fall survival and final target, using only +1
+supports. Other solutions are available; no participant is protected by a rule.
+The witness succeeds only if its support and threads are actually supplied.
+
+Adaptive share codes are version 7 and carry all physical parameters; v6 codes and
+lesson behavior remain supported unchanged. Decoded/imported tasks are practice.
+The next free circle waits for any pending award transaction before reading its
+level. Duplicate receipts and stale parallel rounds cannot advance a new level.
+The profile skill record is small and uses the same browser cookie/private Android
+storage as XP; name changes preserve it. Rating applies only to its starting level.
+
+Tests sample 24 seeds at each of 32 levels (768 complete witnesses), assert target
+score tolerance and parameter diversity, and cover migration, caps, stale outcomes,
+replays, consecutive runs, engine-enforced limits and round-trip codes. Browser
+checks exercise genuine promotion/demotion, practice exclusions and 12-Jiva layouts.
+
 ## Living-world presentation
 
 Normal play does not repeat the HUD target in a heading and permanent paragraph;
@@ -119,7 +184,8 @@ depth, cracks, shells and readable state, without decorative rotation or particl
 motion. Sound is opt-in: held notes use a pentatonic palette and losses a low tone.
 Optional rhythm adds a Perfect glyph and a cosmetic chain ring; no XP multiplier.
 
-Completed circles of at least six contractions can earn three cosmetic
+Completed baseline circles of at least six contractions, or full adaptive
+circles (4–10 pulses), can earn three cosmetic
 distinctions: everyone retained, target retained, and paid threads always giving
 support. The last requires actual paid threads, safe linked groups and no broken
 unfunded network; unrelated unsafe singletons do not invalidate useful support.
@@ -163,7 +229,7 @@ claim that every participant collapsed.
 The remaining lessons introduce threads, group arithmetic, cutting a harmful
 connection, then changing Kashaya under a decision clock. Hints explain
 one next edit. `teachingPlan` is restricted to instances with at most five Jivas;
-normal circles have no automatic solver. Math-lesson completion requires safe
+normal circles have no player-facing automatic solver. Math-lesson completion requires safe
 groups rather than merely participants not yet merged after their first fall.
 
 Negative regressions check fixed-thread/fixed-support strategies; positive
@@ -172,9 +238,9 @@ These are samples, not a proof that every strategy is interesting. Preserve both
 when tuning rules, rather than merely increasing difficulty.
 
 Daily uses the local calendar and eight Jivas, independent of progress. Another
-circle varies the seed and grows to nine/ten after three/six wins. Failures do not
-increase difficulty. Codes are version-6 validated UTF-8 base64url JSON; older
-codes are rejected because deadline failure and default support changed.
+free circle varies its seed and configuration according to the challenge rating.
+Codes are validated UTF-8 base64url JSON: v6 preserves baseline/custom tasks and
+lessons, v7 carries adaptive parameters. Earlier incompatible codes are rejected.
 
 `iqj-sun-decisions-v5` stores options, lesson progress and accounts, not an ongoing
 session. It can migrate lesson/progress data from `iqj-sun-tap-v4`, but never maps
@@ -241,6 +307,7 @@ The storage/rule adapter and pure reward functions live in
 ```
 node tests/black-sun-threads.test.cjs
 node tests/black-sun-profile.test.cjs
+node tests/black-sun-challenge.test.cjs
 node tests/black-sun-world.test.cjs
 node --check js/black-sun.js
 python3 tools/check_web.py

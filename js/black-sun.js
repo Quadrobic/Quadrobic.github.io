@@ -3,7 +3,7 @@
    Every hit returns to planning. Connection lessons have no timing task. */
 (() => {
   'use strict';
-  const W = window.SunWorld, M = window.SunThreads, P = window.JivaProfile, $ = id => document.getElementById(id);
+  const C = window.SunChallenge, W = window.SunWorld, M = window.SunThreads, P = window.JivaProfile, $ = id => document.getElementById(id);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const KEY = 'iqj-sun-decisions-v5', STEP = 1 / 120;
   const text = (el, value) => { if (el.textContent !== value) el.textContent = value; };
@@ -26,7 +26,7 @@
       "collection": "Предания",
       "assumptions": "Числа и правила игры - не доказательства трактата.",
       "helpTitle": "Как играть",
-      "help": "Джива - участник круга. Шакти - сила её движения, кашая - стягивающая хватка. Нить объединяет Шакти и кашаю связанных Джив. Если опоры не хватит, вся группа сдвинется к центру. Выбери до трёх нитей и до двух Джив для опоры до конца таймера. Каждая нить тратит 1 края на сжатии; опора даёт +1 Шакти без проверки реакции. Ритм можно включить отдельно: точное касание даст до +2. Числа - условия игры, не мера Свабхавы.",
+      "help": "Джива - участник круга. Шакти - сила её движения, кашая - стягивающая хватка. Нить объединяет Шакти и кашаю связанных Джив. Если опоры не хватит, вся группа сдвинется к центру. Лимиты нитей и опоры, цель и время заданы текущим кругом и показаны на панели. Каждая нить тратит 1 края на сжатии; опора даёт +1 Шакти без проверки реакции. Ритм можно включить отдельно: точное касание даст до +2. Числа - условия игры, не мера Свабхавы.",
       "keyboard": "В плане пробел или цифры 1-9/0 выбирают опору. Shift+Enter на двух Дживах связывает их; Delete снимает нить. Нить доступна через Tab: Enter разрывает её. Esc ставит отсчёт на паузу. Если включён ритм, пробел во время сжатия считается касанием.",
       "lesson": "Урок {n} из 5",
       "today": "Круг дня",
@@ -104,7 +104,7 @@
       "linked": "Связь создана",
       "cut": "Связь разорвана",
       "funds": "Не хватает запаса. Сними одну нить.",
-      "limit": "Можно связать не больше трёх нитей.",
+      "limit": "Все доступные нити уже использованы.",
       "cycle": "Эти Дживы уже в одной группе.",
       "merged": "Эта Джива уже в центре.",
       "anchor": "Теперь Shift+Enter на второй Дживе",
@@ -148,15 +148,21 @@
       "rhythmOption": "Дополнительно: попадать в ритм",
       "untimedOption": "Без таймера решений",
       "yourTurnRhythm": "Джива выбрана для опоры. Ты включила ритм: начни сжатие и коснись центра, когда он засветится.",
-      "normalRhythm": "У тебя 24 секунды на нити и усиления. Ритм включён: после плана точное касание даёт до +2 Шакти, промах не даёт усиления.",
+      "normalRhythm": "Выбери нити и усиления до конца отсчёта. Ритм включён: после плана точное касание даёт до +2 Шакти, промах не даёт усиления.",
       "supportChosenRhythm": "Джива выбрана для усиления. После плана потребуется касание в ритм: +1 или +2 Шакти.",
-      "supportFull": "Опора уже выбрана для двух Джив. Сними её с одной, чтобы помочь другой.",
+      "supportFull": "Все места опоры заняты. Сними её с одной Дживы, чтобы помочь другой.",
       "linksLeft": "Можно добавить нитей: {n}",
       "supportsLeft": "Можно поддержать ещё Джив: {n}",
       "planTime": "{n}",
       "noDeadline": "Без отсчёта",
       "begin": "Начать",
       "perfect": "Точно",
+      "challengeShort": "Сл. {n}",
+      "challengeDetail": "Сложность {level} / 32 · подтверждённый предел {best}. Победы: {wins}/3, поражения: {losses}/2. Три победы подряд повышают сложность, два поражения снижают. XP и подтверждённый предел не теряются.",
+      "challengeSummary": "1–{range} · {time} с · шагов: {beats}",
+      "challengeChanged": "Следующий круг: сложность {n}",
+      "challengePractice": "Практика: сложность не меняется",
+      "practiceShort": "Практика",
       "dailyRun": "Серия кругов дня: {n}",
       "distinctions": "Отличия круга",
       "whole": "Все удержались",
@@ -232,7 +238,7 @@
       "collection": "Accounts",
       "assumptions": "Game numbers and rules are not proofs about the treatise.",
       "helpTitle": "How to play",
-      "help": "A Jiva is a participant. Shakti is the force of its movement; Kashaya is the constricting grip. A thread combines the linked Jivas’ Shakti and Kashaya. Insufficient support pulls the whole group inward. Choose at most three threads and two supported Jivas before the deadline. Each thread costs 1 edge per contraction; support adds +1 Shakti without a reaction test. Enable rhythm separately for up to +2. These numbers are game rules, not measurements of Svabhava.",
+      "help": "A Jiva is a participant. Shakti is the force of its movement; Kashaya is the constricting grip. A thread combines the linked Jivas’ Shakti and Kashaya. Insufficient support pulls the whole group inward. Thread/support limits, target and time belong to the current circle and appear on the HUD. Each thread costs 1 edge per contraction; support adds +1 Shakti without a reaction test. Enable rhythm separately for up to +2. These numbers are game rules, not measurements of Svabhava.",
       "keyboard": "During planning, Space or keys 1-9/0 select support. Shift+Enter on two Jivas ties them; Delete cuts a thread. Tab reaches threads: Enter cuts one. Esc pauses the countdown. If rhythm is enabled, Space during contraction is a tap.",
       "lesson": "Lesson {n} of 5",
       "today": "Daily circle",
@@ -310,7 +316,7 @@
       "linked": "Thread tied",
       "cut": "Thread cut",
       "funds": "Not enough reserve. Cut a thread.",
-      "limit": "At most three threads.",
+      "limit": "All available threads are in use.",
       "cycle": "These Jivas are already in one group.",
       "merged": "This Jiva is already in the center.",
       "anchor": "Now Shift+Enter on the second Jiva",
@@ -354,15 +360,21 @@
       "rhythmOption": "Optional: time a rhythm tap",
       "untimedOption": "No decision timer",
       "yourTurnRhythm": "The Jiva is selected. You enabled rhythm: start the contraction and tap when the center lights up.",
-      "normalRhythm": "You have 24 seconds for threads and boosts. Rhythm is enabled: after planning, an accurate tap gives up to +2 Shakti; a miss gives no boost.",
+      "normalRhythm": "Choose threads and boosts before the countdown ends. Rhythm is enabled: after planning, an accurate tap gives up to +2 Shakti; a miss gives no boost.",
       "supportChosenRhythm": "Jiva selected for a boost. After planning, a rhythm tap gives +1 or +2 Shakti.",
-      "supportFull": "Two Jivas already have support. Deselect one to support another.",
+      "supportFull": "All support slots are used. Deselect one to support another.",
       "linksLeft": "More threads available: {n}",
       "supportsLeft": "More Jivas you can support: {n}",
       "planTime": "{n}",
       "noDeadline": "No countdown",
       "begin": "Begin",
       "perfect": "Perfect",
+      "challengeShort": "Lv. {n}",
+      "challengeDetail": "Challenge {level} / 32 · highest confirmed {best}. Wins: {wins}/3, losses: {losses}/2. Three consecutive wins raise difficulty; two losses lower it. XP and confirmed mastery are retained.",
+      "challengeSummary": "1–{range} · {time}s · {beats} pulses",
+      "challengeChanged": "Next circle: challenge {n}",
+      "challengePractice": "Practice: challenge rating unchanged",
+      "practiceShort": "Practice",
       "dailyRun": "Daily-circle streak: {n}",
       "distinctions": "Circle distinctions",
       "whole": "Everyone held",
@@ -434,6 +446,7 @@
   const options = { rhythm:saved.rhythm === true, untimed:saved.untimed === true, sound:saved.sound === true, haptics:saved.haptics === true };
   const profileStore=P.browserStore();
   let player=profileStore.read(),lastReward=null,roundID='',pendingAwards=new Map();
+  let ratedRound=false,awardSettlement=Promise.resolve();
   let decisionLeft=0, scene=null, sceneElapsed=0, lastExpired=false;
   let state, cfg, ghost, mode, phase = 'plan', resumePhase = 'plan', finished = false, viewing = false;
   let selected = new Set(), pointers = new Map(), rhythmPointers = new Set(), anchor = null, snapshots = [], ghosts = [];
@@ -444,13 +457,14 @@
   const decisionLimit = () => options.untimed ? 0 : M.decisionSeconds(cfg);
   const clocked = () => timed() || phase==='plan' && decisionLimit()>0 || phase==='impact' || phase==='outcome';
   const mathLesson = () => cfg.lesson >= 2 && cfg.lesson <= 4;
+  const fallenRadius = () => cfg.count>10?.86:.64;
   const orbit = () => cfg.lesson>0&&cfg.lesson<5 ? 235 : 220;
   const shown = () => finished && viewing ? ($('ghost').checked ? ghosts : snapshots)[Number($('rewind').value)] || state : state;
   function store() { try { localStorage.setItem(KEY,JSON.stringify({...saved,...options})); } catch {} }
   function say(key,args={}) { notice = key; noticeArgs = args; }
   function point(n) {
     const needy=M.loads(state).findIndex((load,i)=>load>state.nodes[i].strength);
-    const radius = (phase === 'demo' || phase === 'paused' && resumePhase === 'demo') && cfg.lesson === 1 && demoFall && n.id===needy ? .23 : n.merged ? .23 : n.falls ? .64 : 1;
+    const radius = (phase === 'demo' || phase === 'paused' && resumePhase === 'demo') && cfg.lesson === 1 && demoFall && n.id===needy ? .23 : n.merged ? .23 : n.falls ? fallenRadius() : 1;
     return { x:300+Math.cos(n.angle)*orbit()*radius, y:300+Math.sin(n.angle)*orbit()*radius };
   }
   function plannedBoost() {
@@ -486,7 +500,8 @@
   function renderProfile(expanded=false) {
     const r=P.rank(player.xp,lang);W.rank(r.index);
     text($('profile-name'),player.name||t('namePrompt'));
-    text($('profile-rank'),r.title);
+    text($('profile-rank'),r.title);text($('profile-level'),t('challengeShort',{n:player.skill.level}));
+    $('profile-level').title=t('challengeDetail',{level:player.skill.level,best:player.skill.mastered||'—',wins:player.skill.wins,losses:player.skill.losses});
     const run=P.dailyStreak(player,P.day());$('daily-run').hidden=!run;text($('daily-run'),'☉ '+run);
     $('daily-run').title=t('dailyRun',{n:run});$('daily-run').setAttribute('aria-label',t('dailyRun',{n:run}));
     $('profile-open').style.setProperty('--jiva-hue',String(parseInt(player.id.slice(0,6),16)%360));
@@ -495,6 +510,7 @@
     $('daily').disabled=dailyLocked();text($('daily'),t(dailyLocked()?'dailyUsed':'dailyOffer'));
     if(!expanded&&!$('profile-dialog').open)return;
     text($('profile-title'),t('profileTitle'));text($('profile-identity'),t('identity',{id:player.id.slice(0,6).toUpperCase()}));
+    text($('challenge-detail'),t('challengeDetail',{level:player.skill.level,best:player.skill.mastered||'—',wins:player.skill.wins,losses:player.skill.losses}));
     text($('rank-title'),t('rankNumber',{n:r.number})+' · '+r.title);
     $('rank-progress').value=r.progress;$('rank-progress').setAttribute('aria-label',t('rankNumber',{n:r.number}));
     text($('rank-detail'),r.next===null?t('rankMax',{xp:player.xp}):t('rankDetail',{xp:player.xp,rank:P.rank(r.next,lang).title,left:r.next-player.xp}));
@@ -513,9 +529,9 @@
   }
   function awardRound() {
     const id=roundID;
-    const metadata={id,lesson:cfg.lesson,beats:cfg.beats,count:cfg.count,success:success(),all:M.survivors(state)===cfg.count,daily:mode==='daily'&&cfg.lesson===0&&cfg.count===8&&cfg.beats===6,day:mode==='daily'?cfg.seed.slice(6):''};
+    const metadata={id,lesson:cfg.lesson,beats:cfg.beats,count:cfg.count,success:success(),all:M.survivors(state)===cfg.count,daily:mode==='daily'&&cfg.lesson===0&&cfg.count===8&&cfg.beats===6,day:mode==='daily'?cfg.seed.slice(6):'',rated:ratedRound&&!options.untimed,level:cfg.challenge?.level||1};
     pendingAwards.set(id,metadata);renderProfile(false);
-    profileStore.award(metadata).then(receipt=>{
+    awardSettlement=profileStore.award(metadata).then(receipt=>{
       pendingAwards.delete(id);player=receipt.profile;
       if(roundID===id)lastReward=receipt;
       renderProfile(false);if(finished)renderEnding();
@@ -534,6 +550,8 @@
     else if(lastReward.reason==='storage-failed')parts.push(t('storageFailed'));
     else if(cfg.lesson)parts.push(t('practiceReward'));
     if(lastReward.reason==='daily')parts.push(t('dailyAward'));
+    if(lastReward.difficultyChange)parts.push(t('challengeChanged',{n:player.skill.level}));
+    else if(!cfg.lesson&&!ratedRound&&mode!=='daily')parts.push(t('challengePractice'));
     text($('reward'),parts.join(' · '));
   }
   function openProfile() {
@@ -546,8 +564,9 @@
     const result=await profileStore.rename($('jiva-name').value);player=result.profile;renderProfile(true);
     text($('profile-status'),t(profileStore.persistent()?'savedName':'storageFailed'));
   };
-  function fresh(input,kind='daily') {
+  function fresh(input,kind='daily',rated=false) {
     cancelAnimationFrame(frame); cfg = M.validate(input); state = M.create(cfg); ghost = M.create(cfg); mode = kind;
+    ratedRound=rated&&!options.untimed;
     roundID=P.id();lastReward=null;newLore=[];perfectChain=0;
     phase = M.decisionSeconds(cfg)>0 ? 'ready' : 'plan'; finished = viewing = false;
     decisionLeft=decisionLimit();scene=null;sceneElapsed=0;lastExpired=false;$('scene').hidden=true; pointers.clear(); rhythmPointers.clear(); anchor = null; hint = null; focusGroup = null; notice = '';
@@ -569,7 +588,12 @@
   }
   const tutorial = n => fresh(M.config('lesson:'+n,n),'lesson');
   const seed = () => globalThis.crypto?.randomUUID?.() || String(Date.now());
-  const newCircle = () => fresh(M.config(seed(),0,Math.min(10,8+Math.floor(saved.wins/3))),'free');
+  const newCircle = () => {
+    const startNext=()=>{player=profileStore.read();fresh(C.generate(seed(),player.skill.level),'free',true);};
+    // Keep ordinary navigation synchronous; only pending storage needs a wait.
+    if(pendingAwards.size)return awardSettlement.then(startNext);
+    startNext();
+  };
   function buildBeads() {
     $('beads').replaceChildren();
     for (const n of state.nodes) {
@@ -640,7 +664,7 @@
     if(phase!=='plan'||finished)return;
     if(cfg.lesson===1){say('firstPick');render();return;}
     const result=M.toggle(state,a,b);state=result.state;hint=null;focusGroup=a;
-    say({linked:'linked',cut:'cut',cost:state.links.length>=M.RULES.linkCap?'limit':'funds',cycle:'cycle',merged:'merged',invalid:'cycle'}[result.event]);
+    say({linked:'linked',cut:'cut',cost:state.links.length>=M.linkLimit(state)?'limit':'funds',cycle:'cycle',merged:'merged',invalid:'cycle'}[result.event]);
     if(result.event==='linked')describeGroup(a);
     W.feedback(result.event==='linked'?'linked':result.event==='cut'?'cut':'invalid',point(state.nodes[a]),point(state.nodes[b]));
     render();
@@ -734,9 +758,12 @@
     const s=shown(),base=M.preview(s),boost=plannedBoost(),loads=M.loads(s);
     const forecast=finished?s:M.expire(s,boost),potential=finished?base:forecast.record.at(-1).groups;
     text($('goal'),cfg.lesson?t('goal'+cfg.lesson):t('survivalGoal'));
-    text($('coach'),coaching());text($('round-name'),cfg.lesson?t('lesson',{n:cfg.lesson}):mode==='daily'?t('today')+' '+cfg.seed.replace(/^daily:/,''):t('circle'));
+    text($('coach'),coaching());text($('round-name'),cfg.lesson?t('lesson',{n:cfg.lesson}):mode==='daily'?t('today')+' '+cfg.seed.replace(/^daily:/,''):!ratedRound?t('practiceShort'):t('circle'));
     paintHud(s,forecast);W.progress(s.beat,cfg.beats);$('web').querySelector('.rim').setAttribute('r',orbit());
     paintDeadline();
+    const p=cfg.challenge;
+    text($('challenge-summary'),p?t('challengeShort',{n:p.level})+' · '+t('challengeSummary',{range:p.range,time:p.seconds,beats:cfg.beats}):'');
+    $('challenge-summary').title=p?'D '+C.score(cfg)+' · '+t('supportsLeft',{n:p.supports})+' · '+t('linksLeft',{n:p.links}):'';
     $('menu-toggle').disabled=phase==='outcome';$('profile-open').disabled=phase==='outcome';
 
     for(const n of s.nodes){
@@ -972,7 +999,7 @@
       const lastHit=state.record.at(-1);
       for(const n of state.nodes){
         const prev=scene.previous.nodes[n.id],bad=n.falls>prev.falls;
-        const r=n.merged?.23:n.falls?.64:1,x=300+Math.cos(n.angle)*orbit()*r,y=300+Math.sin(n.angle)*orbit()*r;
+        const r=n.merged?.23:n.falls?fallenRadius():1,x=300+Math.cos(n.angle)*orbit()*r,y=300+Math.sin(n.angle)*orbit()*r;
         ctx.strokeStyle=bad?'#ff9b9b':'#b6f1ce';ctx.lineWidth=4;
         ctx.beginPath();ctx.arc(x,y,22+25*p,0,Math.PI*2);ctx.stroke();
         if(n.merged&&!prev.merged){for(let i=0;i<12;i++){
@@ -986,8 +1013,8 @@
     ctx.fillStyle=kind==='collapse'?'rgba(3,2,7,'+(.2+.75*p)+')':'rgba(13,8,22,.75)';ctx.fillRect(0,0,600,600);
     const squeeze=kind==='collapse'?Math.pow(1-p,1.8):p<.25?1-p/.25:0;
     for(const n of scene.previous.nodes){
-      const initialRadius=n.merged?.23:n.falls?.64:1;
-      const actual=state.nodes[n.id],destination=actual.merged?.23:actual.falls?.64:1;
+      const initialRadius=n.merged?.23:n.falls?fallenRadius():1;
+      const actual=state.nodes[n.id],destination=actual.merged?.23:actual.falls?fallenRadius():1;
       const travel=kind==='collapse'?initialRadius*squeeze:p<.25?initialRadius*squeeze:M.clamp((p-.25)/.5,0,1)*destination;
       const twist=kind==='collapse'?p*p*1.1:p<.25?p*.8:.2;
       const x=300+Math.cos(n.angle+twist)*orbit()*travel,y=300+Math.sin(n.angle+twist)*orbit()*travel;
@@ -1048,7 +1075,7 @@
   function success(){return cfg.lesson?M.taught(state):M.won(state);}
   function renderEnding() {
     const ok=success(),awards=W.distinctions(state,M.goal(cfg));
-    $('result-stars').hidden=!!cfg.lesson||cfg.beats<6;$('result-stars').setAttribute('aria-label',t('distinctions'));
+    $('result-stars').hidden=!!cfg.lesson||cfg.beats<(cfg.version===7?4:6);$('result-stars').setAttribute('aria-label',t('distinctions'));
     const awardStamp=lang+':'+awards.join(',')+':'+roundID;
     if($('result-stars').dataset.stamp!==awardStamp){
       $('result-stars').dataset.stamp=awardStamp;$('result-stars').replaceChildren();
@@ -1065,8 +1092,9 @@
     if(cfg.lesson===1)story=ok?t('firstWin'):t('firstWrong');
     if(cfg.lesson===2&&!state.linked)story=t('needLink');if(cfg.lesson===4&&!state.cut)story=t('needCut');
     text($('ending-text'),story);
-    text($('next'),mode==='daily'?t('new'):!ok?t('retry'):cfg.lesson&&cfg.lesson<5?t('nextLesson',{n:cfg.lesson+1}):cfg.lesson?t(dailyLocked()?'new':'dailyNext'):t('new'));
-    $('retry').hidden=mode==='daily'||cfg.lesson>0&&!ok;text($('retry'),ok?cfg.lesson?t('repeatLesson'):t('repeatCircle'):t('new'));renderReward();
+    $('next').disabled=pendingAwards.has(roundID);
+    text($('next'),mode==='free'||mode==='practice'?t('new'):mode==='daily'?t('new'):!ok?t('retry'):cfg.lesson&&cfg.lesson<5?t('nextLesson',{n:cfg.lesson+1}):cfg.lesson?t(dailyLocked()?'new':'dailyNext'):t('new'));
+    $('retry').hidden=mode==='daily'||cfg.lesson>0&&!ok;text($('retry'),mode==='free'||mode==='practice'?t('repeatCircle'):ok?cfg.lesson?t('repeatLesson'):t('repeatCircle'):t('new'));renderReward();
   }
   function openMenu(){pause();player=profileStore.read();renderProfile(false);$('menu').showModal();$('menu-toggle').setAttribute('aria-expanded','true');}
   function closeMenu(){$('menu').close();$('menu-toggle').setAttribute('aria-expanded','false');}
@@ -1075,10 +1103,10 @@
   $('daily').onclick=()=>{closeMenu();daily();};$('training').onclick=()=>{saved.demoSeen=false;store();closeMenu();tutorial(1);};
   $('lore-open').onclick=()=>{openMenu();$('collection').parentElement.open=true;$('collection').scrollIntoView({block:'nearest'});};
   $('new').onclick=()=>{closeMenu();newCircle();};$('custom').onclick=()=>{const n=Number($('count').value);closeMenu();fresh(M.config(seed(),0,n),'custom');};
-  $('next').onclick=()=>mode==='daily'?newCircle():!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<5?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
-  $('retry').onclick=()=>mode==='daily'?newCircle():success()?fresh(cfg,mode):newCircle();
+  $('next').onclick=()=>mode==='free'||mode==='practice'?newCircle():mode==='daily'?newCircle():!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<5?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
+  $('retry').onclick=()=>mode==='free'||mode==='practice'?fresh(cfg,'practice'):mode==='daily'?newCircle():success()?fresh(cfg,mode):newCircle();
   $('rhythm-option').onchange=()=>{options.rhythm=$('rhythm-option').checked;store();render();};
-  for(const id of ['untimed','sound','haptics'])$(id).onchange=()=>{options[id]=$(id).checked;store();if(id==='untimed'){decisionLeft=decisionLimit();schedule();}render();};
+  for(const id of ['untimed','sound','haptics'])$(id).onchange=()=>{options[id]=$(id).checked;store();if(id==='untimed'){if(options.untimed)ratedRound=false;decisionLeft=decisionLimit();schedule();}render();};
   $('language').onclick=()=>{lang=lang==='ru'?'en':'ru';const u=new URL(location.href);u.searchParams.set('lang',lang);try{history.replaceState(null,'',u);}catch{}localize();};
   $('share').onclick=async()=>{$('code').value=M.encode(cfg);try{await navigator.clipboard.writeText($('code').value);$('code-status').textContent=t('copied');}catch{$('code').focus();$('code').select();$('code-status').textContent=t('manual');}};
   $('load').onclick=()=>{try{const input=M.decode($('code').value);closeMenu();fresh(input,'custom');}catch{$('code-status').textContent=t('invalid');}};

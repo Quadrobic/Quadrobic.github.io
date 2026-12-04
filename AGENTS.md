@@ -23,7 +23,7 @@ contain hundreds of kilobytes of embedded or exported proofs.
 | Claim status / bibliography | `agda/web_annotations.py` / `agda/web_readings.py` | `python3 agda/build_web.py`, then web build |
 | Formalization presentation | `agda/web_content.py`, `agda/web_template.html` | Same formalization build |
 | Agda proofs | `agda/Imperium/*.agda`; see `agda/README.md` | `python3 agda/check.py` |
-| Black Sun game | `game.html`, `js/black-sun-threads.js`, `js/black-sun-profile.js`, `js/black-sun.js`, `css/black-sun.css`; visuals: `js/black-sun-world.js`, `css/black-sun-world.css`; entry: `js/game-entry.js`, `css/game-entry.css` | `node tests/black-sun-threads.test.cjs`; `node tests/black-sun-profile.test.cjs`; `node tests/black-sun-world.test.cjs`; browser check; see `GAME.md` |
+| Black Sun game | `game.html`, `js/black-sun-threads.js`, `js/black-sun-challenge.js`, `js/black-sun-profile.js`, `js/black-sun.js`, `css/black-sun.css`; visuals: `js/black-sun-world.js`, `css/black-sun-world.css`; entry: `js/game-entry.js`, `css/game-entry.css` | `node tests/black-sun-threads.test.cjs`; `node tests/black-sun-profile.test.cjs`; `node tests/black-sun-challenge.test.cjs`; `node tests/black-sun-world.test.cjs`; browser check; see `GAME.md` |
 | Android | `android/`; see `android/README.md` | Only build APK when explicitly requested |
 
 ## Editing boundaries

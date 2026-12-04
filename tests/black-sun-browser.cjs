@@ -170,8 +170,11 @@ class CDP{
   assert.equal(await js('document.querySelectorAll("#rank-list li").length'),64);
   const shot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-jiva-profile.png',Buffer.from(shot.data,'base64'));
   await js('document.querySelector("#profile-close").click()');
-  const awardConfig={version:6,seed:'balance:0',lesson:0,count:8,beats:6};
-  await load(awardConfig);await js('document.querySelector("#play").click()');
+  // Fixture puts the existing profile one genuine win away from promotion.
+  await js('(()=>{const p=JivaProfile.browserStore().read();p.skill={level:1,mastered:0,wins:2,losses:0,played:2};document.cookie="iqj_jiva_profile="+encodeURIComponent(JSON.stringify(p))+"; Path=/; SameSite=Lax";window.originalGenerate=SunChallenge.generate;SunChallenge.generate=(...args)=>(window.ratedConfig=originalGenerate(...args));})()');
+  await menu();await js('document.querySelector("#new").click()');await c.until('window.ratedConfig?.version===7');
+  const awardConfig=await js('window.ratedConfig');assert.equal(awardConfig.challenge.level,1);
+  await js('document.querySelector("#play").click()');
   await js(`window.awardState=SunThreads.create(${JSON.stringify(awardConfig)})`);
   for(let beat=0;beat<6;beat++){
     await c.until('!document.querySelector("#play").hidden||!document.querySelector("#ending").hidden');
@@ -187,11 +190,30 @@ class CDP{
   }
   await ending();
   assert.equal(await js('document.querySelectorAll("#result-stars .result-star").length'),3);
+  assert.equal((await data()).skill.level,2);assert.equal((await data()).skill.mastered,1);
   assert.ok(await js('JSON.parse(localStorage.getItem("iqj-sun-decisions-v5")).badges.includes("goal")'));
   if(await js('!document.querySelector("#lore-open").hidden'))await js('document.querySelector("#lore-open").click()');else await menu();
   assert.ok(await js('document.querySelectorAll("#collection .lore-entry").length>0'));
   await js('document.querySelector("#menu-close").click()');
   console.log('PASS: cosmetic result distinctions, persisted lore journal and visible two-day completion streak.');
+  async function failCircle(){
+    await js('document.querySelector("#play").click()');
+    for(let step=0;step<12;step++){
+      await c.until('!document.querySelector("#play").hidden||!document.querySelector("#ending").hidden');
+      if(await js('!document.querySelector("#ending").hidden')){await ending();return;}
+      await js('[...document.querySelectorAll(".bead.selected")].forEach(el=>el.click());document.querySelector("#play").click()');
+    }
+    throw Error('loss circle did not end');
+  }
+  await js('(()=>{const p=JivaProfile.browserStore().read();p.skill.losses=1;document.cookie="iqj_jiva_profile="+encodeURIComponent(JSON.stringify(p))+"; Path=/; SameSite=Lax";window.ratedConfig=null;})()');
+  await menu();await js('document.querySelector("#new").click()');await c.until('window.ratedConfig?.challenge.level===2');
+  await failCircle();assert.equal((await data()).skill.level,1);assert.equal((await data()).skill.mastered,1);
+  const skillBeforePractice=(await data()).skill;
+  await js('document.querySelector("#retry").click()');await failCircle();assert.deepEqual((await data()).skill,skillBeforePractice);
+  await menu();await js('document.querySelector("#untimed").click();document.querySelector("#new").click()');
+  await failCircle();assert.deepEqual((await data()).skill,skillBeforePractice);
+  await menu();await js('document.querySelector("#untimed").click();document.querySelector("#menu-close").click()');
+  console.log('PASS: real rated promotion/demotion, retained mastery, unrated retries and untimed practice.');
   // Optional rhythm has visual feedback only; the hit target stays stationary.
   await menu();await js('document.querySelector("#training").click()');
   await menu();await js('document.querySelector("#rhythm-option").click();document.querySelector("#menu-close").click()');
@@ -213,6 +235,10 @@ class CDP{
   await js('SunWorld.rank(63)');assert.equal(await js('document.querySelector("#arena").dataset.sunStyle'),'7');
   await js('SunThreads.decisionSeconds=oldWorldSeconds;document.querySelector("#pause").click()');
   console.log('PASS: Perfect/chain feedback, stationary touch targets, rank cosmetic and complete support-badge clearance.');
+  const advanced=await js('SunChallenge.generate("layout-high",32)');advanced.count=12;advanced.challenge.goal=11;
+  await load(advanced);for(const [w,h]of[[1360,1000],[390,844],[320,568],[844,390]])await layout(w,h);
+  assert.equal(await js('document.querySelectorAll(".bead").length'),12);
+  await layout(390,844);const adaptiveShot=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/iqj-adaptive.png',Buffer.from(adaptiveShot.data,'base64'));
   assert.deepEqual(c.errors,[]);
   console.log('PASS: next-day eligibility, slow rank advancement, profile pauses decisions, localized ranks and persistent daily claims.');
  } finally {c?.ws.close();try{process.kill(-chrome.pid,'SIGTERM');}catch{}server.close();}

@@ -102,3 +102,8 @@ main:not(.tutorial) #stage-footer { grid-row:4; }
 
 /* Reserve feedback space so choosing support never shifts the touch targets. */
 main:not(.tutorial) #stage-footer { min-height:40px; justify-content:center; }
+
+#profile-level { flex-shrink:0; color:var(--green); font-size:12px; }
+#challenge-detail { font:14px/1.5 var(--ui); color:var(--green); }
+#challenge-summary { text-align:right; color:#c7b9d3; font-size:13px; }
+#challenge-summary:empty { display:none; }

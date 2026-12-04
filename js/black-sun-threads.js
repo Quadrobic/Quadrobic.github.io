@@ -16,22 +16,60 @@
     return { version:6, seed:String(seed), lesson, count:lesson ? sizes[lesson] : count, beats:lesson >= 1 && lesson <= 4 ? 1 : lesson === 5 ? 3 : 6 };
   }
   function validate(c) {
-    if (!c || c.version !== 6 || typeof c.seed !== 'string' || c.seed.length > 100 || !Number.isInteger(c.lesson) || c.lesson < 0 || c.lesson > 5 || !Number.isInteger(c.count) || c.count < 1 || c.count > 10 || !Number.isInteger(c.beats) || c.beats < 1 || c.beats > 12 || c.lesson && c.count !== sizes[c.lesson] || !c.lesson && c.count < 4) throw Error('Invalid circle');
-    return { version:6, seed:c.seed, lesson:c.lesson, count:c.count, beats:c.beats };
+    if(!c||![6,7].includes(c.version)||typeof c.seed!=='string'||c.seed.length>100||!Number.isInteger(c.lesson)||c.lesson<0||c.lesson>5||!Number.isInteger(c.count)||c.count<1||c.count>(c.version===7?12:10)||!Number.isInteger(c.beats)||c.beats<1||c.beats>12||c.lesson&&c.count!==sizes[c.lesson]||!c.lesson&&c.count<4)throw Error('Invalid circle');
+    const out={version:c.version,seed:c.seed,lesson:c.lesson,count:c.count,beats:c.beats};
+    if(c.version===7){
+      const p=c.challenge;
+      if(c.lesson||!p||!Number.isInteger(p.level)||p.level<1||p.level>32||!Number.isInteger(p.range)||p.range<3||p.range>9||!Number.isInteger(p.seconds)||p.seconds<10||p.seconds>30||!Number.isInteger(p.links)||p.links<1||p.links>4||!Number.isInteger(p.supports)||p.supports<1||p.supports>3||!Number.isInteger(p.goal)||p.goal<5||p.goal>c.count||c.count<8||c.beats<4||c.beats>10)throw Error('Invalid challenge');
+      out.challenge={level:p.level,range:p.range,seconds:p.seconds,links:p.links,supports:p.supports,goal:p.goal};
+    }
+    return out;
+  }
+  const baseline = c => c.version===6 || c.count===8&&c.beats===6&&c.challenge.range===3&&c.challenge.seconds===24&&c.challenge.links===3&&c.challenge.supports===2&&c.challenge.goal===6;
+  function seededOrder(seed,count) {
+    const order=Array.from({length:count},(_,i)=>i),rng=random(seed);
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    return order;
+  }
+  // Construct a fair pressure schedule with a finite, payable witness. This is
+  // generation structure, not an auto-player: the UI never applies these moves.
+  function adaptiveLoads(s,offset) {
+    const c=s.cfg,p=c.challenge,t=s.beat+offset,kept=seededOrder(c.seed+':kept',c.count).slice(0,p.goal);
+    const budget=6+c.beats,base=Math.floor(budget/c.beats),extra=budget%c.beats;
+    const extraBeats=seededOrder(c.seed+':cost',c.beats).slice(0,extra);
+    const k=Math.min(p.links,base+(extraBeats.includes(t%c.beats)?1:0),Math.floor((kept.length-1)/2));
+    const high=kept.filter(i=>s.nodes[i].strength>=2),rotation=t%high.length;
+    const donors=Array.from({length:k},(_,j)=>high[(rotation+j)%high.length]);
+    const rest=seededOrder(c.seed+':receive:'+t,c.count).filter(i=>kept.includes(i)&&!donors.includes(i));
+    const support=Math.min(p.supports,Math.max(1,3-k),rest.length-k),rng=random(c.seed+':gaps:'+t);
+    const pull=s.nodes.map(n=>n.strength+(kept.includes(n.id)?0:1+Math.floor(rng()*Math.max(1,Math.floor(p.range/3)))));
+    for(let j=0;j<k;j++){
+      const gap=1+Math.floor(rng()*Math.min(s.nodes[donors[j]].strength-1,Math.max(1,Math.floor(p.range/2))));
+      pull[donors[j]]-=gap;pull[rest[j]]+=gap;
+    }
+    for(const id of rest.slice(k,k+support))pull[id]++;
+    return pull;
   }
   function create(input) {
     const cfg = validate(input), rng = random(cfg.seed), high = Math.ceil(cfg.count / 2);
     const strengths = cfg.lesson === 1 ? [3, 1] : cfg.lesson === 2 ? [3, 1] : cfg.lesson === 3 ? [3, 1, 1, 2, 1] : cfg.lesson === 4 ? [3, 1, 2] : Array.from({ length:cfg.count }, (_, i) => i < high ? (i < 2 ? 3 : 2) : 1);
     // Shuffle spatial identities, not just the pressure noise: the top bead is not always a donor.
     if (!cfg.lesson) for (let i = strengths.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [strengths[i], strengths[j]] = [strengths[j], strengths[i]]; }
+    if(!baseline(cfg)){
+      const kept=seededOrder(cfg.seed+':kept',cfg.count).slice(0,cfg.challenge.goal);
+      const r=random(cfg.seed+':strengths'),cap=cfg.challenge.range;
+      for(let i=0;i<strengths.length;i++)strengths[i]=1+Math.floor(r()*cap);
+      for(const id of kept.slice(0,Math.max(2,Math.ceil(kept.length/2))))strengths[id]=2+Math.floor(r()*(cap-1));
+    }
     const nodes = strengths.map((strength, id) => ({ id, strength, angle:-Math.PI / 2 + id * Math.PI * 2 / cfg.count, falls:cfg.lesson === 4 && id < 2 ? 1 : 0, merged:false, role:'voice' }));
     if (!cfg.lesson) {
-      const strong = nodes.find(n => n.strength >= 2), weak = nodes.filter(n => n.strength === 1).at(-1);
+      const strong = nodes.find(n => n.strength >= 2), weak = nodes.filter(n=>n.strength===1).at(-1)||nodes.filter(n=>n!==strong).at(-1);
       strong.role = 'siddha'; weak.role = 'closer';
     }
     return { cfg, nodes, links:cfg.lesson === 4 ? [[0, 1]] : [], edge:RULES.edge, beat:0, linked:false, cut:false, record:[] };
   }
   function loads(s, offset = 0) {
+    if(!baseline(s.cfg))return adaptiveLoads(s,offset);
     if (s.cfg.lesson === 1) return [1, 2];
     if (s.cfg.lesson === 2) return [1, 3];
     if (s.cfg.lesson === 3) return [1, 2, 2, 1, 2];
@@ -53,7 +91,7 @@
     const rng = random(c.seed + ':rhythm');
     return Array.from({ length:c.beats }, (_, i) => base[i % base.length] + (c.lesson ? 0 : Math.round((rng()-.5)*30)/100));
   }
-  const goal = c => c.lesson === 4 ? 2 : c.lesson ? c.count : Math.ceil(c.count * .75);
+  const goal = c => c.version===7?c.challenge.goal:c.lesson === 4 ? 2 : c.lesson ? c.count : Math.ceil(c.count * .75);
   function connected(s, a, b) { return s.links.some(([x, y]) => x === a && y === b || x === b && y === a); }
   function components(s) {
     const groups = [], seen = new Set();
@@ -118,9 +156,9 @@
     next.record.at(-1).broken = broken;
     return next;
   }
-  const decisionSeconds = c => c.lesson > 0 && c.lesson < 5 ? 0 : c.lesson === 5 ? 40 : 24;
-  const linkLimit = s => s.cfg.lesson === 1 ? 0 : Math.max(0, Math.min(RULES.linkCap,s.edge,s.nodes.filter(n=>!n.merged).length-1));
-  const supportLimit = s => Math.min(s.cfg.lesson===1?1:RULES.supportCap,s.nodes.filter(n=>!n.merged).length);
+  const decisionSeconds = c => c.version===7?c.challenge.seconds:c.lesson > 0 && c.lesson < 5 ? 0 : c.lesson === 5 ? 40 : 24;
+  const linkLimit = s => s.cfg.lesson === 1 ? 0 : Math.max(0, Math.min(s.cfg.version===7?s.cfg.challenge.links:RULES.linkCap,s.edge,s.nodes.filter(n=>!n.merged).length-1));
+  const supportLimit = s => Math.min(s.cfg.version===7?s.cfg.challenge.supports:s.cfg.lesson===1?1:RULES.supportCap,s.nodes.filter(n=>!n.merged).length);
   const survivors = s => s.nodes.filter(n => !n.merged).length;
   const won = s => survivors(s) >= goal(s.cfg);
   function outcome(s) { const n = survivors(s); return !n ? 'sealed' : n === s.nodes.length ? 'all' : n === 1 ? 'one' : won(s) ? 'opened' : 'few'; }
@@ -146,7 +184,7 @@
         const cost = links.length * 100 + edits * 3 + (support === null ? 0 : 1);
         if (cost < score) { best = { links:clone(links), support }; score = cost; }
       }
-      if (links.length >= Math.min(RULES.linkCap,s.edge)) return;
+      if (links.length >= Math.min(s.cfg.version===7?s.cfg.challenge.links:RULES.linkCap,s.edge)) return;
       for (let i = from; i < pairs.length; i++) {
         const [a,b] = pairs[i];
         if (components(trial).some(g => g.includes(a) && g.includes(b))) continue;
@@ -162,6 +200,6 @@
     const part = code.trim().split('#circle=').pop();
     return validate(JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))));
   }
-  const api = { RULES, clamp, clone, random, dateSeed, config, validate, create, loads, intervals, goal, connected, components, toggle, tapGrade, bonuses, preview, pulse, expire, decisionSeconds, linkLimit, supportLimit, survivors, won, outcome, taught, teachingPlan, encode, decode };
+  const api = { RULES, clamp, clone, random, seededOrder, baseline, dateSeed, config, validate, create, loads, intervals, goal, connected, components, toggle, tapGrade, bonuses, preview, pulse, expire, decisionSeconds, linkLimit, supportLimit, survivors, won, outcome, taught, teachingPlan, encode, decode };
   if (typeof module !== 'undefined') module.exports = api; else root.SunThreads = api;
 })(globalThis);

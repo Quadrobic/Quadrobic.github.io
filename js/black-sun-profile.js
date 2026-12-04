@@ -8,6 +8,7 @@
     en:['Spark','Listening','Channel','Edge','Encounter','Resonance','Support','Open Circle']
   };
   const STEPS = ['I','II','III','IV','V','VI','VII','VIII'];
+  const CHALLENGE_LEVELS=32;
   const RANKS = 64, MAX_XP = 1000000000;
   const integer = (n,max) => Number.isSafeInteger(n) && n >= 0 ? Math.min(n,max) : 0;
   const cleanName = value => Array.from(String(value || '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim()).slice(0,24).join('');
@@ -18,12 +19,15 @@
   }
   const day = (date=new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
   const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value ? value : '';
+  function skill(value={}) {
+    return {level:Math.max(1,integer(value.level,CHALLENGE_LEVELS)),mastered:integer(value.mastered,CHALLENGE_LEVELS),wins:integer(value.wins,2),losses:integer(value.losses,1),played:integer(value.played,10000000)};
+  }
   function create(identity=id()) {
-    return {v:1,id:identity,name:'',xp:0,rounds:0,wins:0,daily:'',streak:0,lessons:0,receipts:[]};
+    return {v:1,id:identity,name:'',xp:0,rounds:0,wins:0,daily:'',streak:0,skill:skill(),lessons:0,receipts:[]};
   }
   function normalize(value) {
     if (!value || value.v !== 1 || !/^[a-f0-9]{16}$/.test(value.id)) return null;
-    return {v:1,id:value.id,name:cleanName(value.name),xp:integer(value.xp,MAX_XP),rounds:integer(value.rounds,10000000),wins:integer(value.wins,10000000),daily:validDay(value.daily),streak:validDay(value.daily)?(integer(value.streak,100000)||1):0,lessons:integer(value.lessons,31),receipts:Array.isArray(value.receipts)?value.receipts.filter(s=>typeof s==='string'&&/^[a-f0-9]{16}$/.test(s)).slice(-16):[]};
+    return {v:1,id:value.id,name:cleanName(value.name),xp:integer(value.xp,MAX_XP),rounds:integer(value.rounds,10000000),wins:integer(value.wins,10000000),daily:validDay(value.daily),streak:validDay(value.daily)?(integer(value.streak,100000)||1):0,skill:skill(value.skill||{}),lessons:integer(value.lessons,31),receipts:Array.isArray(value.receipts)?value.receipts.filter(s=>typeof s==='string'&&/^[a-f0-9]{16}$/.test(s)).slice(-16):[]};
   }
   function threshold(rank) {
     let xp=0;
@@ -42,7 +46,7 @@
   function reward(profile,result) {
     const p=normalize(profile);
     if(!p || !result || !/^[a-f0-9]{16}$/.test(result.id))throw Error('Invalid reward');
-    const out={...p,receipts:[...p.receipts]},before=rank(p.xp);
+    const out={...p,skill:{...p.skill},receipts:[...p.receipts]},before=rank(p.xp);
     let xp=0,reason='round';
     if(p.receipts.includes(result.id))return {profile:p,xp:0,reason:'duplicate',rankUp:false};
     out.receipts.push(result.id);out.receipts=out.receipts.slice(-16);
@@ -61,8 +65,14 @@
       }else xp=Math.max(1,Math.floor(base*Math.min(1,result.beats/6)));
       out.rounds++;if(result.success)out.wins++;
     }
+    // Practice/replays, dailies and stale parallel windows cannot move the rating.
+    if(result.rated===true&&!result.daily&&result.lesson===0&&result.level===p.skill.level&&result.count>=8&&result.count<=12&&result.beats>=4&&result.beats<=10){
+      const r=out.skill;r.played++;
+      if(result.success){r.wins++;r.losses=0;if(r.wins===3){r.mastered=Math.max(r.mastered,r.level);r.level=Math.min(CHALLENGE_LEVELS,r.level+1);r.wins=0;}}
+      else{r.losses++;r.wins=0;if(r.losses===2){r.level=Math.max(1,r.level-1);r.losses=0;}}
+    }
     out.xp=Math.min(MAX_XP,p.xp+xp);
-    return {profile:out,xp:out.xp-p.xp,reason,rankUp:rank(out.xp).index>before.index};
+    return {profile:out,xp:out.xp-p.xp,reason,rankUp:rank(out.xp).index>before.index,difficultyChange:out.skill.level-p.skill.level};
   }
   function browserStore(env=root) {
     const native=env.location.protocol==='https:'&&env.location.hostname==='appassets.androidplatform.net'&&env.location.pathname.startsWith('/site/');
@@ -100,6 +110,6 @@
       award:result=>transaction(p=>reward(p,result)),
       rename:name=>transaction(p=>({profile:{...p,name:cleanName(name)}}))};
   }
-  const api={COOKIE,NATIVE_KEY,FAMILIES,STEPS,RANKS,id,day,create,normalize,cleanName,threshold,rank,dailyAvailable,dailyStreak,reward,browserStore};
+  const api={COOKIE,NATIVE_KEY,FAMILIES,STEPS,RANKS,CHALLENGE_LEVELS,id,day,create,normalize,cleanName,threshold,rank,dailyAvailable,dailyStreak,reward,browserStore};
   if(typeof module!=='undefined')module.exports=api;else root.JivaProfile=api;
 })(globalThis);

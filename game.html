@@ -7,16 +7,17 @@
 <title>Чёрное солнце · Black Sun</title>
 <link rel="icon" href="logo/favicon.svg">
 <link rel="stylesheet" href="css/black-sun.css?v=11">
-<link rel="stylesheet" href="css/black-sun-world.css?v=1">
-<script defer src="js/black-sun-threads.js?v=6"></script>
-<script defer src="js/black-sun-profile.js?v=2"></script>
-<script defer src="js/black-sun-world.js?v=1"></script>
-<script defer src="js/black-sun.js?v=11"></script>
+<link rel="stylesheet" href="css/black-sun-world.css?v=2">
+<script defer src="js/black-sun-threads.js?v=7"></script>
+<script defer src="js/black-sun-challenge.js?v=1"></script>
+<script defer src="js/black-sun-profile.js?v=3"></script>
+<script defer src="js/black-sun-world.js?v=2"></script>
+<script defer src="js/black-sun.js?v=12"></script>
 </head>
 <body>
-<header><a id="back" href="index.html">← К трактату</a><button id="profile-open" type="button"><span id="profile-name">Назвать Дживу</span><span class="profile-meta"><small id="profile-rank">Искра I</small><small id="daily-run" hidden></small></span><span id="profile-xp" aria-hidden="true"><i></i></span></button><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Меню</button></header>
+<header><a id="back" href="index.html">← К трактату</a><button id="profile-open" type="button"><span id="profile-name">Назвать Дживу</span><span class="profile-meta"><small id="profile-rank">Искра I</small><small id="profile-level"></small><small id="daily-run" hidden></small></span><span id="profile-xp" aria-hidden="true"><i></i></span></button><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Меню</button></header>
 <main>
-  <div class="lesson-heading"><span id="round-name"></span><button id="hint" type="button" hidden>Подсказать шаг</button></div>
+  <div class="lesson-heading"><span id="round-name"></span><span id="challenge-summary"></span><button id="hint" type="button" hidden>Подсказать шаг</button></div>
   <h1 id="goal">Помоги Дживе сохранить своё движение.</h1>
   <p id="coach"></p>
   <div id="hud" class="hud">
@@ -40,7 +41,7 @@
 </main>
 <dialog id="profile-dialog" aria-labelledby="profile-title">
 <div class="menu-head"><h2 id="profile-title">Твоя Джива</h2><button id="profile-close" type="button" aria-label="Закрыть">×</button></div>
-<p id="profile-identity"></p><p id="rank-title"></p><progress id="rank-progress" max="1" value="0" aria-label="Опыт до следующего ранга"></progress><p id="rank-detail"></p>
+<p id="profile-identity"></p><p id="rank-title"></p><progress id="rank-progress" max="1" value="0" aria-label="Опыт до следующего ранга"></progress><p id="rank-detail"></p><p id="challenge-detail"></p>
 <form id="profile-form"><label for="jiva-name" id="name-label">Имя Дживы</label><input id="jiva-name" type="text" maxlength="48" autocomplete="nickname"><button id="name-save" type="submit">Сохранить имя</button></form>
 <p id="profile-status" role="status"></p><p id="reward-rules"></p><p id="daily-status"></p>
 <details><summary id="ranks-label">Все 64 ранга</summary><ol id="rank-list"></ol></details><p id="profile-storage" class="quiet"></p>
