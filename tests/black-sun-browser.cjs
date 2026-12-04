@@ -94,7 +94,10 @@ class CDP{
   assert.equal((await data()).xp,1);assert.ok(await js('document.querySelector("#reward").textContent.includes("+1 experience")'));
   await js('document.querySelector("#retry").click()');await tap(await rect('.bead[data-id="1"]'));await js('document.querySelector("#play").click()');await ending();assert.equal((await data()).xp,1);
   console.log('PASS: meaningful first choice, wrong/right consequences, radio selection, one-time tutorial experience, profile naming and cookie storage.');
-  await js('document.querySelector("#next").click()');await drag(0,1);assert.ok(await js('document.querySelectorAll("#sums .sum").length>0'));await js('document.querySelector("#play").click()');await ending();assert.equal((await data()).xp,2);
+  await js('document.querySelector("#next").click()');await drag(0,1);
+  assert.deepEqual(c.errors,[], 'creating a thread must not interrupt rendering');
+  assert.ok(await js(`(()=>{const g=document.querySelector('#threads g');if(!g)return false;const line=g.querySelector('.line'),style=getComputedStyle(line);return g.querySelector('title').textContent.length>0&&g.querySelectorAll('path').length===4&&line.getTotalLength()>0&&style.stroke!=='none'&&Number(style.opacity)>0;})()`), 'lesson 2 thread is complete and visible');
+  assert.ok(await js('document.querySelectorAll("#sums .sum").length>0'));await js('document.querySelector("#play").click()');await ending();assert.equal((await data()).xp,2);
   const identity=(await data()).id;
   await nav('/game.html?lang=en');await c.until('document.querySelector("#profile-name").textContent==="Misha"');
   assert.equal((await data()).id,identity);assert.equal((await data()).xp,2);
@@ -352,5 +355,16 @@ class CDP{
   await ending();assert.equal(await js('document.querySelector("#ending-title").textContent'),'It worked');
   assert.deepEqual(c.errors,[]);
   console.log('PASS: final sixth lesson, persistent paid edits and resource-funded progression.');
+  for(const lesson of [3,4]){
+    const cfg=await js(`SunThreads.config('lesson:'+${lesson},${lesson})`);
+    await load(cfg);
+    const plan=await js(`SunThreads.teachingPlan(SunThreads.create(${JSON.stringify(cfg)}))`);
+    await configurePlan(plan);
+    await js('document.querySelector("#play").click()');await ending();
+    assert.equal(await js('document.querySelector("#ending-title").textContent'),'It worked');
+  }
+  assert.deepEqual(c.errors,[]);
+  console.log('PASS: lessons 3 and 4, multi-link rendering and committed-thread cutting.');
+
  } finally {if(c?.errors.length)console.error('Browser exceptions:',JSON.stringify(c.errors));c?.ws.close();try{process.kill(-chrome.pid,'SIGTERM');}catch{}server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

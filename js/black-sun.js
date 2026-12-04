@@ -508,7 +508,7 @@
   let selected = new Set(), pointers = new Map(), rhythmPointers = new Set(), anchor = null, snapshots = [], ghosts = [];
   let elapsed = 0, due = 0, last = 0, accumulator = 0, frame = 0, attempted = false, tapScore = 0, tapOffset = null;
   let demoRound = 0, needsDemo = false, demoGlow = false, demoFall = false, hint = null, focusGroup = null, notice = '', noticeArgs = {}, threadStamp = '', audio;
-  const svg = (name, attrs) => { const el = document.createElementNS('http://www.w3.org/2000/svg',name); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); return el; };
+  const svg = (name, attrs = {}) => { const el = document.createElementNS('http://www.w3.org/2000/svg',name); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); return el; };
   const timed = () => phase === 'rhythm' || phase === 'demo';
   const decisionLimit = () => options.untimed ? 0 : M.decisionSeconds(cfg);
   const clocked = () => timed() || phase==='plan' && decisionLimit()>0 || phase==='impact' || phase==='outcome';
