@@ -119,6 +119,8 @@ class CDP{
   assert.equal(await js('document.querySelector("#loss-value").textContent'),'2');
   assert.equal(await js('document.querySelector("#turn-value").textContent'),'Turn 1 of 6');
   assert.equal(await js('document.querySelector("#link-limit .tool-available").textContent'),'4');
+  assert.equal(await js('document.querySelector("#link-limit .tool-count").textContent'),'0/3');
+  assert.equal(await js('document.querySelectorAll("#link-limit .tool-slots i").length'),3);
   assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'2');
   assert.equal(await js('document.querySelectorAll(".bead.selected").length'),0);
   assert.ok(await js('getComputedStyle(document.querySelector(".lesson-heading")).display==="none"'));

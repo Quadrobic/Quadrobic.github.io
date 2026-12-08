@@ -83,8 +83,10 @@ Hidden pages freeze; unfinished final animations continue on visibility return,
 without repeating rewards. Hints never reset an active decision deadline.
 
 The compact HUD shows current survivors, the permitted loss budget and turn
-position. Large stocks below the field show free thread tokens and supports not
-yet reserved for this pulse; small labels show concurrent use/limits. A ghost
+position. The resource magazines below the field show large used/maximum counts and
+graphic occupied/empty slots; free stock sits in a separate labelled column.
+A full magazine highlights the count and frame independently of spare stock.
+Draft thread slots are dashed, committed slots solid; support slots use a plus. A ghost
 `+1`/`+2` previews actual income after the next pulse. Sparks identify the groups
 that will generate that income. The generation lesson shows first-pulse support
 income and second-pulse thread tempering. Thread accessible labels distinguish a

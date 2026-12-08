@@ -205,7 +205,6 @@ main:not(.tutorial) #cue strong,main:not(.tutorial) #feedback { font:12px/1.3 va
 #threads .draft .line { stroke-dasharray:4 6; }
 #threads .locked .line { stroke-dasharray:none; }
 #threads .draft .flow { opacity:.25; }
-#limits .tool-detail { grid-column:1; grid-row:2; font-size:11px; line-height:1.2; color:var(--muted); }
 #limits .tool-growth { position:absolute; right:5px; top:-10px; pointer-events:none; color:var(--green); background:#191420; font-size:14px; line-height:1.2; font-weight:600; opacity:.85; border:1px dashed #a8dcc755; border-radius:7px; padding:2px 5px; }
 #link-limit,#support-limit { position:relative; height:44px; grid-template-columns:minmax(0,1fr) auto; gap:2px 5px; }
 .bead .seed { position:absolute; left:calc(50% - 7px); top:-22px; color:#f4dca5; text-shadow:0 0 8px #f4dca5; font-size:17px; line-height:1; pointer-events:none; }
@@ -215,3 +214,37 @@ main:not(.tutorial) #cue strong,main:not(.tutorial) #feedback { font:12px/1.3 va
 /* On short fields, bend the label path around the sun instead of squeezing the
    delta into its own digit. Tutorial geometry retains its existing placement. */
 .playing-circle { --delta-tangent:clamp(0px,calc(90px - 24cqw),35px); }
+
+/* Magazine and stock are separate, equally legible resources. Slot geometry
+   stays fixed when occupied, so placement and forecasts cannot move the board. */
+#link-limit,#support-limit {
+  --tool-tint:var(--green);
+  grid-template-areas:'name reserve' 'magazine reserve';
+  grid-template-columns:minmax(0,1fr) 38px; grid-template-rows:19px 27px;
+  gap:3px 8px; height:66px; padding:7px 9px;
+}
+#support-limit { --tool-tint:var(--gold); }
+#limits .tool-label { grid-area:name; justify-self:start; color:var(--paper); font-size:14px; font-weight:600; line-height:19px; }
+.tool-magazine { grid-area:magazine; display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; }
+.tool-count { position:absolute; top:6px; right:57px; font:700 22px/20px var(--ui); font-variant-numeric:tabular-nums; color:var(--tool-tint); }
+.tool-slots { display:flex; gap:4px; height:19px; align-items:center; }
+.tool-slots i { position:relative; flex:1 1 0; max-width:25px; height:17px; border:1px dashed #a397b3; border-radius:4px; background:#0b0c14; }
+.tool-slots i.occupied { border:1px solid var(--tool-tint); background:color-mix(in srgb,var(--tool-tint) 23%,#11121b); box-shadow:inset 0 0 5px color-mix(in srgb,var(--tool-tint) 18%,transparent); }
+#link-limit .tool-slots i::after { content:''; position:absolute; top:7px; left:3px; right:3px; border-top:1px solid #7f758c; }
+#link-limit .tool-slots i.occupied::after { border-color:var(--tool-tint); border-width:2px; }
+#link-limit .tool-slots i.draft::after { border-top-style:dashed; }
+#support-limit .tool-slots i { max-width:25px; border-radius:50%; }
+#support-limit .tool-slots i.occupied::after { content:'+'; position:absolute; inset:0; color:var(--tool-tint); font:700 15px/15px var(--ui); text-align:center; }
+.tool-reserve { grid-area:reserve; display:flex; flex-direction:column; align-items:center; justify-content:center; align-self:stretch; border-left:1px solid #76617588; padding-left:7px; }
+#limits .tool-reserve .tool-available { font:700 27px/29px var(--ui); font-variant-numeric:tabular-nums; color:var(--tool-tint); }
+.reserve-label { color:var(--muted); font:11px/14px var(--ui); }
+#limits .capacity-full { border-color:#d6ac76; background:linear-gradient(110deg,#302337,#211a2c); }
+#limits .capacity-full .tool-count { color:#ffd09b; text-decoration:underline; text-underline-offset:3px; }
+#limits .stock-empty .tool-available { color:var(--red); }
+#limits { container-type:inline-size; }
+@container (max-width:340px) {
+  #link-limit,#support-limit { padding-inline:7px; grid-template-columns:minmax(0,1fr) 33px; gap:3px 6px; }
+  #limits .tool-label { font-size:12px; }
+  .tool-count { right:48px; font-size:20px; }
+  .tool-slots { gap:3px; }
+}

@@ -33,6 +33,9 @@
       "incomeNext": "Восстановится после ближайшего пульса",
       "resourceBudget": "Ещё можно восстановить за этот круг: нитей {threads}, опор {supports}. Максимум в запасе: нитей вместе с действующими связями {threadCap}, опор {supportCap}.",
       "incomeSpark": "Нерастраченный естественный излишек даст ресурс после пульса",
+      "threadTool": "Нити",
+      "supportTool": "Опоры",
+      "reserveLabel": "Запас",
       "threadsStock": "Запас нитей",
       "supportsStock": "Запас опор",
       "threadsOnBoard": "На поле: {n}/{max}",
@@ -131,7 +134,7 @@
       "linked": "Пунктирная нить поставлена. До пульса её можно отменить бесплатно.",
       "cut": "Новая нить отменена: запас возвращён.",
       "funds": "Запас нитей пуст. Нужна закалка связи с естественным излишком.",
-      "limit": "Все доступные нити уже использованы.",
+      "limit": "Все места для связей заняты. Разорви нить, чтобы освободить место.",
       "cycle": "Эти Дживы уже в одной группе.",
       "merged": "Эта Джива уже в центре.",
       "anchor": "Теперь Shift+Enter на второй Дживе",
@@ -273,6 +276,9 @@
       "incomeNext": "Restored after the next pulse",
       "resourceBudget": "Still recoverable this circle: {threads} threads, {supports} supports. Storage caps: {threadCap} threads including active links, {supportCap} supports.",
       "incomeSpark": "Unused natural surplus will produce a resource after the pulse",
+      "threadTool": "Threads",
+      "supportTool": "Support",
+      "reserveLabel": "Stock",
       "threadsStock": "Thread stock",
       "supportsStock": "Support stock",
       "threadsOnBoard": "Linked: {n}/{max}",
@@ -371,7 +377,7 @@
       "linked": "Dashed thread placed. Cancel it freely before the pulse.",
       "cut": "New thread canceled: stock refunded.",
       "funds": "No threads in stock. Temper a linked group with natural surplus.",
-      "limit": "All available threads are in use.",
+      "limit": "All link slots are occupied. Cut a thread to free a slot.",
       "cycle": "These Jivas are already in one group.",
       "merged": "This Jiva is already in the center.",
       "anchor": "Now Shift+Enter on the second Jiva",
@@ -805,8 +811,18 @@
       ['link-limit','threadsStock',s.resources.threads,s.links.length,M.linkLimit(s)],
       ['support-limit','supportsStock',Math.max(0,s.resources.supports-selected.size),selected.size,M.supportSlots(s)]]){
       const el=$(id),resource=id==='link-limit'?'threads':'supports',gain=income[resource]||0;
-      text(el.querySelector('.tool-label'),t(key));text(el.querySelector('.tool-available'),String(stock));
-      text(el.querySelector('.tool-detail'),t(id==='link-limit'?'threadsOnBoard':'supportsOnTurn',{n:used,max}));
+      text(el.querySelector('.tool-label'),t(id==='link-limit'?'threadTool':'supportTool'));
+      text(el.querySelector('.reserve-label'),t('reserveLabel'));
+      text(el.querySelector('.tool-available'),String(stock));
+      text(el.querySelector('.tool-count'),used+'/'+max);
+      el.classList.toggle('capacity-full',used>=max);el.classList.toggle('stock-empty',stock===0);
+      const slots=el.querySelector('.tool-slots');
+      while(slots.children.length<max)slots.append(document.createElement('i'));
+      while(slots.children.length>max)slots.lastElementChild.remove();
+      for(let i=0;i<max;i++){
+        const occupied=i<used,locked=resource==='threads'&&occupied&&M.isLocked(s,...s.links[i]);
+        slots.children[i].className=occupied?'occupied '+(locked?'committed':'draft'):'';
+      }
       const growth=el.querySelector('.tool-growth');growth.hidden=!gain;text(growth,'+'+gain);growth.title=t('incomeNext');
       el.setAttribute('aria-label',t('stockUsage',{name:t(key),stock,used,max,next:forecast.resources[resource]}));
       el.title=el.getAttribute('aria-label');
@@ -891,7 +907,8 @@
     let cue=phase==='paused'?decisionLimit()>0&&resumePhase==='plan'?'':t('paused'):phase==='demo'?t('watch'):phase==='rhythm'?attempted?t(tapScore?'doneCue':tapOffset<0?'early':'late'):ready?t('nowCue'):t('waitCue'):'';
     if(phase!=='paused'&&!timed()&&notice&&!['groupSpare','groupExact','groupShort'].includes(notice))cue=t(notice,noticeArgs);
     if(scene)cue=t(scene.kind==='impact'?'impact':scene.kind==='collapse'?'collapseScene':'explosionScene');
-    text($('cue-title'),cue);text($('feedback'),phase==='plan'&&['linked','cut','cutLocked','funds','limit','supportEmpty','supportChosen'].includes(notice)?t(notice):phase==='rhythm'&&attempted&&tapScore?cfg.lesson===1?t('tapHelp'):t('good',{n:tapScore}):'');
+    const feedback=phase==='plan'&&['linked','cut','cutLocked','funds','limit','supportEmpty','supportChosen'].includes(notice)?t(notice):phase==='rhythm'&&attempted&&tapScore?cfg.lesson===1?t('tapHelp'):t('good',{n:tapScore}):'';
+    text($('cue-title'),cue===feedback?'':cue);text($('feedback'),feedback);
     $('cue').classList.toggle('release',ready);$('ending').hidden=!finished||viewing||phase==='outcome';
     syncMusic();if(finished)renderEnding();paintPulse();paintHint(performance.now()/1000);if(scene)paintScene();
   }
