@@ -11,10 +11,10 @@
     return () => { n += 0x6D2B79F5; let t = Math.imul(n ^ n >>> 15, n | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   const dateSeed = (d = new Date()) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-  const LESSONS=6;
-  const sizes = [0, 2, 2, 5, 3, 5, 5];
+  const LESSONS=5;
+  const sizes = [0, 2, 2, 5, 3, 5];
   function config(seed, lesson = 0, count = 8) {
-    return { version:8, seed:String(seed), lesson, count:lesson ? sizes[lesson] : count, beats:lesson >= 1 && lesson <= 4 ? 1 : lesson === 5 ? 2 : lesson === 6 ? 3 : 6 };
+    return { version:8, seed:String(seed), lesson, count:lesson ? sizes[lesson] : count, beats:lesson >= 1 && lesson <= 4 ? 1 : lesson === 5 ? 3 : 6 };
   }
   function validate(c) {
     if(!c||![6,7,8].includes(c.version)||typeof c.seed!=='string'||c.seed.length>100||!Number.isInteger(c.lesson)||c.lesson<0||c.lesson>LESSONS||!Number.isInteger(c.count)||c.count<1||c.count>12||!Number.isInteger(c.beats)||c.beats<1||c.beats>12||c.lesson&&c.count!==sizes[c.lesson]||!c.lesson&&c.count<4)throw Error('Invalid circle');
@@ -52,8 +52,8 @@
   function economy(c) {
     const p=parameters(c);
     if(c.lesson){
-      const threads=c.lesson===1?0:c.lesson===3||c.lesson===6?3:c.lesson===4?1:2;
-      return {threads,supports:c.lesson===1?1:c.lesson===5?0:2,threadCap:4,supportCap:4,threadQuota:c.lesson===5?1:2,supportQuota:c.lesson===5?2:2};
+      const threads=c.lesson===1?0:c.lesson===3||c.lesson===5?3:c.lesson===4?1:2;
+      return {threads,supports:c.lesson===1?1:2,threadCap:4,supportCap:4,threadQuota:2,supportQuota:2};
     }
     const phases=Math.ceil(c.beats/2),first=witness(c).links.length;
     let idealThreads=first;
@@ -86,8 +86,7 @@
     const cfg = validate(input), rng = random(cfg.seed), high = Math.ceil(cfg.count / 2);
     const strengths = cfg.lesson === 1 ? [3, 1] : cfg.lesson === 2 ? [3, 1] : cfg.lesson === 3 ? [3, 1, 1, 2, 1] : cfg.lesson === 4 ? [3, 1, 2] : Array.from({ length:cfg.count }, (_, i) => i < high ? (i < 2 ? 3 : 2) : 1);
     // Seeded actor identities are independent of their spatial position.
-    if(cfg.lesson===5)strengths.splice(0,strengths.length,3,2,1,1,1);
-    if(!cfg.lesson||cfg.lesson===6){
+    if(!cfg.lesson||cfg.lesson===5){
       const r=random(cfg.seed+':strengths'),cap=parameters(cfg).range,q=structure(cfg);
       for(let i=0;i<strengths.length;i++)strengths[i]=1+Math.floor(r()*cap);
       for(const id of q.actors)strengths[id]=Math.max(q.gap+1,strengths[id]);
@@ -105,11 +104,10 @@
     if(s.cfg.lesson===2)return [1,3];
     if(s.cfg.lesson===3)return [1,2,2,1,2];
     if(s.cfg.lesson===4)return [1,5,2];
-    if(s.cfg.lesson===5)return [2,1,1,1,1];
     return adaptiveLoads(s,offset);
   }
   function intervals(c) {
-    const base = c.lesson === 1 ? [2.8] : c.lesson < 6 && c.lesson ? [3.2, 2.8] : c.lesson === 6 ? [2.8, 4.2, 1.15] : [3.2, 2.6, 4, 1.15, 3.6, 1.35];
+    const base = c.lesson === 1 ? [2.8] : c.lesson < 5 && c.lesson ? [3.2, 2.8] : c.lesson === 5 ? [2.8, 4.2, 1.15] : [3.2, 2.6, 4, 1.15, 3.6, 1.35];
     const rng = random(c.seed + ':rhythm');
     return Array.from({ length:c.beats }, (_, i) => base[i % base.length] + (c.lesson ? 0 : Math.round((rng()-.5)*30)/100));
   }
@@ -234,7 +232,7 @@
     return next;
   }
   const expire=(s,input={})=>pulse(s,input);
-  const decisionSeconds=c=>c.challenge?c.challenge.seconds:c.lesson>0&&c.lesson<6?0:c.lesson===6?40:24;
+  const decisionSeconds=c=>c.challenge?c.challenge.seconds:c.lesson>0&&c.lesson<5?0:c.lesson===5?40:24;
   const linkLimit=s=>s.cfg.lesson===1?0:Math.max(0,Math.min(parameters(s.cfg).links,s.nodes.filter(n=>!n.merged).length-1));
   const supportSlots=s=>Math.min(s.cfg.lesson===1?1:parameters(s.cfg).supports,s.nodes.filter(n=>!n.merged).length);
   const supportLimit=s=>Math.min(supportSlots(s),s.resources.supports);
@@ -252,17 +250,16 @@
   function outcome(s) { const n = survivors(s); return !n ? 'sealed' : n === s.nodes.length ? 'all' : n === 1 ? 'one' : won(s) ? 'opened' : 'few'; }
   function taught(s) {
     const understoodSums = s.cfg.lesson !== 2 && s.cfg.lesson !== 3 || !!s.record.length && s.record.at(-1).groups.every(g => g.safe);
-    return won(s) && understoodSums && (s.cfg.lesson !== 2 || s.linked) && (s.cfg.lesson !== 4 || s.cut)&&(s.cfg.lesson!==5||s.record.some(r=>r.income.threads>0));
+    return won(s) && understoodSums && (s.cfg.lesson !== 2 || s.linked) && (s.cfg.lesson !== 4 || s.cut);
   }
   // Small teaching puzzles only. Return a suggestion, never silently change the player's plan.
   // Minimise paid threads, then edits to the current plan. A normal circle has no auto-solver.
   function teachingPlan(s) {
     if(!s.cfg.lesson||s.nodes.length>5)return null;
-    if(s.cfg.lesson===5)return {links:[[0,1]],support:null};
-    if(s.cfg.lesson===6)return {...witness(s.cfg,s.beat)};
+    if(s.cfg.lesson===5)return {...witness(s.cfg,s.beat)};
     const alive = s.nodes.filter(n => !n.merged).map(n => n.id), pairs = [];
     for (let a = 0; a < alive.length; a++) for (let b = a + 1; b < alive.length; b++) pairs.push([alive[a], alive[b]]);
-    const supports = s.cfg.lesson === 1 || s.cfg.lesson === 6 ? [null, ...alive] : [null];
+    const supports = s.cfg.lesson === 1 || s.cfg.lesson === 5 ? [null, ...alive] : [null];
     let best = null, score = Infinity;
     function visit(links, from) {
       let trial=clone(s);

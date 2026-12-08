@@ -9,7 +9,7 @@ function network(s,links){
  return s;
 }
 function follow(s){const plan=M.witness(s.cfg,s.beat);return M.pulse(network(s,plan.links),{[plan.support]:1});}
-function nursery(){return link(M.create(M.config('generation',5)),0,1);}
+function nursery(){const s=M.create(M.config('generation',3));[2,3,2,1,2].forEach((v,i)=>s.nodes[i].strength=v);return link(s,0,1);}
 function rescue(){
  let s=M.create(M.config('return-new:0')),q=M.structure(s.cfg),w=M.witness(s.cfg);
  s=network(s,w.links);s=M.pulse(M.pulse(s));assert.equal(M.survivors(s),5);
@@ -39,7 +39,7 @@ test('new threads reserve stock; mobile mis-taps can undo drafts without loss',(
 });
 test('solid links persist without upkeep, burn when cut, and cannot be farmed by rebuilding',()=>{
  const s=nursery(),a=M.pulse(s),stock=a.resources.threads;
- assert.equal(M.isLocked(a,0,1),true);assert.equal(a.resources.supports,2);
+ assert.equal(M.isLocked(a,0,1),true);assert.equal(a.resources.supports,4);
  const cut=M.toggle(a,0,1);assert.equal(cut.event,'cutLocked');assert.equal(cut.state.resources.threads,stock);
  const rebuilt=link(cut.state,0,1),next=M.pulse(rebuilt);
  assert.equal(next.record.at(-1).income.threads,0,'a new link does not inherit the burned link’s temper');
@@ -65,7 +65,7 @@ test('unused natural surplus produces support; a stable linked surplus tempers a
  const a=M.pulse(nursery());assert.equal(a.record[0].income.supports,2);assert.equal(a.record[0].income.threads,0);
  const b=M.pulse(a);assert.equal(b.record[1].income.supports,0);assert.equal(b.record[1].income.threads,1);
  assert.equal(M.taught(b),true);
- const lone=M.pulse(M.pulse(M.create(M.config('solo',5))));assert.equal(M.taught(lone),false,'the lesson requires a tempered link');
+ const solo=nursery();const lone=M.pulse(M.pulse(M.toggle(solo,0,1).state));assert.equal(lone.record.at(-1).income.threads,0);
 });
 test('a single unit cannot mint both resource types on the same pulse',()=>{
  const s=nursery();s.nodes[1].strength--;
@@ -99,13 +99,13 @@ test('deadline and manual resolution agree and neither chooses new links for the
  const s=network(M.create(M.config('deadline')),M.witness(M.config('deadline')).links);
  assert.deepEqual(M.expire(s,{0:1}),M.pulse(s,{0:1}));
 });
-test('one tap has bounded grading; the first five lessons have no decision deadline',()=>{
+test('one tap has bounded grading; the first four lessons have no decision deadline',()=>{
  assert.equal(M.tapGrade(0),2);assert.equal(M.tapGrade(.2),1);assert.equal(M.tapGrade(1),0);
- for(let n=1;n<=5;n++)assert.equal(M.decisionSeconds(M.config('lesson',n)),0);
- assert.equal(M.decisionSeconds(M.config('lesson',6)),40);assert.equal(M.decisionSeconds(M.config('normal')),24);
+ for(let n=1;n<=4;n++)assert.equal(M.decisionSeconds(M.config('lesson',n)),0);
+ assert.equal(M.decisionSeconds(M.config('lesson',5)),40);assert.equal(M.decisionSeconds(M.config('normal')),24);
 });
-test('all six teaching examples have legal solutions with the current stocks',()=>{
- for(let lesson=1;lesson<=6;lesson++){
+test('all five teaching examples have legal solutions with the current stocks',()=>{
+ for(let lesson=1;lesson<=5;lesson++){
   let s=M.create(M.config('lesson:'+lesson,lesson));
   for(let t=0;t<s.cfg.beats;t++){
    const plan=M.teachingPlan(s);assert.ok(plan,'missing hint '+lesson);

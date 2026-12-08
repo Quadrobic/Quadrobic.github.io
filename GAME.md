@@ -68,13 +68,13 @@ of its cost. Initial stock is four threads and two supports, with three concurre
 link slots and two support slots. This is a witnessed strategy, not a player solver
 or a promise that every network remains recoverable.
 
-Normal circles and lesson 6 begin in a ready state. Begin starts the decision
-window: 24 seconds at baseline or 40 in lesson 6. Lessons 1–5 have no decision
+Normal circles and lesson 5 begin in a ready state. Begin starts the decision
+window: 24 seconds at baseline or 40 in lesson 5. Lessons 1–4 have no decision
 deadline. Expiry applies the same pure transition as manual Pulse. Menu/Pause
 freezes time and editing; No decision timer permits unlimited planning.
 
 Optional rhythm uses one tap: +2 within ±.14s, +1 within ±.32s, otherwise zero.
-Lesson 1 is more forgiving (±.28s / ±.55s). Connection/generation lessons 2–5
+Lesson 1 is more forgiving (±.28s / ±.55s). Connection/generation lessons 2–4
 use direct arithmetic. Sound and vibration are optional, with Android defaults
 controlled by `SunAudio.defaults` and persisted explicit choices.
 
@@ -280,15 +280,13 @@ claim that every participant collapsed.
 
 Lessons 2–3 introduce refundable drafts and exact group arithmetic. Lesson 4
 begins with a committed, harmful link: cutting burns it, but losing one Jiva rather
-than two meets its explicit 2/3 goal. Lesson 5 introduces natural surplus and
-requires a link to temper across two pulses. Lesson 6 combines resource management
-with a decision clock. Hints propose one next edit, never make it automatically.
+than two meets its explicit 2/3 goal. Lesson 5 combines resource management with a decision clock. Hints propose one next edit, never make it automatically.
 `teachingPlan` is restricted to at most five Jivas. Math completion requires safe
-groups; generation completion requires an actual thread income event.
+groups; resource generation is covered in the rules rather than a separate lesson.
 
-Saved progress uses `economyTutorial:1`; older completed tutorials restart at the
-new generation lesson without discarding names, XP, options or daily claims. The
-sixth teaching reward uses its own bit in the existing lesson-receipt mask.
+Saved progress uses `economyTutorial:2`; the removed generation lesson maps to progress through lesson four, while a
+completed old sixth lesson remains completed as lesson five. Names, XP, options
+and daily claims are retained.
 
 Daily uses the local calendar and eight Jivas, independent of progress. Another
 free circle varies its seed and configuration according to the challenge rating.

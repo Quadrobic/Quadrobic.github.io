@@ -25,7 +25,7 @@
       "load": "Открыть код",
       "collection": "Предания",
       "assumptions": "Числа и правила игры - не доказательства трактата.",
-      "lesson6": "У тебя 40 секунд на решение. Нити остаются между ходами, использованные опоры сгорают. Перестраивай связи бережно и оставляй естественный излишек для пополнения запаса.",
+      "lesson5": "У тебя 40 секунд на решение. Нити остаются между ходами, использованные опоры сгорают. Перестраивай связи бережно и оставляй естественный излишек для пополнения запаса.",
       "cutLocked": "Закреплённая нить сгорела. Возврата в запас нет.",
       "supportEmpty": "Запас опор пуст. Нужен нерастраченный естественный излишек.",
       "draftHint": "Новая нить: отмена вернёт ресурс",
@@ -41,24 +41,22 @@
       "helpTitle": "Как играть",
       "help": "Нить объединяет Шакти и кашаю Джив. Новая нить берётся из запаса: пунктирную можно отменить с возвратом, сплошная уже пережила пульс и при разрыве сгорит. Опора тратится после пульса, её выбор до пульса свободен. Неиспользованный естественный излишек даёт опору; бонус опоры в доход не входит. Связь с излишком, выдержавшая два пульса подряд, рождает нить. Доход ограничен запасом и общим пределом круга. Искра и призрачное +1 показывают ближайшее восстановление.",
       "keyboard": "В плане пробел или цифры 1-9/0 выбирают опору. Shift+Enter на двух Дживах связывает их; Delete снимает нить. Нить доступна через Tab: Enter разрывает её. Esc ставит отсчёт на паузу. Если включён ритм, пробел во время сжатия считается касанием.",
-      "lesson": "Урок {n} из 6",
+      "lesson": "Урок {n} из 5",
       "today": "Круг дня",
       "circle": "Круг",
       "goal1": "Выбери, кому сейчас нужна опора",
       "goal2": "Сильная Джива может помочь слабой",
       "goal3": "Раздели силу между пятью Дживами",
       "goal4": "Цена разрыва",
-      "goal5": "Оставь излишек для следующего хода",
-      "goal6": "Сохрани круг и запас",
+      "goal5": "Сохрани круг и запас",
       "intro": "Зелёная Джива держится сама. Красной не хватает Шакти: кашая тянет её в центр. Опоры хватит только для одной. Коснись той, которой нужна помощь.",
       "demoFall": "Без помощи красная Джива уходит в центр; зелёная удерживается сама.",
       "demoSave": "Опора нужна красной Дживе. С ней обе остаются снаружи.",
       "yourTurn": "Выбери одну из двух Джив, затем примени план. Если поддержать ту, которая уже держится сама, красная уйдёт в центр.",
       "lesson2": "Внутри - Шакти, рядом - кашая. У первой Дживы 3 против 1: свободны 2. Второй этих двух не хватает. Соедини их нитью опоры.",
       "lesson3": "Соедини тех, у кого есть запас, с теми, кому не хватает. Удержи всех пятерых.",
-      "lesson4": "Связь уже закреплена: разрыв сожжёт её без возврата. Но вместе эти две Дживы погибнут. Здесь достаточно сохранить 2 из 3: иногда лучше потерять одну, чем обеих. Допустимая потеря зависит от цели круга.",
+      "lesson4": "Нажми на красную нить между двумя Дживами, чтобы разорвать её. Вместе им не хватает Шакти: связь утянет обеих в центр. Без неё сильная удержится сама. Закреплённая нить сгорит без возврата. Но вместе эти две Дживы погибнут. Здесь достаточно сохранить 2 из 3: иногда лучше потерять одну, чем обеих. Допустимая потеря зависит от цели круга.",
       "cutDone": "Нить сгорела, запас не пополнился. Теперь сильная Джива удержится сама, слабая уйдёт в центр. Снаружи останутся 2 из 3 - цель этого урока.",
-      "lesson5": "Соедини две Дживы с естественным излишком. Сохрани эту связь два пульса подряд: искра даст опору, а закалённая связь - новую нить. Бонус опоры излишка не создаёт.",
       "normal": "Выбери связи и опору до конца отсчёта. Сохраняй полезные нити: сплошные при разрыве сгорают. Искры показывают восстановление ресурсов.",
       "readyNext": "Новое сжатие: кашая изменилась. Перестрой нити и опору до конца отсчёта или примени готовый план раньше.",
       "groupSpare": "Здесь Шакти {s}, кашая {p}: свободны {d}. Этой силой можно дать опору другой Дживе.",
@@ -264,7 +262,7 @@
       "load": "Open code",
       "collection": "Accounts",
       "assumptions": "Game numbers and rules are not proofs about the treatise.",
-      "lesson6": "You have 40 seconds to decide. Threads persist between turns; used supports burn. Rebuild carefully and leave natural surplus to replenish stock.",
+      "lesson5": "You have 40 seconds to decide. Threads persist between turns; used supports burn. Rebuild carefully and leave natural surplus to replenish stock.",
       "cutLocked": "Committed thread burned. No stock refunded.",
       "supportEmpty": "No support in stock. Leave natural surplus unspent.",
       "draftHint": "New thread: cancel to refund",
@@ -280,24 +278,22 @@
       "helpTitle": "How to play",
       "help": "A thread combines Shakti and Kashaya. New threads cost stock: dashed threads can be canceled with a refund; solid threads have survived a pulse and burn when cut. Support is consumed by the pulse; selections are free to undo beforehand. Unused natural surplus produces support; support bonuses never count as income. A linked group with surplus over two consecutive pulses produces a thread. Income has storage caps and a lifetime circle quota. Sparks and ghost +1 labels preview restoration.",
       "keyboard": "During planning, Space or keys 1-9/0 select support. Shift+Enter on two Jivas ties them; Delete cuts a thread. Tab reaches threads: Enter cuts one. Esc pauses the countdown. If rhythm is enabled, Space during contraction is a tap.",
-      "lesson": "Lesson {n} of 6",
+      "lesson": "Lesson {n} of 5",
       "today": "Daily circle",
       "circle": "Circle",
       "goal1": "Choose who needs support now",
       "goal2": "A strong Jiva can help a weak one",
       "goal3": "Share strength among five Jivas",
       "goal4": "The cost of cutting",
-      "goal5": "Leave surplus for the next turn",
-      "goal6": "Keep the circle and its stock alive",
+      "goal5": "Keep the circle and its stock alive",
       "intro": "The green Jiva holds itself. The red one lacks Shakti: Kashaya draws it inward. You can support only one. Tap the one that needs help.",
       "demoFall": "Without help, the red Jiva falls inward; the green one holds itself.",
       "demoSave": "The red Jiva needs support. With it, both remain outside.",
       "yourTurn": "Choose one of the two Jivas, then apply the plan. Supporting the one that already holds itself leaves the red one to fall.",
       "lesson2": "Inside: Shakti. Beside it: Kashaya. One Jiva has 3 against 1, with 2 free. The other needs those two. Connect them with a support thread.",
       "lesson3": "Link spare strength to shortages. Keep all five Jivas outside.",
-      "lesson4": "This thread is committed: cutting burns it without a refund. Together, these two Jivas will fall. This lesson needs 2 of 3 outside: losing one can be better than losing both. The circle target determines how many losses are allowed.",
+      "lesson4": "Tap the red thread between the two Jivas to cut it. Together they lack Shakti: the link will pull both into the center. Alone, the strong Jiva can hold itself. The committed thread burns without a refund. Together, these two Jivas will fall. This lesson needs 2 of 3 outside: losing one can be better than losing both. The circle target determines how many losses are allowed.",
       "cutDone": "The thread burned; stock did not increase. The strong Jiva can now hold itself; the weak one will merge. Two of three remain outside - this lesson’s target.",
-      "lesson5": "Link the two Jivas with natural surplus. Keep that link for two pulses: a spark produces support, and the tempered group produces a thread. Support bonuses cannot create income.",
       "normal": "Choose links and support before the deadline. Keep useful threads: solid links burn when cut. Sparks preview restored resources.",
       "readyNext": "A new contraction: Kashaya has changed. Rearrange threads and support before the timer ends, or apply your plan early.",
       "groupSpare": "Shakti {s}, Kashaya {p}: {d} remains free. It can support another Jiva.",
@@ -493,8 +489,9 @@
   try { saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('iqj-sun-tap-v4')) || {}; } catch { saved = {}; }
   if (typeof saved !== 'object' || Array.isArray(saved)) saved = {};
   for (const key of ['lesson','played','wins']) saved[key] = Number.isInteger(saved[key]) ? Math.max(0,saved[key]) : 0;
+  if(saved.economyTutorial===1)saved.lesson=saved.lesson>=6?5:Math.min(saved.lesson,4);
   saved.lesson = Math.min(M.LESSONS,saved.lesson);
-  if(saved.economyTutorial!==1){saved.lesson=Math.min(saved.lesson,4);saved.economyTutorial=1;}
+  saved.economyTutorial=2;
   saved.endings = Array.isArray(saved.endings) ? saved.endings.filter(k => ['all','opened','few','one','sealed'].includes(k)) : [];
   saved.badges=Array.isArray(saved.badges)?saved.badges.filter(k=>['whole','goal','threads'].includes(k)):[];
   let newLore=[],perfectChain=0;
@@ -514,7 +511,7 @@
   const clocked = () => timed() || phase==='plan' && decisionLimit()>0 || phase==='impact' || phase==='outcome';
   const mathLesson = () => cfg.lesson >= 2 && cfg.lesson <= 4;
   const fallenRadius = () => cfg.count>10?.86:.64;
-  const orbit = () => cfg.lesson>0&&cfg.lesson<6 ? 235 : 220;
+  const orbit = () => cfg.lesson>0&&cfg.lesson<5 ? 235 : 220;
   const shown = () => finished && viewing ? ($('ghost').checked ? ghosts : snapshots)[Number($('rewind').value)] || state : state;
   function store() { try { localStorage.setItem(KEY,JSON.stringify({...saved,...options})); } catch {} }
   store();
@@ -971,7 +968,6 @@
     lastExpired=expired;
     if(needsDemo){phase='demo';demoRound=0;due=2.4;demoGlow=demoFall=false;schedule();render();return;}
     if(mathLesson()){resolve({},expired);return;}
-    if(cfg.lesson===5){resolve(Object.fromEntries([...selected].map(id=>[id,1])),expired);return;}
     if(!options.rhythm){resolve(Object.fromEntries([...selected].map(id=>[id,1])),expired);return;}
     due=M.intervals(cfg)[state.beat];phase='rhythm';
     if(options.sound){try{audio ||= new(window.AudioContext||window.webkitAudioContext)();void audio.resume().catch(()=>{});}catch{}}

@@ -189,7 +189,7 @@ class CDP{
   await menu();await js('document.querySelector("#daily").dispatchEvent(new MouseEvent("click",{bubbles:true}))');assert.equal((await data()).xp,daily.xp);
   await js('document.querySelector("#menu-close").click()');
   console.log('PASS: profile reload, experience on completed circles, tenfold daily reward, same-day lock and no replay button bypass.');
-  await js('localStorage.setItem("iqj-sun-decisions-v5",JSON.stringify({lesson:6,economyTutorial:1}))');
+  await js('localStorage.setItem("iqj-sun-decisions-v5",JSON.stringify({lesson:5,economyTutorial:2}))');
   await nav('/game.html?lang=en');await c.until('document.querySelector("#play") && !document.querySelector("#play").hidden');
   assert.equal((await data()).xp,daily.xp);await menu();assert.equal(await js('document.querySelector("#daily").disabled'),true);
   await js('document.querySelector("#menu-close").click()');
@@ -332,29 +332,16 @@ class CDP{
   for(const [w,h] of [[320,568],[390,844],[1360,1000],[844,390]])await layout(w,h);
   assert.deepEqual(c.errors,[]);
   console.log('PASS: mobile return dialog, paused planning, two donations, visible revival and responsive layout.');
-  await load({version:8,seed:'lesson:5',lesson:5,count:5,beats:2});
-  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'0');
-  await drag(0,1);
-  assert.equal(await js('document.querySelectorAll("#threads .draft").length'),1);
-  assert.equal(await js('document.querySelector("#support-limit .tool-growth").textContent'),'+2');
-  await js('document.querySelector("#play").click()');await c.until('!document.querySelector("#play").hidden');
-  assert.equal(await js('document.querySelectorAll("#threads .locked").length'),1);
-  assert.equal(await js('document.querySelector("#link-limit .tool-growth").hidden'),false);
-  assert.equal(await js('document.querySelector("#support-limit .tool-available").textContent'),'2');
-  await layout(320,568);await layout(390,844);
-  await js('document.querySelector("#play").click()');await ending();
-  assert.equal(await js('document.querySelector("#ending-title").textContent'),'It worked');
-  console.log('PASS: generation lesson, draft/committed distinction, ghost income and empty selections after spending.');
-  await load({version:8,seed:'lesson:6',lesson:6,count:5,beats:3});
+  await load({version:8,seed:'lesson:5',lesson:5,count:5,beats:3});
   await js('document.querySelector("#play").click()');
   for(let turn=0;turn<3;turn++){
     await c.until('!document.querySelector("#play").hidden');
-    const plan=await js(`SunThreads.witness(SunThreads.config('lesson:6',6),${turn})`);
+    const plan=await js(`SunThreads.witness(SunThreads.config('lesson:5',5),${turn})`);
     await configurePlan(plan);await js('document.querySelector("#play").click()');
   }
   await ending();assert.equal(await js('document.querySelector("#ending-title").textContent'),'It worked');
   assert.deepEqual(c.errors,[]);
-  console.log('PASS: final sixth lesson, persistent paid edits and resource-funded progression.');
+  console.log('PASS: final fifth lesson, persistent paid edits and resource-funded progression.');
   for(const lesson of [3,4]){
     const cfg=await js(`SunThreads.config('lesson:'+${lesson},${lesson})`);
     await load(cfg);
