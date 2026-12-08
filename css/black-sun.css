@@ -58,7 +58,6 @@ main { width:min(100%,1000px); height:calc(100% - 60px); min-width:0; margin:aut
 #drag-line { stroke:var(--gold); stroke-width:3; stroke-dasharray:5 5; pointer-events:none; }
 .bead { position:absolute; pointer-events:auto; width:52px; height:52px; padding:0; background:#171720; border:var(--ring,3px) solid var(--green); border-radius:50%; transform:translate(-50%,-50%); touch-action:none; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 0 14px #9bceb222; }
 .bead .strength { font:600 19px/1 var(--ui); }
-.bead .meaning { font:8px/1 var(--ui); margin-top:1px; color:var(--muted); }
 .bead:hover { background:#222330; }
 .bead.danger { border-color:var(--red); }
 .bead.supported { border-color:var(--gold); }
@@ -72,7 +71,7 @@ main { width:min(100%,1000px); height:calc(100% - 60px); min-width:0; margin:aut
 .bead.merged .strength { font-size:14px; }
 .bead.merged .pull { display:none; }
 .intro-bead .bead { width:34px; height:34px; background:#edceaa; border-color:#f7dfbb; box-shadow:0 0 25px #ead1a255; }
-.intro-bead .bead .strength,.intro-bead .bead .meaning,.intro-bead .bead .pull,.intro-bead .bead .bonus { display:none; }
+.intro-bead .bead .strength,.intro-bead .bead .pull,.intro-bead .bead .bonus { display:none; }
 .sum { position:absolute; transform:translate(-50%,-50%); color:var(--green); background:#10131bf5; border:1px solid #668c80; padding:3px 6px; border-radius:9px; font:600 11px/1.35 system-ui,sans-serif; white-space:nowrap; text-align:center; }
 .sum span { display:block; font-weight:400; }
 .sum.danger { color:var(--red); border-color:#ac777c; }
@@ -86,7 +85,6 @@ main { width:min(100%,1000px); height:calc(100% - 60px); min-width:0; margin:aut
 /* The solar control stays above crossing threads. */
 .bead { min-height:0; transition:left .35s ease,top .35s ease; }
 .bead .demand { white-space:pre; text-align:center; line-height:1.12; }
-.playing-circle .bead .meaning { display:none; }
 .playing-circle .bead .strength { font-size:27px; font-variant-numeric:tabular-nums; }
 .playing-circle .bead .demand { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
 .arena.compact .sum { font-size:10px; padding:3px 5px; }

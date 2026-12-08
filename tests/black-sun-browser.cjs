@@ -63,7 +63,7 @@ class CDP{
   }
   async function readableNumbers(){
     if(!await js('document.querySelector("#arena").classList.contains("playing-circle")'))return;
-    const issues=await js(`(()=>{const sun=document.querySelector('#play').getBoundingClientRect(),cx=sun.x+sun.width/2,cy=sun.y+sun.height/2,r=sun.width/2;const rect=el=>{const t=document.createRange();t.selectNodeContents(el);return t.getBoundingClientRect();};return [...document.querySelectorAll('.bead:not(.merged)')].flatMap(b=>{const d=rect(b.querySelector('.demand')),s=rect(b.querySelector('.strength'));const dx=Math.max(d.left-cx,0,cx-d.right),dy=Math.max(d.top-cy,0,cy-d.bottom);return [{id:b.dataset.id,text:b.querySelector('.demand').textContent,sun:Math.hypot(dx,dy)-r,own:Math.min(d.right,s.right)-Math.max(d.left,s.left)>0&&Math.min(d.bottom,s.bottom)-Math.max(d.top,s.top)>0}].filter(x=>x.sun<2||x.own);});})()`);
+    const issues=await js(`(()=>{const sun=document.querySelector('#play').getBoundingClientRect(),cx=sun.x+sun.width/2,cy=sun.y+sun.height/2,r=sun.width/2;const rect=el=>{const t=document.createRange();t.selectNodeContents(el);return t.getBoundingClientRect();};return [...document.querySelectorAll('.bead:not(.merged)')].filter(b=>getComputedStyle(b.querySelector('.pull')).display!=='none').flatMap(b=>{const d=rect(b.querySelector('.demand')),s=rect(b.querySelector('.strength'));const dx=Math.max(d.left-cx,0,cx-d.right),dy=Math.max(d.top-cy,0,cy-d.bottom);return [{id:b.dataset.id,text:b.querySelector('.demand').textContent,sun:Math.hypot(dx,dy)-r,own:Math.min(d.right,s.right)-Math.max(d.left,s.left)>0&&Math.min(d.bottom,s.bottom)-Math.max(d.top,s.top)>0}].filter(x=>x.sun<2||x.own);});})()`);
     assert.deepEqual(issues,[],'number overlap: '+JSON.stringify(issues));
   }
   await c.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -125,7 +125,7 @@ class CDP{
 
   assert.equal(await js('document.querySelector("#play").textContent'),'Begin');
   assert.equal(await js('document.querySelector("#center-label").textContent'),'');
-  assert.ok(await js('getComputedStyle(document.querySelector(".bead .meaning")).display==="none"'));
+  assert.ok(await js('!document.querySelector(".bead .meaning")'));
   assert.ok(await js('getComputedStyle(document.querySelector("#decision-clock")).fontSize.replace("px","")>=17'));
   assert.ok(await js('Array.from(document.querySelectorAll(".demand")).every(e=>/^[▲▼•] [+-]?\\d+$/.test(e.textContent))'));
   assert.equal(await js('document.querySelectorAll(".bead .falls i").length'),16);

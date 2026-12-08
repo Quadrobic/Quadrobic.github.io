@@ -53,9 +53,9 @@
       "demoFall": "Без помощи красная Джива уходит в центр; зелёная удерживается сама.",
       "demoSave": "Опора нужна красной Дживе. С ней обе остаются снаружи.",
       "yourTurn": "Выбери одну из двух Джив, затем примени план. Если поддержать ту, которая уже держится сама, красная уйдёт в центр.",
-      "lesson2": "Внутри - Шакти, рядом - кашая. У первой Дживы 3 против 1: свободны 2. Второй этих двух не хватает. Соедини их нитью опоры.",
+      "lesson2": "У первой Дживы запас +2, у второй нехватка -2. Соедини их нитью: запас одной покроет нехватку другой.",
       "lesson3": "Соедини тех, у кого есть запас, с теми, кому не хватает. Удержи всех пятерых.",
-      "lesson4": "Нажми на красную нить между двумя Дживами, чтобы разорвать её. Вместе им не хватает Шакти: связь утянет обеих в центр. Без неё сильная удержится сама. Закреплённая нить сгорит без возврата. Но вместе эти две Дживы погибнут. Здесь достаточно сохранить 2 из 3: иногда лучше потерять одну, чем обеих. Допустимая потеря зависит от цели круга.",
+      "lesson4": "Нажми на красную нить между двумя Дживами, чтобы разорвать её. Вместе им не хватает силы: связь утянет обеих в центр. Без неё сильная удержится сама. Закреплённая нить сгорит без возврата. Но вместе эти две Дживы погибнут. Здесь достаточно сохранить 2 из 3: иногда лучше потерять одну, чем обеих. Допустимая потеря зависит от цели круга.",
       "cutDone": "Нить сгорела, запас не пополнился. Теперь сильная Джива удержится сама, слабая уйдёт в центр. Снаружи останутся 2 из 3 - цель этого урока.",
       "normal": "Выбери связи и опору до конца отсчёта. Сохраняй полезные нити: сплошные при разрыве сгорают. Искры показывают восстановление ресурсов.",
       "readyNext": "Новое сжатие: кашая изменилась. Перестрой нити и опору до конца отсчёта или примени готовый план раньше.",
@@ -290,7 +290,7 @@
       "demoFall": "Without help, the red Jiva falls inward; the green one holds itself.",
       "demoSave": "The red Jiva needs support. With it, both remain outside.",
       "yourTurn": "Choose one of the two Jivas, then apply the plan. Supporting the one that already holds itself leaves the red one to fall.",
-      "lesson2": "Inside: Shakti. Beside it: Kashaya. One Jiva has 3 against 1, with 2 free. The other needs those two. Connect them with a support thread.",
+      "lesson2": "One Jiva has +2 to spare; the other is short by -2. Link them: one can cover the other’s shortage.",
       "lesson3": "Link spare strength to shortages. Keep all five Jivas outside.",
       "lesson4": "Tap the red thread between the two Jivas to cut it. Together they lack Shakti: the link will pull both into the center. Alone, the strong Jiva can hold itself. The committed thread burns without a refund. Together, these two Jivas will fall. This lesson needs 2 of 3 outside: losing one can be better than losing both. The circle target determines how many losses are allowed.",
       "cutDone": "The thread burned; stock did not increase. The strong Jiva can now hold itself; the weak one will merge. Two of three remain outside - this lesson’s target.",
@@ -653,7 +653,7 @@
     $('beads').replaceChildren();
     for (const n of state.nodes) {
       const b = document.createElement('button'); b.type='button'; b.className='bead'; b.dataset.id=n.id;
-      for (const name of ['orb-core','need-shell','strength','meaning','pull','bonus','falls','seed']) {
+      for (const name of ['orb-core','need-shell','strength','pull','bonus','falls','seed']) {
         const span=document.createElement('span');span.className=name;
         if(['orb-core','need-shell'].includes(name))span.setAttribute('aria-hidden','true');
         if(name==='pull'){const arrow=document.createElement('span');arrow.className='pull-arrow';arrow.textContent='↓';const demand=document.createElement('span');demand.className='demand';span.append(arrow,demand);}
@@ -785,7 +785,7 @@
   }
   function paintHud(s,forecast) {
     const alive=M.survivors(s),after=M.survivors(forecast),goal=M.goal(cfg);
-    $('hud').hidden=cfg.lesson>0&&cfg.lesson<3;$('remaining').hidden=cfg.lesson>0;
+    $('hud').hidden=cfg.lesson>0;$('remaining').hidden=cfg.lesson>0;
     text($('survival-label'),t('aliveName'));text($('survival-value'),String(alive));
     text($('loss-label'),t(alive>=goal?'canLose':'lossExceeded'));text($('loss-value'),String(Math.abs(alive-goal)));
     $('remaining').classList.toggle('over-budget',alive<goal);
@@ -818,7 +818,7 @@
   function render() {
     if(!state)return;
     document.querySelector('main').classList.toggle('tutorial',!!cfg.lesson);
-    $('arena').classList.toggle('playing-circle',!cfg.lesson);
+    $('arena').classList.add('playing-circle');
     if($('arena').dataset.phase!==phase)$('arena').dataset.phase=phase;
     const s=shown(),base=M.preview(s),boost=plannedBoost(),loads=M.loads(s);
     const forecast=finished?s:M.expire(s,boost),potential=finished?base:forecast.record.at(-1).groups;
@@ -847,8 +847,8 @@
       const seed=b.querySelector('.seed');seed.hidden=!grows;text(seed,'✧');seed.title=t('incomeSpark');
       b.disabled=n.merged;
       b.className='bead'+(n.merged?' merged':'')+(!g?.safe&&!n.merged?would?.safe?' supported':' danger':'')+(!mathLesson()&&selected.has(n.id)?' selected':'')+(anchor===n.id?' anchor':'')+(marked?' hint':'');
-      text(b.querySelector('.strength'),String(n.strength));text(b.querySelector('.meaning'),t('strength'));const spare=n.strength+(boost[n.id]||0)-loads[n.id],symbol=spare>0?'▲':spare<0?'▼':'•';
-      text(b.querySelector('.demand'),cfg.lesson?t('pull')+'\n'+loads[n.id]:symbol+' '+(spare>0?'+':'')+spare);
+      text(b.querySelector('.strength'),String(n.strength));const spare=n.strength+(boost[n.id]||0)-loads[n.id],symbol=spare>0?'▲':spare<0?'▼':'•';
+      text(b.querySelector('.demand'),symbol+' '+(spare>0?'+':'')+spare);
       const help=boost[n.id]||0;
       text(b.querySelector('.bonus'),help?'+'+help:'');
       const lives=Math.max(0,(cfg.lesson===1?1:M.RULES.falls)-n.falls);
@@ -878,7 +878,7 @@
     $('arena').classList.toggle('perfect',perfect);$('arena').classList.toggle('chain',perfectChain>0);$('arena').style.setProperty('--chain-turn',(Math.min(6,perfectChain)/6*360)+'deg');
     text($('pulse-verdict'),perfect?t('perfect')+(perfectChain>1?' ×'+perfectChain:''):'');
     text(button,label);button.classList.toggle('ready',ready&&!attempted);button.classList.toggle('awaiting',phase==='ready');button.classList.toggle('attempted',phase==='rhythm'&&attempted&&tapScore>0);
-    text($('center-label'),cfg.lesson?t('center'):'');$('pause').hidden=!(timed()||phase==='plan'&&decisionLimit()>0);text($('pause'),t('pause'));
+    text($('center-label'),'');$('pause').hidden=!(timed()||phase==='plan'&&decisionLimit()>0);text($('pause'),t('pause'));
     $('hint').hidden=finished||!(phase==='demo'||phase==='plan'&&cfg.lesson>=1);text($('hint'),t(phase==='demo'?'skip':cfg.lesson===1?'watch':'hint'));
     let cue=phase==='paused'?decisionLimit()>0&&resumePhase==='plan'?'':t('paused'):phase==='demo'?t('watch'):phase==='rhythm'?attempted?t(tapScore?'doneCue':tapOffset<0?'early':'late'):ready?t('nowCue'):t('waitCue'):'';
     if(phase!=='paused'&&!timed()&&notice&&!['groupSpare','groupExact','groupShort'].includes(notice))cue=t(notice,noticeArgs);
