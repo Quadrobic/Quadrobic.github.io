@@ -46,11 +46,12 @@ class CDP{
     assert.ok(await js('(()=>{const b=document.querySelector("#next"),r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("#next")===b;})()'));
   }
   async function data(){return js('JivaProfile.browserStore().read()');}
-  async function complete(){
+  async function complete(winDaily=false){
     if(await js('document.querySelector("#play").textContent==="Begin"'))await js('document.querySelector("#play").click()');
     for(let i=0;i<14;i++){
       await c.until('!document.querySelector("#ending").hidden||!document.querySelector("#play").hidden&&document.querySelector("#play").textContent==="Pulse"');
       if(await js('!document.querySelector("#ending").hidden')){await ending();return;}
+      if(winDaily){const plan=await js(`SunThreads.witness(SunThreads.config('daily:'+SunThreads.dateSeed()),${i})`);await configurePlan(plan);}
       await js('document.querySelector("#play").click()');
     }
     throw Error('circle did not complete');
@@ -181,8 +182,8 @@ class CDP{
   const before=(await data()).xp;await complete();const normal=await data();
   assert.ok(normal.xp-before>=5&&normal.xp-before<=8);assert.equal(normal.rounds,1);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);
-  await js('document.querySelector("#daily").click()');await complete();const daily=await data();
-  assert.ok([50,70,80].includes(daily.xp-normal.xp));assert.equal(daily.daily,await js('JivaProfile.day()'));assert.equal(daily.rounds,2);
+  await js('document.querySelector("#daily").click()');await complete(true);const daily=await data();
+  assert.equal(daily.xp-normal.xp,50);assert.equal(daily.daily,await js('JivaProfile.day()'));assert.equal(daily.rounds,2);
   assert.equal(await js('document.querySelector("#retry").hidden'),true);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),true);
   await js('document.querySelector("#menu-close").click();document.querySelector("#next").click()');
@@ -197,7 +198,7 @@ class CDP{
   const tomorrow=await js('(()=>{const d=new Date();d.setDate(d.getDate()+1);return SunThreads.dateSeed(d);})()');
   await js(`JivaProfile.day=()=>${JSON.stringify(tomorrow)};SunThreads.dateSeed=()=>${JSON.stringify(tomorrow)}`);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);
-  await js('document.querySelector("#daily").click()');await complete();const nextDay=await data();
+  await js('document.querySelector("#daily").click()');await complete(true);const nextDay=await data();
   assert.equal(nextDay.daily,tomorrow);assert.equal(nextDay.streak,2);assert.ok(await js('document.querySelector("#profile-open").getAttribute("aria-label").includes("Daily circle - consecutive days: 2")'));assert.equal(await js('document.querySelector("#daily-run")'),null);assert.ok(nextDay.xp>=100);assert.ok(await js('document.querySelector("#profile-rank").textContent!=="Spark I"'));
   await js('document.querySelector("#next").click();document.querySelector("#play").click();document.querySelector("#profile-open").click()');
   assert.equal(await js('document.querySelector("#decision-time").textContent'),'Paused');assert.equal(await js('document.querySelector("#cue-title").textContent'),'');const xp=(await data()).xp;await sleep(500);assert.equal((await data()).xp,xp);
@@ -225,7 +226,7 @@ class CDP{
     await js('document.querySelector("#play").click()');
   }
   await ending();
-  assert.equal(await js('document.querySelectorAll("#result-stars .result-star").length'),3);
+  assert.ok(await js('document.querySelectorAll("#result-stars .earned").length>0'));
   assert.equal((await data()).skill.level,2);assert.equal((await data()).skill.mastered,1);
   assert.ok(await js('JSON.parse(localStorage.getItem("iqj-sun-decisions-v5")).badges.includes("goal")'));
   if(await js('!document.querySelector("#lore-open").hidden'))await js('document.querySelector("#lore-open").click()');else await menu();

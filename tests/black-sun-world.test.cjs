@@ -7,7 +7,7 @@ const circle=()=>({cfg:{lesson:0,beats:6},beat:6,nodes:[{merged:false},{merged:f
 const awards=s=>Array.from(W.distinctions(s,2));
 test('cosmetic distinctions use completed evidence and do not mutate it',()=>{
  const s=circle(),before=structuredClone(s);assert.deepEqual(awards(s),['whole','goal','threads']);assert.deepEqual(s,before);
- s.nodes[1].merged=true;assert.deepEqual(awards(s),['threads']);
+ s.nodes[1].merged=true;assert.deepEqual(awards(s),[]);
 });
 test('failed linked support, unfunded networks and zero threads do not earn thread distinction',()=>{
  for(const change of [s=>s.record[0].groups[0].safe=false,s=>s.record[0].broken=1,s=>s.record[0].paid=0]){

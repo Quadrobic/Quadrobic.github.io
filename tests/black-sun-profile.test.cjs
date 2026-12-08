@@ -22,11 +22,17 @@ test('every standard circle earns experience including losses, with small outcom
  assert.equal(P.reward(base(),result(undefined,{success:true,all:true})).xp,8);
  assert.equal(P.reward(base(),result(undefined,{beats:1,success:true,all:true})).xp,1);
 });
-test('a daily completion pays ten times and locks even after a loss',()=>{
- const first=P.reward(base(),result(undefined,{daily:true,day:'2026-12-03'}));assert.equal(first.xp,50);assert.equal(P.dailyAvailable(first.profile,'2026-12-03'),false);
- const twice=P.reward(first.profile,result('2222222222222222',{daily:true,day:'2026-12-03',success:true}));assert.equal(twice.xp,0);assert.equal(twice.reason,'daily-used');assert.equal(twice.profile.rounds,1);
- const tomorrow=P.reward(twice.profile,result('3333333333333333',{daily:true,day:'2026-12-04',success:true,all:true}));assert.equal(tomorrow.xp,80);assert.equal(tomorrow.rankUp,true);
- assert.equal(P.dailyAvailable(tomorrow.profile,'2026-12-03'),false);
+test('daily losses permit retries and affect skill; only victory pays exactly 50 once',()=>{
+ let p=base();p.skill.level=4;p.skill.mastered=4;
+ const fail=P.reward(p,result(undefined,{daily:true,day:'2026-12-03'}));
+ assert.equal(fail.xp,0);assert.equal(P.dailyAvailable(fail.profile,'2026-12-03'),true);assert.equal(fail.profile.skill.losses,1);
+ const fail2=P.reward(fail.profile,result('2222222222222222',{daily:true,day:'2026-12-03'}));
+ assert.equal(fail2.profile.skill.level,3);assert.equal(fail2.profile.skill.mastered,4);
+ const win=P.reward(fail2.profile,result('3333333333333333',{daily:true,day:'2026-12-03',success:true,all:true}));
+ assert.equal(win.xp,50);assert.equal(win.profile.streak,1);assert.equal(P.dailyAvailable(win.profile,'2026-12-03'),false);
+ const twice=P.reward(win.profile,result('4444444444444444',{daily:true,day:'2026-12-03',success:true}));
+ assert.equal(twice.xp,0);assert.equal(twice.reason,'daily-used');
+ assert.deepEqual(P.reward(fail.profile,result(undefined,{daily:true,day:'2026-12-03'})).profile,fail.profile);
 });
 test('daily rewards require a real daily shape and date',()=>{
  for(const extra of [{day:'2026-02-31'},{day:'2026-12-03',beats:1},{day:'2026-12-03',count:4}])assert.throws(()=>P.reward(base(),result(undefined,{daily:true,...extra})));
@@ -57,7 +63,7 @@ test('a public lookalike path is never treated as the Android app',()=>{
 });
 test('simultaneous local daily transactions preserve name and one reward',async()=>{
  const env=environment(),a=P.browserStore(env),b=P.browserStore(env);
- await Promise.all([a.rename('Рядом'),a.award(result(undefined,{daily:true,day:'2026-12-03'})),b.award(result('2222222222222222',{daily:true,day:'2026-12-03'}))]);
+ await Promise.all([a.rename('Рядом'),a.award(result(undefined,{daily:true,success:true,day:'2026-12-03'})),b.award(result('2222222222222222',{daily:true,success:true,day:'2026-12-03'}))]);
  assert.equal(a.read().xp,50);assert.equal(a.read().name,'Рядом');assert.equal(a.read().rounds,1);
 });
 test('name sanitization and bounded receipts keep the cookie small',()=>{
@@ -73,12 +79,12 @@ test('blocked persistence is reported and the session remains playable',async()=
 test('daily streak migrates old profiles, counts each date once and restarts after a skipped day',()=>{
  const old={...base(),daily:'2026-12-03'};delete old.streak;
  const migrated=P.normalize(old);assert.equal(migrated.streak,1);
- const next=P.reward(migrated,result('2222222222222222',{daily:true,day:'2026-12-04'}));
+ const next=P.reward(migrated,result('2222222222222222',{daily:true,success:true,day:'2026-12-04'}));
  assert.equal(next.profile.streak,2);assert.equal(next.xp,50);
  assert.equal(P.dailyStreak(next.profile,'2026-12-04'),2);assert.equal(P.dailyStreak(next.profile,'2026-12-05'),2);
  assert.equal(P.dailyStreak(next.profile,'2026-12-06'),0);assert.equal(P.dailyStreak(next.profile,'2026-12-03'),0);
- const twice=P.reward(next.profile,result('3333333333333333',{daily:true,day:'2026-12-04'}));assert.equal(twice.profile.streak,2);assert.equal(twice.xp,0);
- const gap=P.reward(twice.profile,result('4444444444444444',{daily:true,day:'2026-12-06'}));assert.equal(gap.profile.streak,1);assert.equal(gap.xp,50);
+ const twice=P.reward(next.profile,result('3333333333333333',{daily:true,success:true,day:'2026-12-04'}));assert.equal(twice.profile.streak,2);assert.equal(twice.xp,0);
+ const gap=P.reward(twice.profile,result('4444444444444444',{daily:true,success:true,day:'2026-12-06'}));assert.equal(gap.profile.streak,1);assert.equal(gap.xp,50);
 });
 
 test('the sixth lesson keeps a separate persistent reward bit',()=>{

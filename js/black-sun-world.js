@@ -86,6 +86,7 @@
   function distinctions(s,goal) {
     if(s.cfg.lesson||s.cfg.beats<(s.cfg.challenge?4:6)||s.beat<s.cfg.beats&&s.nodes.some(n=>!n.merged))return [];
     const alive=s.nodes.filter(n=>!n.merged).length,out=[];
+    if(alive<goal)return out;
     if(alive===s.nodes.length)out.push('whole');
     if(alive>=goal)out.push('goal');
     if(s.record.some(hit=>hit.paid>0)&&s.record.every(hit=>!hit.broken&&hit.groups.filter(g=>g.ids.length>1).every(g=>g.safe)))out.push('threads');

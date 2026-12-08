@@ -154,7 +154,7 @@
       "repeatCircle": "Тот же круг",
       "sceneAll": "Каждая Джива осталась снаружи. Свеча качнулась и не погасла.",
       "sceneOpen": "Середина разжалась. Проход открыт всем; каждый возвращается своим движением.",
-      "sceneFew": "Проход открылся всем, но намеченный круг удержать не удалось.",
+      "sceneFew": "Центр сомкнулся. Перед коллапсом снаружи осталось {n} Джив; нужно было удержать хотя бы {goal}.",
       "sceneSealed": "Все Дживы затянуло в центр. Свеча погасла.",
       "all": "Все остались",
       "opened": "Проход открыт",
@@ -228,22 +228,25 @@
       "rankList": "Все 64 ранга",
       "rankEntry": "{rank} - от {xp} опыта",
       "rankMeaning": "Ранг отмечает опыт игры и не меняет её правила.",
-      "rewardRules": "Обычный круг: 5 ед. опыта; удержанный: ещё 2; если остались все: ещё 1. Награда круга дня в 10 раз больше. Первый успех в каждом уроке даёт 1 ед. опыта.",
+      "rewardRules": "Обычный круг: 5 ед. опыта; удержанный: ещё 2; если остались все: ещё 1. За победу в круге дня: 50 опыта один раз в день. Поражения без дневного опыта; попытки не ограничены, каждое поражение учитывается в мастерстве. Первый успех в каждом уроке даёт 1 ед. опыта.",
       "savedName": "Имя сохранено",
       "localCookie": "Профиль хранится в cookie этого браузера. Он не отправляется в отдельный сервис.",
       "localAndroid": "Профиль хранится во внутренних данных приложения на этом устройстве.",
       "storageFailed": "Сохранить профиль не удалось. Пока опыт доступен только в этой сессии.",
-      "dailyOffer": "Круг дня · 50-80 опыта",
+      "dailyOffer": "Круг дня · 50 опыта",
       "dailyUsed": "Круг дня завершён",
-      "dailyReady": "Круг дня доступен: одна награда сегодня, 50-80 опыта.",
+      "dailyReady": "Круг дня доступен: одна награда сегодня, 50 опыта.",
       "dailyTomorrow": "Дневной круг уже завершён. Следующий будет завтра.",
       "xpGain": "+{xp} опыта",
+      "xpParticipation": "+{xp} опыта за участие (поражение)",
       "rankUp": "Новый ранг: {rank}",
       "xpNext": "До следующего ранга: {left} опыта",
       "xpSaving": "Сохраняю опыт…",
       "practiceReward": "Учебный опыт за этот шаг уже получен.",
       "dailyDuplicate": "Дневная награда уже получена.",
-      "dailyAward": "Дневная награда получена. Новый круг дня - завтра."
+      "dailyFailed": "Поражение: без дневного опыта. Попробуй круг дня ещё раз; поражение учтено в мастерстве.",
+      "dailyRetry": "Повторить круг дня",
+      "dailyAward": "Дневной бонус опыта учтён. Следующий круг дня - завтра."
     },
     en: {
       "title": "Black Sun",
@@ -391,7 +394,7 @@
       "repeatCircle": "Same circle",
       "sceneAll": "Every Jiva stayed outside. The candle bent and stayed alight.",
       "sceneOpen": "The center opened. The passage is open to all; each returns by their own movement.",
-      "sceneFew": "The passage opened to all, but the intended circle did not hold.",
+      "sceneFew": "The center closed. Before the collapse, {n} Jivas remained outside; at least {goal} were needed.",
       "sceneSealed": "Every Jiva was pulled into the center. The candle went out.",
       "all": "Everyone remained",
       "opened": "Passage opened",
@@ -465,22 +468,25 @@
       "rankList": "All 64 ranks",
       "rankEntry": "{rank} - from {xp} experience",
       "rankMeaning": "Rank records game experience and does not change the rules.",
-      "rewardRules": "A standard circle gives 5 experience; holding the target adds 2; keeping everyone adds 1. The daily circle gives ten times as much. Your first success in each lesson gives 1.",
+      "rewardRules": "A standard circle gives 5 experience; holding the target adds 2; keeping everyone adds 1. Winning the daily circle gives 50 XP once a day. Losses give no daily XP; retries are unlimited and each defeat counts toward mastery. Your first success in each lesson gives 1.",
       "savedName": "Name saved",
       "localCookie": "Your profile is stored in this browser’s cookie. It is not sent to a separate service.",
       "localAndroid": "Your profile is stored in this app’s private data on this device.",
       "storageFailed": "The profile could not be saved. Experience is available only for this session.",
-      "dailyOffer": "Daily circle · 50-80 experience",
+      "dailyOffer": "Daily circle · 50 experience",
       "dailyUsed": "Daily circle completed",
-      "dailyReady": "Daily circle available: one reward today, 50-80 experience.",
+      "dailyReady": "Daily circle available: one reward today, 50 experience.",
       "dailyTomorrow": "Today’s circle is complete. The next one arrives tomorrow.",
       "xpGain": "+{xp} experience",
+      "xpParticipation": "+{xp} experience for participation (defeat)",
       "rankUp": "New rank: {rank}",
       "xpNext": "Next rank in {left} experience",
       "xpSaving": "Saving experience…",
       "practiceReward": "This lesson’s experience has already been awarded.",
       "dailyDuplicate": "Today’s reward has already been claimed.",
-      "dailyAward": "Daily reward received. The next daily circle arrives tomorrow."
+      "dailyFailed": "Defeat: no daily XP. Try this circle again; the loss counts toward mastery.",
+      "dailyRetry": "Retry daily circle",
+      "dailyAward": "Daily experience bonus applied. The next daily circle arrives tomorrow."
     }
   };
   let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
@@ -603,7 +609,8 @@
     if(!lastReward){text($('reward'),'');return;}
     const r=P.rank(player.xp,lang);W.rank(r.index);
     const parts=[];
-    if(lastReward.xp>0){parts.push(t('xpGain',{xp:lastReward.xp}));if(lastReward.rankUp)parts.push(t('rankUp',{rank:r.title}));else if(r.next!==null)parts.push(t('xpNext',{left:r.next-player.xp}));}
+    if(lastReward.xp>0){parts.push(t(success()?'xpGain':'xpParticipation',{xp:lastReward.xp}));if(lastReward.rankUp)parts.push(t('rankUp',{rank:r.title}));else if(r.next!==null)parts.push(t('xpNext',{left:r.next-player.xp}));}
+    else if(lastReward.reason==='daily-failed')parts.push(t('dailyFailed'));
     else if(lastReward.reason==='daily-used')parts.push(t('dailyDuplicate'));
     else if(lastReward.reason==='storage-failed')parts.push(t('storageFailed'));
     else if(cfg.lesson)parts.push(t('practiceReward'));
@@ -1133,31 +1140,31 @@
     saved.badges.push(...newLore);store();paintCollection();
     awardRound();
     $('replay-menu').hidden=false;$('rewind').max=snapshots.length-1;$('rewind').value=snapshots.length-1;
-    const opens=cfg.lesson?M.taught(state):M.survivors(state)>0;
+    const opens=success();
     beginScene(cfg.lesson===1&&!opens?'impact':opens?'explosion':'collapse',previous,true);
   }
   function success(){return cfg.lesson?M.taught(state):M.won(state);}
   function renderEnding() {
     const ok=success(),awards=W.distinctions(state,M.goal(cfg));
-    $('result-stars').hidden=!!cfg.lesson||cfg.beats<(cfg.challenge?4:6);$('result-stars').setAttribute('aria-label',t('distinctions'));
+    $('result-stars').hidden=!ok||!awards.length||!!cfg.lesson||cfg.beats<(cfg.challenge?4:6);$('result-stars').setAttribute('aria-label',t('distinctions'));
     const awardStamp=lang+':'+awards.join(',')+':'+roundID;
     if($('result-stars').dataset.stamp!==awardStamp){
       $('result-stars').dataset.stamp=awardStamp;$('result-stars').replaceChildren();
-      for(const [i,id] of ['whole','goal','threads'].entries()){
+      for(const [i,id] of awards.entries()){
         const el=document.createElement('span');el.className='result-star'+(awards.includes(id)?' earned':'');el.style.setProperty('--reveal-delay',(i*.15)+'s');
         const glyph=document.createElement('b'),caption=document.createElement('small');glyph.textContent=awards.includes(id)?'✦':'◇';caption.textContent=t(id);el.append(glyph,caption);$('result-stars').append(el);
       }
     }
     $('lore-open').hidden=!newLore.length;text($('lore-open'),t('loreNew'));
 
-    text($('ending-kind'),ok?t('success'):cfg.lesson===1?t('firstPick'):cfg.lesson?t('sumFail'):t(M.survivors(state)>0?'resultExplosion':'resultCollapse'));
+    text($('ending-kind'),ok?t('success'):cfg.lesson===1?t('firstPick'):cfg.lesson?t('sumFail'):t('resultCollapse'));
     text($('ending-title'),cfg.lesson?ok?t('success'):cfg.lesson===1?t('fallen'):t('fail'):t(ok?'circleWin':'circleFail'));
-    let story=cfg.lesson?ok?t('lessonWin'):cfg.lesson===1?t('rhythmFail'):t('mathFail'):t(!M.survivors(state)?'sceneSealed':M.outcome(state)==='all'?'sceneAll':ok?'sceneOpen':'sceneFew');
+    let story=cfg.lesson?ok?t('lessonWin'):cfg.lesson===1?t('rhythmFail'):t('mathFail'):(!ok?t(!M.survivors(state)?'sceneSealed':'sceneFew',{n:M.survivors(state),goal:M.goal(cfg)}):t(M.outcome(state)==='all'?'sceneAll':'sceneOpen'));
     if(cfg.lesson===1)story=ok?t('firstWin'):t('firstWrong');
     if(cfg.lesson===2&&!state.linked)story=t('needLink');if(cfg.lesson===4&&!state.cut)story=t('needCut');
     text($('ending-text'),story);
     $('next').disabled=pendingAwards.has(roundID);
-    text($('next'),mode==='free'||mode==='practice'?t('new'):mode==='daily'?t('new'):!ok?t('retry'):cfg.lesson&&cfg.lesson<M.LESSONS?t('nextLesson',{n:cfg.lesson+1}):cfg.lesson?t(dailyLocked()?'new':'dailyNext'):t('new'));
+    text($('next'),mode==='free'||mode==='practice'?t('new'):mode==='daily'?t(ok?'new':'dailyRetry'):!ok?t('retry'):cfg.lesson&&cfg.lesson<M.LESSONS?t('nextLesson',{n:cfg.lesson+1}):cfg.lesson?t(dailyLocked()?'new':'dailyNext'):t('new'));
     $('retry').hidden=mode==='daily'||cfg.lesson>0&&!ok;text($('retry'),mode==='free'||mode==='practice'?t('repeatCircle'):ok?cfg.lesson?t('repeatLesson'):t('repeatCircle'):t('new'));renderReward();
   }
   function showRescue() {
@@ -1188,7 +1195,7 @@
   $('daily').onclick=()=>{closeMenu();daily();};$('training').onclick=()=>{saved.demoSeen=false;store();closeMenu();tutorial(1);};
   $('lore-open').onclick=()=>{openMenu();$('collection').parentElement.open=true;$('collection').scrollIntoView({block:'nearest'});};
   $('new').onclick=()=>{closeMenu();newCircle();};$('custom').onclick=()=>{const n=Number($('count').value);closeMenu();fresh(M.config(seed(),0,n),'custom');};
-  $('next').onclick=()=>mode==='free'||mode==='practice'?newCircle():mode==='daily'?newCircle():!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<M.LESSONS?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
+  $('next').onclick=()=>mode==='free'||mode==='practice'?newCircle():mode==='daily'?(success()?newCircle():daily()):!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<M.LESSONS?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
   $('retry').onclick=()=>mode==='free'||mode==='practice'?fresh(cfg,'practice'):mode==='daily'?newCircle():success()?fresh(cfg,mode):newCircle();
   $('rhythm-option').onchange=()=>{options.rhythm=$('rhythm-option').checked;store();render();};
   for(const id of ['untimed','sound','haptics'])$(id).onchange=()=>{options[id]=$(id).checked;store();if(id==='sound'){syncMusic(true);if(!options.sound)void audio?.suspend().catch(()=>{});}if(id==='haptics'&&!options.haptics){try{navigator.vibrate?.(0);}catch{}}if(id==='untimed'){if(options.untimed)ratedRound=false;decisionLeft=decisionLimit();schedule();}render();};

@@ -30,11 +30,10 @@ numbers are ordinal game contracts, not measurements of spiritual attainment or
 Agda theorems. Two linked groups add both Shakti and Kashaya; if Shakti plus direct
 support is insufficient, every member of the deficient group falls together.
 
-Normal opening remains shared: if one Jiva remains, the passage opens to everyone.
-The puzzle target (initially six of eight) is separate from that common outcome.
-A missed puzzle target with survivors therefore still produces an explosion,
-not a selective passage. A failed teaching example uses a closure illustration
-of its deficient plan; it is not a new metaphysical rule.
+Game victory uses the survivor target consistently: below target means defeat,
+collapse animation, and no achievement badges, even if some Jivas remain before
+the terminal collapse. Only victory shows an explosion and an open passage.
+This game success rule is not a formal claim about the treatise.
 
 ## Decision-first interaction
 
@@ -134,7 +133,7 @@ wins confirm the current level and advance one; two consecutive losses lower one
 An opposite outcome breaks the other run. The floor is 1, the ceiling 32. Failed
 circles still earn normal XP; demotion never removes XP or confirmed mastery.
 Daily circles remain the same baseline/date task for everyone and keep their
-existing once-per-date reward. Tutorials, shared codes, custom tasks, untimed
+once-per-date victory reward. Daily defeats count toward mastery; tutorials, shared codes, custom tasks, untimed
 practice and same-circle retries do not move the rating. Enabling untimed play at
 any point permanently makes that attempt unrated. Optional rhythm is allowed in
 rated play; the audit needs only automatic +1 support, never perfect reactions.
@@ -226,7 +225,7 @@ account in the existing journal. Stars never add XP or change powers. Tutorials
 and short sandbox tasks do not unlock these accounts.
 
 Profiles retain one optional `streak` field alongside the last daily completion.
-Consecutive completed local dates increment it, including a completed loss; repeat
+Consecutive daily victories increment it; repeat
 claims do not. A gap begins a new run at one. Existing dated profiles migrate to
 one known completion, without inventing older history. Consecutive days are
 labelled explicitly in the menu, not appended as a bare number beside the rank.
@@ -324,9 +323,14 @@ attempts or repeat practice. Every new attempt has a random receipt ID; repeated
 finish callbacks cannot award it again. Only the last 16 receipt IDs are retained,
 so the record stays well below the cookie size limit.
 
-The **daily circle gives ten times the standard reward: 50 / 70 / 80**. Completing
-it claims that task's local-calendar date even on a loss. The menu disables it,
-the result offers another normal circle and no same-day daily retry is available.
+The **daily circle pays exactly 50 XP for the first victory on a local date**.
+Defeats pay zero daily XP and leave the same seeded task available for unlimited
+retries. Each distinct daily defeat updates the mastery loss sequence, even in
+untimed mode or at a different current difficulty level. Two losses lower current
+difficulty as usual; confirmed mastery and existing XP remain. Daily victories do
+not promote mastery through repeated baseline play. A claimed victory locks the
+date atomically, including across tabs; duplicate callbacks do not count as new
+losses or grant another reward. The defeat result offers Retry daily circle.
 An unfinished task may be restarted before completion. Shared codes loaded through
 the sandbox remain normal tasks, even with a `daily:` seed. Earlier dates cannot
 be reclaimed by moving the clock backwards. This is local-device policy, not a

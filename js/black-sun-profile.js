@@ -60,13 +60,16 @@
       if(result.daily){
         if(!validDay(result.day)||result.beats!==6||result.count!==8)throw Error('Invalid daily circle');
         if(!dailyAvailable(p,result.day))return {profile:out,xp:0,reason:'daily-used',rankUp:false};
-        out.streak=p.daily&&dayGap(p.daily,result.day)===1?p.streak+1:1;
-        out.daily=result.day;xp=base*10;reason='daily';
+        if(result.success){
+          out.streak=p.daily&&dayGap(p.daily,result.day)===1?p.streak+1:1;
+          out.daily=result.day;xp=50;reason='daily';
+        }else reason='daily-failed';
       }else xp=Math.max(1,Math.floor(base*Math.min(1,result.beats/6)));
       out.rounds++;if(result.success)out.wins++;
     }
-    // Practice/replays, dailies and stale parallel windows cannot move the rating.
-    if(result.rated===true&&!result.daily&&result.lesson===0&&result.level===p.skill.level&&result.count>=8&&result.count<=12&&result.beats>=4&&result.beats<=10){
+    // Each unclaimed daily defeat counts, regardless of the baseline scenario level.
+    // Daily wins grant XP without inflating mastery through repeated baseline play.
+    if(result.lesson===0&&((result.daily&&!result.success)||(result.rated===true&&!result.daily&&result.level===p.skill.level&&result.count>=8&&result.count<=12&&result.beats>=4&&result.beats<=10))){
       const r=out.skill;r.played++;
       if(result.success){r.wins++;r.losses=0;if(r.wins===3){r.mastered=Math.max(r.mastered,r.level);r.level=Math.min(CHALLENGE_LEVELS,r.level+1);r.wins=0;}}
       else{r.losses++;r.wins=0;if(r.losses===2){r.level=Math.max(1,r.level-1);r.losses=0;}}

@@ -247,7 +247,7 @@
     const progress=s.returning?.progress || 0;
     return s.cfg.beats-s.beat+progress >= 2*missing;
   }
-  function outcome(s) { const n = survivors(s); return !n ? 'sealed' : n === s.nodes.length ? 'all' : n === 1 ? 'one' : won(s) ? 'opened' : 'few'; }
+  function outcome(s) { const n = survivors(s); return !won(s) ? 'sealed' : n === s.nodes.length ? 'all' : 'opened'; }
   function taught(s) {
     const understoodSums = s.cfg.lesson !== 2 && s.cfg.lesson !== 3 || !!s.record.length && s.record.at(-1).groups.every(g => g.safe);
     return won(s) && understoodSums && (s.cfg.lesson !== 2 || s.linked) && (s.cfg.lesson !== 4 || s.cut);
