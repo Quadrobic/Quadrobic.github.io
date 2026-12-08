@@ -180,7 +180,7 @@ class CDP{
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
   console.log('PASS: visible loss budget, fall health, draining/paused arc, urgency symbol and reduced motion.');
   const before=(await data()).xp;await complete();const normal=await data();
-  assert.ok(normal.xp-before>=5&&normal.xp-before<=8);assert.equal(normal.rounds,1);
+  assert.equal(normal.xp-before,0);assert.equal(normal.rounds,1);
   await menu();assert.equal(await js('document.querySelector("#daily").disabled'),false);
   await js('document.querySelector("#daily").click()');await complete(true);const daily=await data();
   assert.equal(daily.xp-normal.xp,50);assert.equal(daily.daily,await js('JivaProfile.day()'));assert.equal(daily.rounds,2);

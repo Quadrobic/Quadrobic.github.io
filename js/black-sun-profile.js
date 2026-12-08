@@ -64,7 +64,8 @@
           out.streak=p.daily&&dayGap(p.daily,result.day)===1?p.streak+1:1;
           out.daily=result.day;xp=50;reason='daily';
         }else reason='daily-failed';
-      }else xp=Math.max(1,Math.floor(base*Math.min(1,result.beats/6)));
+      }else if(result.success)xp=Math.max(1,Math.floor(base*Math.min(1,result.beats/6)));
+      else reason='defeat';
       out.rounds++;if(result.success)out.wins++;
     }
     // Each unclaimed daily defeat counts, regardless of the baseline scenario level.

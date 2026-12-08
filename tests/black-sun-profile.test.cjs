@@ -17,8 +17,8 @@ test('64 ranks have unique names, strictly increasing slow thresholds and no sot
  assert.equal(new Set(ru).size,64);assert.equal(new Set(en).size,64);assert.equal(P.threshold(1),100);assert.equal(P.threshold(63),208110);
  assert.equal(ru.some(n=>/сиддх|император/i.test(n)),false);assert.equal(P.rank(99).number,1);assert.equal(P.rank(100).number,2);assert.equal(P.rank(1000000).number,64);
 });
-test('every standard circle earns experience including losses, with small outcome bonuses',()=>{
- assert.equal(P.reward(base(),result()).xp,5);assert.equal(P.reward(base(),result(undefined,{success:true})).xp,7);
+test('only victories earn ordinary experience, with a bonus for keeping everyone',()=>{
+ assert.equal(P.reward(base(),result()).xp,0);assert.equal(P.reward(base(),result(undefined,{success:true})).xp,7);
  assert.equal(P.reward(base(),result(undefined,{success:true,all:true})).xp,8);
  assert.equal(P.reward(base(),result(undefined,{beats:1,success:true,all:true})).xp,1);
 });
@@ -48,15 +48,15 @@ test('each lesson grants one point once after a meaningful success',()=>{
 });
 test('browser profiles use a bounded first-party cookie and survive a new store instance',async()=>{
  const env=environment(),a=P.browserStore(env);const id=a.read().id;
- await a.rename('  Своя Джива  ');await a.award(result());const b=P.browserStore(env);
- assert.equal(b.kind,'cookie');assert.equal(b.read().id,id);assert.equal(b.read().name,'Своя Джива');assert.equal(b.read().xp,5);
+ await a.rename('  Своя Джива  ');await a.award(result(undefined,{success:true}));const b=P.browserStore(env);
+ assert.equal(b.kind,'cookie');assert.equal(b.read().id,id);assert.equal(b.read().name,'Своя Джива');assert.equal(b.read().xp,7);
  assert.ok(env.assignment.includes('SameSite=Lax'));assert.ok(env.assignment.includes('Secure'));assert.ok(env.assignment.includes('Max-Age=31536000'));assert.equal(env.map.size,0);
  assert.ok(env.document.cookie.length<3500);
 });
 test('Android uses only private-origin DOM storage and survives reload without cookies',async()=>{
- const env=environment(true),a=P.browserStore(env);await a.rename('Миша');await a.award(result());
+ const env=environment(true),a=P.browserStore(env);await a.rename('Миша');await a.award(result(undefined,{success:true}));
  assert.ok(env.map.has(P.NATIVE_KEY));assert.equal(env.document.cookie,'');assert.equal(a.kind,'android');
- const b=P.browserStore(env);assert.equal(b.read().name,'Миша');assert.equal(b.read().xp,5);assert.equal(b.read().id,a.read().id);
+ const b=P.browserStore(env);assert.equal(b.read().name,'Миша');assert.equal(b.read().xp,7);assert.equal(b.read().id,a.read().id);
 });
 test('a public lookalike path is never treated as the Android app',()=>{
  const env=environment();env.location.pathname='/site/game.html';assert.equal(P.browserStore(env).kind,'cookie');
@@ -73,7 +73,7 @@ test('name sanitization and bounded receipts keep the cookie small',()=>{
 });
 test('blocked persistence is reported and the session remains playable',async()=>{
  const env=environment();Object.defineProperty(env.document,'cookie',{get(){return '';},set(){throw Error('blocked');}});
- const s=P.browserStore(env);assert.equal(s.persistent(),false);await s.award(result());assert.equal(s.read().xp,5);
+ const s=P.browserStore(env);assert.equal(s.persistent(),false);await s.award(result(undefined,{success:true}));assert.equal(s.read().xp,7);
 });
 
 test('daily streak migrates old profiles, counts each date once and restarts after a skipped day',()=>{
@@ -91,4 +91,10 @@ test('the sixth lesson keeps a separate persistent reward bit',()=>{
  let p=base();p.lessons=31;const r=P.reward(p,result('aaaaaaaaaaaaaaaa',{lesson:6,success:true}));
  assert.equal(r.xp,1);assert.equal(P.normalize(r.profile).lessons,63);
  assert.equal(P.reward(r.profile,result('bbbbbbbbbbbbbbbb',{lesson:6,success:true})).xp,0);
+});
+
+test('repeated defeats cannot farm XP and still lower current mastery level',()=>{
+ let p=base();p.skill.level=4;
+ for(let i=1;i<=8;i++)p=P.reward(p,result(i.toString(16).padStart(16,'0'),{rated:true,level:p.skill.level})).profile;
+ assert.equal(p.xp,0);assert.equal(p.skill.level,1);assert.equal(p.skill.played,8);
 });

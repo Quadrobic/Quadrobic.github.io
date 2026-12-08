@@ -131,7 +131,7 @@ network has time to temper, while shifting donor roles still requires planning.
 Only newly generated timed free-play circles affect this rating. Three consecutive
 wins confirm the current level and advance one; two consecutive losses lower one.
 An opposite outcome breaks the other run. The floor is 1, the ceiling 32. Failed
-circles still earn normal XP; demotion never removes XP or confirmed mastery.
+circles earn no XP; demotion never removes XP or confirmed mastery.
 Daily circles remain the same baseline/date task for everyone and keep their
 once-per-date victory reward. Daily defeats count toward mastery; tutorials, shared codes, custom tasks, untimed
 practice and same-circle retries do not move the rating. Enabling untimed play at
@@ -316,8 +316,8 @@ next step costs `100 + 20*i + 2*i*i` experience. The first promotion costs 100;
 the last rank begins at 208110. Rank names record game experience, not spiritual
 certification, and do not change Jiva strength or puzzle generation.
 
-A standard completed six-hit circle gives 5 experience, even after a loss. Holding
-the target adds 2; retaining everyone adds 1. Short shared tasks give proportionally
+A standard six-hit victory gives 7 experience; retaining everyone gives 8.
+Defeats give zero XP while still updating applicable mastery loss sequences. Short shared tasks give proportionally
 less (at least 1). A first successful teaching lesson gives 1 once, never on failed
 attempts or repeat practice. Every new attempt has a random receipt ID; repeated
 finish callbacks cannot award it again. Only the last 16 receipt IDs are retained,

@@ -228,7 +228,7 @@
       "rankList": "Все 64 ранга",
       "rankEntry": "{rank} - от {xp} опыта",
       "rankMeaning": "Ранг отмечает опыт игры и не меняет её правила.",
-      "rewardRules": "Обычный круг: 5 ед. опыта; удержанный: ещё 2; если остались все: ещё 1. За победу в круге дня: 50 опыта один раз в день. Поражения без дневного опыта; попытки не ограничены, каждое поражение учитывается в мастерстве. Первый успех в каждом уроке даёт 1 ед. опыта.",
+      "rewardRules": "Победа в обычном круге: 7 опыта; если остались все: 8. Поражения опыта не дают. За победу в круге дня: 50 опыта один раз в день. Поражения без дневного опыта; попытки не ограничены, каждое поражение учитывается в мастерстве. Первый успех в каждом уроке даёт 1 ед. опыта.",
       "savedName": "Имя сохранено",
       "localCookie": "Профиль хранится в cookie этого браузера. Он не отправляется в отдельный сервис.",
       "localAndroid": "Профиль хранится во внутренних данных приложения на этом устройстве.",
@@ -238,12 +238,12 @@
       "dailyReady": "Круг дня доступен: одна награда сегодня, 50 опыта.",
       "dailyTomorrow": "Дневной круг уже завершён. Следующий будет завтра.",
       "xpGain": "+{xp} опыта",
-      "xpParticipation": "+{xp} опыта за участие (поражение)",
       "rankUp": "Новый ранг: {rank}",
       "xpNext": "До следующего ранга: {left} опыта",
       "xpSaving": "Сохраняю опыт…",
       "practiceReward": "Учебный опыт за этот шаг уже получен.",
       "dailyDuplicate": "Дневная награда уже получена.",
+      "noDefeatXp": "Поражение: опыт не начислен.",
       "dailyFailed": "Поражение: без дневного опыта. Попробуй круг дня ещё раз; поражение учтено в мастерстве.",
       "dailyRetry": "Повторить круг дня",
       "dailyAward": "Дневной бонус опыта учтён. Следующий круг дня - завтра."
@@ -468,7 +468,7 @@
       "rankList": "All 64 ranks",
       "rankEntry": "{rank} - from {xp} experience",
       "rankMeaning": "Rank records game experience and does not change the rules.",
-      "rewardRules": "A standard circle gives 5 experience; holding the target adds 2; keeping everyone adds 1. Winning the daily circle gives 50 XP once a day. Losses give no daily XP; retries are unlimited and each defeat counts toward mastery. Your first success in each lesson gives 1.",
+      "rewardRules": "Winning a standard circle gives 7 experience, or 8 if everyone stays outside. Defeats give no experience. Winning the daily circle gives 50 XP once a day. Losses give no daily XP; retries are unlimited and each defeat counts toward mastery. Your first success in each lesson gives 1.",
       "savedName": "Name saved",
       "localCookie": "Your profile is stored in this browser’s cookie. It is not sent to a separate service.",
       "localAndroid": "Your profile is stored in this app’s private data on this device.",
@@ -478,12 +478,12 @@
       "dailyReady": "Daily circle available: one reward today, 50 experience.",
       "dailyTomorrow": "Today’s circle is complete. The next one arrives tomorrow.",
       "xpGain": "+{xp} experience",
-      "xpParticipation": "+{xp} experience for participation (defeat)",
       "rankUp": "New rank: {rank}",
       "xpNext": "Next rank in {left} experience",
       "xpSaving": "Saving experience…",
       "practiceReward": "This lesson’s experience has already been awarded.",
       "dailyDuplicate": "Today’s reward has already been claimed.",
+      "noDefeatXp": "Defeat: no experience awarded.",
       "dailyFailed": "Defeat: no daily XP. Try this circle again; the loss counts toward mastery.",
       "dailyRetry": "Retry daily circle",
       "dailyAward": "Daily experience bonus applied. The next daily circle arrives tomorrow."
@@ -609,11 +609,12 @@
     if(!lastReward){text($('reward'),'');return;}
     const r=P.rank(player.xp,lang);W.rank(r.index);
     const parts=[];
-    if(lastReward.xp>0){parts.push(t(success()?'xpGain':'xpParticipation',{xp:lastReward.xp}));if(lastReward.rankUp)parts.push(t('rankUp',{rank:r.title}));else if(r.next!==null)parts.push(t('xpNext',{left:r.next-player.xp}));}
+    if(lastReward.xp>0){parts.push(t('xpGain',{xp:lastReward.xp}));if(lastReward.rankUp)parts.push(t('rankUp',{rank:r.title}));else if(r.next!==null)parts.push(t('xpNext',{left:r.next-player.xp}));}
+    else if(lastReward.reason==='defeat')parts.push(t('noDefeatXp'));
     else if(lastReward.reason==='daily-failed')parts.push(t('dailyFailed'));
     else if(lastReward.reason==='daily-used')parts.push(t('dailyDuplicate'));
     else if(lastReward.reason==='storage-failed')parts.push(t('storageFailed'));
-    else if(cfg.lesson)parts.push(t('practiceReward'));
+    else if(cfg.lesson)parts.push(t(success()?'practiceReward':'noDefeatXp'));
     if(lastReward.reason==='daily')parts.push(t('dailyAward'));
     if(!cfg.lesson&&!ratedRound&&mode!=='daily')parts.push(t('challengePractice'));
     text($('reward'),parts.join(' · '));
