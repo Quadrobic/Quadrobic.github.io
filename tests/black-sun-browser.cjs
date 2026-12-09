@@ -153,7 +153,7 @@ class CDP{
   const committedStock=await js('document.querySelector("#link-limit .tool-available").textContent');
   await js('document.querySelector("#threads g").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');
   assert.equal(await js('document.querySelector("#link-limit .tool-available").textContent'),committedStock);
-  assert.ok(await js('document.querySelector("#feedback").textContent.includes("burned")'));
+  assert.equal(await js('document.querySelector("#cue").hidden'),true);
   await load({version:6,seed:'reward-round',lesson:0,count:8,beats:6});
   // A short test window exercises urgency without waiting through a real round.
   await js('window.originalSeconds=SunThreads.decisionSeconds;SunThreads.decisionSeconds=()=>5');

@@ -90,7 +90,7 @@ Draft thread slots are dashed, committed slots solid; support slots use a plus. 
 `+1`/`+2` previews actual income after the next pulse. Sparks identify the groups
 that will generate that income. The generation lesson shows first-pulse support
 income and second-pulse thread tempering. Thread accessible labels distinguish a
-refundable draft from a paid solid link. Feedback space stays reserved; short
+refundable draft from a paid solid link. Below-panel text feedback is tutorial-only; short
 landscape screens keep tools beside the ring. Ordinary play hides repeated prose.
 
 Forecasts use the same pure `expire`/`pulse` transition, including spending, storage
@@ -189,7 +189,8 @@ checks exercise genuine promotion/demotion, practice exclusions and 12-Jiva layo
 
 Normal play does not repeat the HUD target in a heading and permanent paragraph;
 that prose remains available to assistive reading, and teaching copy stays visible.
-The feedback row reserves space so support messages do not shift input targets.
+Ordinary play hides and clears the below-panel feedback region so support messages
+cannot shift input targets.
 The separate world stylesheet owns decorative atmosphere. Fixed SVG stars, tick
 marks and beat lights, CSS core light and sparse flowing strand dashes add depth
 without a second simulation clock or remote assets. A radial SVG floor catches

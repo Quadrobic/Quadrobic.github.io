@@ -135,7 +135,7 @@ main:not(.tutorial) #stage-footer { grid-row:3; }
 #turn-value { font-size:13px; font-weight:600; color:var(--paper); }
 /* Free capacity sits below the field, with a stable space for feedback. */
 #stage-footer { gap:4px; }
-main:not(.tutorial) #stage-footer { min-height:80px; justify-content:flex-start; }
+main:not(.tutorial) #stage-footer { min-height:66px; justify-content:flex-start; }
 #limits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 #link-limit,#support-limit { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; align-items:center; gap:2px 8px; min-height:44px; padding:5px 12px; border:1px solid #63546e; border-radius:12px; background:#211a2c; }
 #limits .tool-label { grid-column:1; grid-row:1; font-size:13px; white-space:nowrap; }
@@ -144,8 +144,6 @@ main:not(.tutorial) #stage-footer { min-height:80px; justify-content:flex-start;
 #link-limit .tool-available { color:var(--green); }
 #support-limit .tool-available { color:var(--gold); }
 #limits .over-limit .tool-available { color:var(--red); }
-main:not(.tutorial) #stage-footer #cue { display:flex; flex:0 0 32px; min-height:32px; max-height:32px; overflow:auto; scrollbar-width:none; }
-main:not(.tutorial) #cue strong,main:not(.tutorial) #feedback { font:12px/1.3 var(--ui); }
 .tutorial { row-gap:6px; padding-top:6px; }
 .tutorial .hud { padding:4px 8px; gap:8px; }
 .tutorial #limits { min-width:0; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }

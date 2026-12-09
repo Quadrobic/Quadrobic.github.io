@@ -908,7 +908,8 @@
     if(phase!=='paused'&&!timed()&&notice&&!['groupSpare','groupExact','groupShort'].includes(notice))cue=t(notice,noticeArgs);
     if(scene)cue=t(scene.kind==='impact'?'impact':scene.kind==='collapse'?'collapseScene':'explosionScene');
     const feedback=phase==='plan'&&['linked','cut','cutLocked','funds','limit','supportEmpty','supportChosen'].includes(notice)?t(notice):phase==='rhythm'&&attempted&&tapScore?cfg.lesson===1?t('tapHelp'):t('good',{n:tapScore}):'';
-    text($('cue-title'),cue===feedback?'':cue);text($('feedback'),feedback);
+    $('cue').hidden=!cfg.lesson;
+    text($('cue-title'),cfg.lesson&&cue!==feedback?cue:'');text($('feedback'),cfg.lesson?feedback:'');
     $('cue').classList.toggle('release',ready);$('ending').hidden=!finished||viewing||phase==='outcome';
     syncMusic();if(finished)renderEnding();paintPulse();paintHint(performance.now()/1000);if(scene)paintScene();
   }
