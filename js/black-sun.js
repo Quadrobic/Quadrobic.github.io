@@ -14,7 +14,7 @@
       "menu": "Меню",
       "daily": "Круг дня",
       "training": "Обучение сначала",
-      "new": "Другой круг",
+      "new": "Новая звезда",
       "settings": "Настройки",
       "sound": "Звук и музыка",
       "haptics": "Вибрация",
@@ -199,7 +199,6 @@
       "loreWhole": "Свеча дрогнула, но в комнате по-прежнему было слышно дыхание каждого.",
       "loreGoal": "Середина разжалась. Никто не мог пройти чужими ногами.",
       "loreThreads": "Нить не прибавила кругу силы. Она провела её туда, где одной не хватало.",
-      "loreNew": "✧ Новое предание",
       "clearThreads": "Снять нити",
       "beginLesson": "Начать задание",
       "apply": "Пульс",
@@ -257,7 +256,7 @@
       "menu": "Menu",
       "daily": "Daily circle",
       "training": "Restart lessons",
-      "new": "Another circle",
+      "new": "New star",
       "settings": "Settings",
       "sound": "Sound & music",
       "haptics": "Vibration",
@@ -442,7 +441,6 @@
       "loreWhole": "The candle trembled, but each person’s breathing could still be heard in the room.",
       "loreGoal": "The center opened. No one could walk through on another’s feet.",
       "loreThreads": "The thread added no strength to the circle. It carried strength where one alone had too little.",
-      "loreNew": "✧ New account",
       "clearThreads": "Remove threads",
       "beginLesson": "Begin lesson",
       "apply": "Pulse",
@@ -1174,7 +1172,6 @@
         const glyph=document.createElement('b'),caption=document.createElement('small');glyph.textContent=awards.includes(id)?'✦':'◇';caption.textContent=t(id);el.append(glyph,caption);$('result-stars').append(el);
       }
     }
-    $('lore-open').hidden=!newLore.length;text($('lore-open'),t('loreNew'));
 
     text($('ending-kind'),ok?t('success'):cfg.lesson===1?t('firstPick'):cfg.lesson?t('sumFail'):t('resultCollapse'));
     text($('ending-title'),cfg.lesson?ok?t('success'):cfg.lesson===1?t('fallen'):t('fail'):t(ok?'circleWin':'circleFail'));
@@ -1212,7 +1209,6 @@
   $('menu-toggle').onclick=openMenu;$('menu-close').onclick=closeMenu;$('menu').addEventListener('close',()=>{$('menu-toggle').setAttribute('aria-expanded','false');});
   $('play').onclick=e=>{if(e.detail===0)start();};$('pause').onclick=pause;$('hint').onclick=giveHint;
   $('daily').onclick=()=>{closeMenu();daily();};$('training').onclick=()=>{saved.demoSeen=false;store();closeMenu();tutorial(1);};
-  $('lore-open').onclick=()=>{openMenu();$('collection').parentElement.open=true;$('collection').scrollIntoView({block:'nearest'});};
   $('new').onclick=()=>{closeMenu();newCircle();};$('custom').onclick=()=>{const n=Number($('count').value);closeMenu();fresh(M.config(seed(),0,n),'custom');};
   $('next').onclick=()=>mode==='free'||mode==='practice'?newCircle():mode==='daily'?(success()?newCircle():daily()):!success()?fresh(cfg,mode):cfg.lesson&&cfg.lesson<M.LESSONS?tutorial(cfg.lesson+1):cfg.lesson?(dailyLocked()?newCircle():daily()):newCircle();
   $('retry').onclick=()=>mode==='free'||mode==='practice'?fresh(cfg,'practice'):mode==='daily'?newCircle():success()?fresh(cfg,mode):newCircle();

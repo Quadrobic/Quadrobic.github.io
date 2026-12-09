@@ -7,13 +7,13 @@
 <title>Чёрное солнце · Black Sun</title>
 <link rel="icon" href="logo/favicon.svg">
 <link rel="stylesheet" href="css/black-sun.css?v=13">
-<link rel="stylesheet" href="css/black-sun-world.css?v=11">
+<link rel="stylesheet" href="css/black-sun-world.css?v=12">
 <script defer src="js/black-sun-threads.js?v=11"></script>
 <script defer src="js/black-sun-challenge.js?v=3"></script>
 <script defer src="js/black-sun-profile.js?v=6"></script>
 <script defer src="js/black-sun-audio.js?v=1"></script>
 <script defer src="js/black-sun-world.js?v=5"></script>
-<script defer src="js/black-sun.js?v=28"></script>
+<script defer src="js/black-sun.js?v=29"></script>
 </head>
 <body>
 <audio id="game-music" src="audio/lunar.mp3" loop preload="none" aria-hidden="true"></audio>
@@ -45,7 +45,7 @@
     </div>
     <div id="cue" role="status"><strong id="cue-title"></strong><span id="feedback"></span></div>
   </div>
-    <section id="ending" class="ending" hidden tabindex="-1"><div class="ending-copy"><p id="ending-kind"></p><h2 id="ending-title"></h2><p id="ending-text"></p><div id="result-stars" hidden></div><button id="lore-open" type="button" hidden></button><p id="reward" class="reward" role="status"></p></div><div class="actions"><button id="next" class="primary" type="button">Ещё попытка</button><button id="retry" type="button" hidden>Повторить урок</button></div></section>
+    <section id="ending" class="ending" hidden tabindex="-1"><div class="ending-copy"><p id="ending-kind"></p><h2 id="ending-title"></h2><p id="ending-text"></p><div id="result-stars" hidden></div><p id="reward" class="reward" role="status"></p></div><div class="actions"><button id="next" class="primary" type="button">Ещё попытка</button><button id="retry" type="button" hidden>Повторить урок</button></div></section>
 </main>
 <dialog id="rescue-dialog" aria-labelledby="rescue-title">
   <h2 id="rescue-title"></h2><p id="rescue-help"></p>
@@ -59,7 +59,7 @@
 <p id="profile-status" role="status"></p><p id="reward-rules"></p><p id="daily-status"></p>
 <details><summary id="ranks-label">Все 64 ранга</summary><ol id="rank-list"></ol></details><p id="profile-storage" class="quiet"></p>
 </dialog>
-<dialog id="menu"><div class="menu-head"><h2 id="menu-title">Круг</h2><button id="menu-close" type="button" aria-label="Закрыть">×</button></div><nav><button id="daily" type="button">Круг дня</button><button id="training" type="button">Обучение с начала</button><button id="new" type="button">Другой круг</button></nav>
+<dialog id="menu"><div class="menu-head"><h2 id="menu-title">Круг</h2><button id="menu-close" type="button" aria-label="Закрыть">×</button></div><nav><button id="daily" type="button">Круг дня</button><button id="training" type="button">Обучение с начала</button><button id="new" type="button">Новая звезда</button></nav>
 <p id="daily-series" class="quiet" hidden></p>
 <details><summary id="settings-title">Настройки</summary><label><input id="rhythm-option" type="checkbox"><span id="rhythm-label">Дополнительно: попадать в ритм</span></label><label><input id="untimed" type="checkbox"><span id="untimed-label">Без таймера решений</span></label><label><input id="sound" type="checkbox"><span id="sound-label">Звук</span></label><label><input id="haptics" type="checkbox"><span id="haptics-label">Вибрация</span></label><button id="language" type="button">English</button></details>
 <details><summary id="help-title">Как играть</summary><p id="help"></p><p id="resource-budget" class="quiet"></p><p id="keyboard-help"></p></details>

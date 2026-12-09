@@ -77,7 +77,6 @@ main:not(.tutorial) #stage-footer { grid-row:4; }
 .result-star b { font-size:25px; line-height:1.2; }
 .result-star.earned { color:var(--gold); animation:award-reveal .5s both; animation-delay:var(--reveal-delay); }
 .result-star.earned b { text-shadow:0 0 14px #ead1a277; }
-#lore-open { color:var(--gold); border-color:#d0b07988; background:#302634; box-shadow:0 0 16px #d0b07916; margin-bottom:8px; }
 .lore-entry { padding:12px; border-left:1px solid #d0b07977; background:#211c29; }
 .lore-entry strong { color:var(--gold); }
 [data-sun-style="2"] .orb-core,[data-sun-style="5"] .orb-core { box-shadow:inset 0 0 12px #b6c6ec24; }

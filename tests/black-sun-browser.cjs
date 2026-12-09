@@ -231,7 +231,9 @@ class CDP{
   assert.ok(await js('document.querySelectorAll("#result-stars .earned").length>0'));
   assert.equal((await data()).skill.level,2);assert.equal((await data()).skill.mastered,1);
   assert.ok(await js('JSON.parse(localStorage.getItem("iqj-sun-decisions-v5")).badges.includes("goal")'));
-  if(await js('!document.querySelector("#lore-open").hidden'))await js('document.querySelector("#lore-open").click()');else await menu();
+  assert.equal(await js('document.querySelector("#lore-open") === null'),true);
+  assert.equal(await js('document.querySelector("#next").textContent'),"Новая звезда");
+  await menu();
   assert.ok(await js('document.querySelectorAll("#collection .lore-entry").length>0'));
   await js('document.querySelector("#menu-close").click()');
   console.log('PASS: cosmetic result distinctions, persisted lore journal and visible two-day completion streak.');
